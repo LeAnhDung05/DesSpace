@@ -674,6 +674,12 @@ add_filter( 'woocommerce_format_sale_price', function( $price, $regular_price, $
  * and payment gateways always settle accurately in VND without 25,000x corruption.
  */
 function despace_is_english_mode() {
+	if ( wp_doing_ajax() ) {
+		$ajax_lang = sanitize_key( (string) ( $_POST['language'] ?? $_REQUEST['language'] ?? '' ) );
+		if ( 0 === strpos( $ajax_lang, 'en' ) ) {
+			return true;
+		}
+	}
 	if ( function_exists( 'furniva_current_language' ) ) {
 		$lang = furniva_current_language();
 		if ( in_array( $lang, array( 'en', 'en_US', 'en_GB' ), true ) ) {
@@ -684,20 +690,25 @@ function despace_is_english_mode() {
 	return ( 0 === strpos( $uri, '/en/' ) || '/en' === $uri );
 }
 
+function despace_format_usd_value( float $vnd_amount ): string {
+	if ( $vnd_amount <= 0 ) {
+		return '0';
+	}
+	$usd = round( $vnd_amount / 25000, 0 );
+	if ( $usd < 1 ) {
+		$usd = round( $vnd_amount / 25000, 2 );
+	}
+	$decimals = ( $usd == (int) $usd ) ? 0 : 2;
+	return number_format( (float) $usd, $decimals, '.', ',' );
+}
+
 add_filter( 'wc_price', function( $return, $price, $args, $unformatted_price ) {
-	if ( is_admin() || ! despace_is_english_mode() ) {
+	if ( ( is_admin() && ! wp_doing_ajax() ) || ! despace_is_english_mode() ) {
 		return $return;
 	}
 	$raw_num = is_numeric( $unformatted_price ) ? (float) $unformatted_price : 0.0;
-	if ( $raw_num <= 0 ) {
-		return $return;
-	}
-	$usd_approx = round( $raw_num / 25000, 0 );
-	if ( $usd_approx < 1 ) {
-		$usd_approx = round( $raw_num / 25000, 2 );
-	}
-	// Use literal UTF-8 ≈ so wp_strip_all_tags() + esc_html() never double-escapes &approx; into &amp;approx;
-	return $return . ' <span class="despace-usd-ref">(≈ $' . esc_html( number_format( (float) $usd_approx, ( $usd_approx == (int) $usd_approx ? 0 : 2 ) ) ) . ')</span>';
+	$usd_str = despace_format_usd_value( max( 0.0, $raw_num ) );
+	return '<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">$</span>' . esc_html( $usd_str ) . '</bdi></span>';
 }, 99, 4 );
 
 /**

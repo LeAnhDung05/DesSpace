@@ -294,37 +294,50 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 	</div>
 	<?php
 	$footer_seasonal  = function_exists( 'despace_get_active_seasonal_config' ) ? despace_get_active_seasonal_config() : null;
-	$chat_avatar_webp = $footer_seasonal ? ( get_stylesheet_directory_uri() . '/assets/images/astro-winter-atelier.webp' ) : '';
-	$chat_avatar_src  = $footer_seasonal ? ( get_stylesheet_directory_uri() . '/assets/images/astro-winter-atelier.jpg' ) : ( get_stylesheet_directory_uri() . '/assets/images/despace-mark.png' );
-	$chat_avatar_alt  = $footer_seasonal ? furniva_t( 'Astro — DeSpace Winter Atelier Concierge', 'Astro — Trợ lý Mùa lễ hội DeSpace' ) : 'DeSpace AI Assistant';
+	$chat_avatar_webp = get_stylesheet_directory_uri() . '/assets/images/despace-bot-mascot.webp';
+	$chat_avatar_src  = get_stylesheet_directory_uri() . '/assets/images/despace-bot-mascot.png';
+	$chat_avatar_alt  = furniva_t( 'Astro — DeSpace AI Mascot', 'Astro — Linh vật Trợ lý AI DeSpace' );
 	?>
-	<section class="ax-chat-panel" id="ax-chat-panel" aria-labelledby="ax-chat-title" aria-hidden="true" hidden>
+	<section class="ax-chat-panel" id="ax-chat-panel" data-bot-avatar="<?php echo esc_url( $chat_avatar_webp ); ?>" aria-labelledby="ax-chat-title" aria-hidden="true" hidden>
 		<header class="ax-chat-panel__head">
-			<picture>
-				<?php if ( $chat_avatar_webp ) : ?><source srcset="<?php echo esc_url( $chat_avatar_webp ); ?>" type="image/webp" /><?php endif; ?>
-				<img class="ax-chat-panel__avatar" src="<?php echo esc_url( $chat_avatar_src ); ?>" alt="<?php echo esc_attr( $chat_avatar_alt ); ?>" width="40" height="40" />
-			</picture>
-			<div>
-				<h2 id="ax-chat-title"><?php echo esc_html( $footer_seasonal ? furniva_t( 'Astro · Winter Atelier Concierge', 'Astro · Trợ lý Winter Atelier' ) : furniva_t( 'DeSpace AI Concierge', 'Trợ lý Nội thất AI DeSpace' ) ); ?></h2>
-				<p><?php echo esc_html( furniva_t( '1:1 room-fit sizing, 3D/AR & catalog guide', 'Đo kích thước phòng 1:1, 3D/AR & tư vấn nội thất' ) ); ?></p>
+			<div class="ax-chat-head-avatar-wrap">
+				<picture>
+					<source srcset="<?php echo esc_url( $chat_avatar_webp ); ?>" type="image/webp" />
+					<img class="ax-chat-panel__avatar" src="<?php echo esc_url( $chat_avatar_src ); ?>" alt="<?php echo esc_attr( $chat_avatar_alt ); ?>" width="40" height="40" />
+				</picture>
 			</div>
-			<button class="ax-chat-close" type="button" aria-label="<?php echo esc_attr( furniva_t( 'Close chat', 'Đóng trò chuyện' ) ); ?>">×</button>
+			<div class="ax-chat-head-meta">
+				<div class="ax-chat-head-title-row">
+					<h2 id="ax-chat-title"><?php echo esc_html( $footer_seasonal ? furniva_t( 'Astro · DeSpace Atelier', 'Astro · DeSpace Atelier' ) : furniva_t( 'Astro · DeSpace AI', 'Astro · Trợ lý DeSpace' ) ); ?></h2>
+					<span class="ax-chat-status-pill"><?php echo esc_html( furniva_t( 'Online', 'Sẵn sàng' ) ); ?></span>
+				</div>
+				<p><?php echo esc_html( furniva_t( '1:1 room-fit sizing, 3D/AR & curated advice', 'Đo kích thước 1:1, xem 3D/AR & tư vấn nội thất' ) ); ?></p>
+			</div>
+			<div class="ax-chat-head-actions">
+				<button class="ax-chat-reset" id="ax-chat-reset" type="button" title="<?php echo esc_attr( furniva_t( 'New conversation', 'Cuộc trò chuyện mới' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'New conversation', 'Cuộc trò chuyện mới' ) ); ?>">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+				</button>
+				<button class="ax-chat-close" type="button" aria-label="<?php echo esc_attr( furniva_t( 'Close chat', 'Đóng trò chuyện' ) ); ?>">×</button>
+			</div>
 		</header>
 		<div class="ax-chat-messages" id="ax-chat-messages" role="log" aria-live="polite">
-			<div class="ax-chat-message ax-chat-message--assistant">
-				<?php echo esc_html( $footer_seasonal ? furniva_t( 'Warm holiday wishes! I am Astro from DeSpace Winter Atelier ✦. Share your room dimensions or favorite wood tone — I will curate pieces that fit and open a 1:1 3D/AR room preview!', 'Chúc bạn mùa lễ hội an yên! Mình là Astro từ DeSpace Winter Atelier ✦. Hãy nhập kích thước góc phòng (VD: "tủ giày ngang 1m2 sâu 35cm dưới 3 triệu") hoặc tông gỗ yêu thích — mình sẽ chọn mẫu khớp và mở xem 3D/AR 1:1 ngay!' ) : furniva_t( 'Hello! I am DeSpace AI Concierge ✦. Tell me your room space (e.g. "shoe cabinet width 120cm depth 35cm under 3M"), wood tone, or style — I will find pieces that fit and let you preview them in 1:1 3D & AR!', 'Xin chào! Mình là Trợ lý Nội thất AI DeSpace ✦. Hãy nhập kích thước góc phòng (VD: "tủ giày ngang 1m2 sâu 35cm dưới 3 triệu"), màu gỗ hoặc loại tủ — mình sẽ đo khớp và mở xem thử 3D/AR 1:1 ngay tại đây!' ) ); ?>
+			<div class="ax-chat-row ax-chat-row--assistant" data-initial-welcome="1">
+				<span class="ax-chat-msg-avatar" aria-hidden="true"><img src="<?php echo esc_url( $chat_avatar_webp ); ?>" alt="" width="25" height="25" /></span>
+				<div class="ax-chat-message ax-chat-message--assistant">
+					<?php echo esc_html( $footer_seasonal ? furniva_t( 'Warm holiday wishes! I am Astro from DeSpace Winter Atelier ✦. Share your room dimensions (e.g. "shoe cabinet 120×35cm under $120") or favorite wood finish — I will match pieces & open 1:1 3D/AR!', 'Chúc bạn mùa lễ hội an yên! Mình là Astro từ DeSpace Winter Atelier ✦. Hãy nhập kích thước góc phòng (VD: "tủ giày ngang 1m2 sâu 35cm dưới 3 triệu") hoặc tông gỗ yêu thích — mình sẽ đo khớp và mở xem 3D/AR 1:1 ngay!' ) : furniva_t( 'Hello! I am Astro, DeSpace AI Concierge ✦. Share your space size (e.g. "shoe cabinet 120×35cm under $120"), wood tone, or budget to preview matching furniture in 1:1 3D/AR!', 'Xin chào! Mình là Astro, Trợ lý Nội thất AI DeSpace ✦. Hãy nhập kích thước góc phòng (VD: "tủ giày ngang 1m2 sâu 35cm dưới 3 triệu"), màu gỗ hoặc ngân sách — mình sẽ đo khớp và mở xem thử 3D/AR 1:1 ngay!' ) ); ?>
+				</div>
 			</div>
 		</div>
 		<div class="ax-chat-prompts">
-			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Shoe cabinet width 120cm depth 35cm under 3,000,000 VND', 'Tủ giày ngang 1m2 sâu 35cm dưới 3 triệu' ) ); ?>"><?php echo esc_html( furniva_t( 'Shoe cabinet ≤120×35cm', 'Tủ giày ≤1m2 × 35cm' ) ); ?></button>
-			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Bookshelf under 3,500,000 VND', 'Kệ sách đẹp dưới 3 triệu 5' ) ); ?>"><?php echo esc_html( furniva_t( 'Bookshelves <3.5M', 'Kệ sách <3,5tr' ) ); ?></button>
+			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Shoe cabinet width 120cm depth 35cm under $120', 'Tủ giày ngang 1m2 sâu 35cm dưới 3 triệu' ) ); ?>"><?php echo esc_html( furniva_t( 'Shoe cabinet ≤120×35cm', 'Tủ giày ≤1m2 × 35cm' ) ); ?></button>
+			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Bookshelf under $140', 'Kệ sách đẹp dưới 3 triệu 5' ) ); ?>"><?php echo esc_html( furniva_t( 'Bookshelves <$140', 'Kệ sách <3,5tr' ) ); ?></button>
 			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Oak wardrobe', 'Tủ quần áo màu gỗ sồi' ) ); ?>"><?php echo esc_html( furniva_t( 'Oak wardrobes', 'Tủ áo gỗ sồi' ) ); ?></button>
 			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Kitchen cabinet', 'Tủ bếp lưu trữ gọn gàng' ) ); ?>"><?php echo esc_html( furniva_t( 'Kitchen storage', 'Tủ bếp gọn' ) ); ?></button>
 			<button type="button" data-chat-prompt="<?php echo esc_attr( furniva_t( 'Shipping & VietQR payment policy', 'Chính sách giao hàng & thanh toán VietQR' ) ); ?>"><?php echo esc_html( furniva_t( 'Shipping & VietQR', 'Giao hàng & VietQR' ) ); ?></button>
 		</div>
 		<form class="ax-chat-form" id="ax-chat-form">
 			<label class="screen-reader-text" for="ax-chat-input"><?php echo esc_html( furniva_t( 'Ask the shopping assistant', 'Hỏi trợ lý mua sắm' ) ); ?></label>
-			<input id="ax-chat-input" name="message" type="text" maxlength="240" autocomplete="off" placeholder="<?php echo esc_attr( furniva_t( 'Ask for recommendations, styles, prices…', 'Nhập câu hỏi, tìm kiếm sản phẩm…' ) ); ?>" />
+			<input id="ax-chat-input" name="message" type="text" maxlength="240" autocomplete="off" placeholder="<?php echo esc_attr( furniva_t( 'Ask Astro for sizing, wood tones, 3D/AR…', 'Hỏi Astro kích thước, tông gỗ, 3D/AR…' ) ); ?>" />
 			<button type="submit" class="ax-chat-send" aria-label="<?php echo esc_attr( furniva_t( 'Send message', 'Gửi câu hỏi' ) ); ?>">
 				<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<line x1="22" y1="2" x2="11" y2="13"/>
@@ -332,15 +345,17 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 				</svg>
 			</button>
 		</form>
-		<p class="ax-chat-note"><?php echo esc_html( furniva_t( 'AI Assistant: live recommendations from DeSpace collection.', 'Trợ lý AI: gợi ý sản phẩm trực tiếp từ bộ sưu tập DeSpace.' ) ); ?></p>
+		<p class="ax-chat-note"><?php echo esc_html( furniva_t( 'Astro AI · Real catalog dimensions & 1:1 3D/AR matching', 'Astro AI · Tư vấn từ dữ liệu thật & khớp kích thước 3D/AR 1:1' ) ); ?></p>
 	</section>
-	<button class="ax-chat-toggle <?php echo $footer_seasonal ? 'ax-chat-toggle--astro' : ''; ?>" type="button" id="ax-chat-toggle" aria-expanded="false" aria-controls="ax-chat-panel" aria-label="<?php echo esc_attr( $footer_seasonal ? furniva_t( 'Chat with Astro — Winter Atelier Assistant', 'Trò chuyện cùng Astro — Trợ lý Mùa lễ hội' ) : furniva_t( 'Open shopping assistant', 'Mở trợ lý mua sắm' ) ); ?>" title="<?php echo esc_attr( $footer_seasonal ? furniva_t( 'Astro · Winter Atelier Concierge', 'Astro · Trợ lý Winter Atelier' ) : furniva_t( 'Chat with shopping assistant', 'Trò chuyện với trợ lý mua sắm' ) ); ?>">
+	<button class="ax-chat-toggle <?php echo $footer_seasonal ? 'ax-chat-toggle--astro' : ''; ?>" type="button" id="ax-chat-toggle" aria-expanded="false" aria-controls="ax-chat-panel" aria-label="<?php echo esc_attr( furniva_t( 'Chat with Astro — DeSpace AI Concierge', 'Trò chuyện cùng Astro — Trợ lý AI DeSpace' ) ); ?>" title="<?php echo esc_attr( furniva_t( 'Chat with Astro ✦', 'Trò chuyện với Astro ✦' ) ); ?>">
+		<span class="ax-chat-launcher-pill" aria-hidden="true"><?php echo esc_html( furniva_t( 'Ask Astro ✦', 'Hỏi Astro ✦' ) ); ?></span>
 		<div class="ax-chat-mascot-wrapper">
 			<picture>
-				<?php if ( $chat_avatar_webp ) : ?><source srcset="<?php echo esc_url( $chat_avatar_webp ); ?>" type="image/webp" /><?php endif; ?>
-				<img class="ax-chat-mascot-img" src="<?php echo esc_url( $chat_avatar_src ); ?>" alt="<?php echo esc_attr( $chat_avatar_alt ); ?>" width="48" height="48" />
+				<source srcset="<?php echo esc_url( $chat_avatar_webp ); ?>" type="image/webp" />
+				<img class="ax-chat-mascot-img" src="<?php echo esc_url( $chat_avatar_src ); ?>" alt="<?php echo esc_attr( $chat_avatar_alt ); ?>" width="52" height="52" />
 			</picture>
 		</div>
+		<span class="ax-chat-online-dot" aria-hidden="true"></span>
 		<svg class="ax-chat-toggle__close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
 			<path d="m6 6 12 12M18 6 6 18"/>
 		</svg>

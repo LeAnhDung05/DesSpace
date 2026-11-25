@@ -2260,3 +2260,5 @@ input[type="range"].ds-range-input::-webkit-slider-thumb {
 		height: 12.5px !important;
 	}
 }
+
+.ds-result-count { display: inline-flex !important; align-items: baseline !important; gap: 4px !important; }

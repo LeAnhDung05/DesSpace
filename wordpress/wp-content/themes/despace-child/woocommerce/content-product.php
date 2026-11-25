@@ -74,12 +74,24 @@ $wl_label_unav  = furniva_t( 'Wishlist temporarily unavailable', 'Tính năng y�
 $wl_aria_label  = $wl_ready ? ( $wl_in_wishlist ? $wl_label_rem : $wl_label_add ) : $wl_label_unav;
 $wl_classes     = 'f-card-wishlist-btn' . ( $wl_in_wishlist ? ' is-active' : '' ) . ( ! $wl_ready ? ' is-unavailable' : '' );
 
-$card_thumb_url  = $product->get_image_id() ? wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' ) : '';
-$fallback_thumb  = wc_placeholder_img_src( 'woocommerce_thumbnail' );
+$main_img_id     = (int) $product->get_image_id();
+$card_thumb_url  = ( $main_img_id && function_exists( 'despace_get_verified_image_url' ) )
+	? despace_get_verified_image_url( $main_img_id, array( 'large', 'woocommerce_single', 'full' ) )
+	: ( $main_img_id ? wp_get_attachment_image_url( $main_img_id, 'large' ) : '' );
+$card_srcset     = ( $main_img_id && function_exists( 'despace_get_verified_image_srcset' ) )
+	? despace_get_verified_image_srcset( $main_img_id )
+	: '';
+$card_sizes      = '(max-width: 767px) 46vw, (max-width: 1023px) 45vw, 360px';
+$fallback_thumb  = wc_placeholder_img_src( 'woocommerce_single' );
 if ( ! $card_thumb_url ) {
 	$card_thumb_url = $fallback_thumb;
 }
-$hover_thumb_url = $hover_img ? wp_get_attachment_image_url( $hover_img, 'woocommerce_thumbnail' ) : '';
+$hover_thumb_url = ( $hover_img && function_exists( 'despace_get_verified_image_url' ) )
+	? despace_get_verified_image_url( (int) $hover_img, array( 'large', 'woocommerce_single', 'full' ) )
+	: ( $hover_img ? wp_get_attachment_image_url( $hover_img, 'large' ) : '' );
+$hover_srcset    = ( $hover_img && function_exists( 'despace_get_verified_image_srcset' ) )
+	? despace_get_verified_image_srcset( (int) $hover_img )
+	: '';
 $has_3d          = ! empty( $card_3d['glb_url'] );
 $has_ar          = $has_3d && ! empty( $card_3d['ar_enabled'] );
 $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furniva_term_label( (string) $colors[0], 'pa_color' ) : '';
@@ -177,13 +189,16 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 
 			<a href="<?php echo esc_url( $link ); ?>" aria-label="<?php echo esc_attr( $product->get_name() ); ?>" class="f-card-img-link">
 				<img src="<?php echo esc_url( $card_thumb_url ); ?>"
+					<?php if ( $card_srcset ) : ?>srcset="<?php echo esc_attr( $card_srcset ); ?>" sizes="<?php echo esc_attr( $card_sizes ); ?>"<?php endif; ?>
 					alt="<?php echo esc_attr( $product->get_name() ); ?>"
 					class="f-card-img"
 					loading="lazy"
 					decoding="async"
-					onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='<?php echo esc_js( $fallback_thumb ); ?>';}" />
+					onerror="if(!this.dataset.fb){this.dataset.fb='1';this.srcset='';this.src='<?php echo esc_js( $fallback_thumb ); ?>';}" />
 				<?php if ( $hover_thumb_url ) : ?>
-					<img src="<?php echo esc_url( $hover_thumb_url ); ?>" alt="" class="f-card-img--hover" loading="lazy" decoding="async" />
+					<img src="<?php echo esc_url( $hover_thumb_url ); ?>"
+						<?php if ( $hover_srcset ) : ?>srcset="<?php echo esc_attr( $hover_srcset ); ?>" sizes="<?php echo esc_attr( $card_sizes ); ?>"<?php endif; ?>
+						alt="" class="f-card-img--hover" loading="lazy" decoding="async" />
 				<?php endif; ?>
 			</a>
 		</div>

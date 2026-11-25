@@ -24,11 +24,40 @@
 	var isSending = false;
 	var lastCompositionEndAt = null;
 
+	var botAvatarUrl = panel.getAttribute("data-bot-avatar") || "";
+	var resetButton = document.getElementById("ax-chat-reset");
+
+	function buildAssistantRow(innerEl) {
+		var row = document.createElement("div");
+		row.className = "ax-chat-row ax-chat-row--assistant";
+		if (botAvatarUrl) {
+			var avWrap = document.createElement("span");
+			avWrap.className = "ax-chat-msg-avatar";
+			avWrap.setAttribute("aria-hidden", "true");
+			var avImg = document.createElement("img");
+			avImg.src = botAvatarUrl;
+			avImg.alt = "";
+			avImg.width = 25;
+			avImg.height = 25;
+			avWrap.appendChild(avImg);
+			row.appendChild(avWrap);
+		}
+		row.appendChild(innerEl);
+		return row;
+	}
+
 	function addMessage(text, role) {
 		var message = document.createElement("div");
 		message.className = "ax-chat-message ax-chat-message--" + role;
 		message.textContent = text;
-		messages.appendChild(message);
+		if (role === "assistant") {
+			messages.appendChild(buildAssistantRow(message));
+		} else {
+			var uRow = document.createElement("div");
+			uRow.className = "ax-chat-row ax-chat-row--user";
+			uRow.appendChild(message);
+			messages.appendChild(uRow);
+		}
 		messages.scrollTop = messages.scrollHeight;
 		return message;
 	}
@@ -36,7 +65,6 @@
 	function createTypingBubble() {
 		var bubble = document.createElement("div");
 		bubble.className = "ax-chat-message ax-chat-message--assistant ax-chat-typing";
-		// Hide transient loading text from aria-live="polite" log so screen readers only announce final answer
 		bubble.setAttribute("aria-hidden", "true");
 		var statusLabel = english
 			? "✦ Measuring catalog dimensions & inventory…"
@@ -46,9 +74,24 @@
 		} else {
 			bubble.textContent = statusLabel;
 		}
-		messages.appendChild(bubble);
+		var row = buildAssistantRow(bubble);
+		row.setAttribute("aria-hidden", "true");
+		messages.appendChild(row);
 		messages.scrollTop = messages.scrollHeight;
-		return bubble;
+		return row;
+	}
+
+	if (resetButton) {
+		resetButton.addEventListener("click", function () {
+			if (isSending) return;
+			var rows = Array.prototype.slice.call(messages.children);
+			rows.forEach(function (node) {
+				if (!node.getAttribute || node.getAttribute("data-initial-welcome") !== "1") {
+					messages.removeChild(node);
+				}
+			});
+			input.focus();
+		});
 	}
 
 	function addProductSuggestions(parent, items) {

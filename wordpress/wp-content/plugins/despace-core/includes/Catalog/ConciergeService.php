@@ -68,7 +68,7 @@ class ConciergeService {
 		$constraints = self::parse_constraints( $q_raw, $q_norm );
 
 		// 3. Score & Filter Live WooCommerce Catalog + 3D Dimensions
-		$catalog = self::load_live_catalog();
+		$catalog = self::load_live_catalog( $is_en );
 		$matched = self::rank_catalog( $catalog, $constraints, $q_norm );
 
 		// 4. Optional Gemini 2.5 Flash Grounded Synthesis if API Key is configured
@@ -182,6 +182,9 @@ class ConciergeService {
 			$max_price = floatval( $mp3[1] ) * 1000;
 		} elseif ( preg_match( '/\b(\d{1,2}[\.\,]\d{3}[\.\,]\d{3})\b/', $raw, $mp4 ) ) {
 			$max_price = floatval( preg_replace( '/\D/', '', $mp4[1] ) );
+		} elseif ( preg_match( '/(?:\$\s*(\d+(?:[\.\,]\d+)?)|(\d+(?:[\.\,]\d+)?)\s*(?:usd|dollars?))\b/i', $raw, $mp_usd ) ) {
+			$usd_num   = floatval( str_replace( ',', '.', ! empty( $mp_usd[1] ) ? $mp_usd[1] : $mp_usd[2] ) );
+			$max_price = $usd_num * 25000.0;
 		}
 
 		// Category mapping
@@ -255,7 +258,10 @@ class ConciergeService {
 			$parts[] = ( $is_en ? 'Height ≤ ' : 'Cao ≤ ' ) . (int) round( $c['max_height'] ) . ' cm';
 		}
 		if ( $c['max_price'] > 0 ) {
-			$parts[] = ( $is_en ? 'Budget ≤ ' : 'Giá ≤ ' ) . number_format( (int) $c['max_price'], 0, ',', '.' ) . ' ₫';
+			$budget_str = $is_en
+				? ( '$' . number_format( (int) round( $c['max_price'] / 25000 ), 0 ) )
+				: ( number_format( (int) $c['max_price'], 0, ',', '.' ) . ' ₫' );
+			$parts[] = ( $is_en ? 'Budget ≤ ' : 'Giá ≤ ' ) . $budget_str;
 		}
 		return implode( ', ', $parts );
 	}
@@ -263,12 +269,12 @@ class ConciergeService {
 	/**
 	 * Load live published WooCommerce catalog with 3D/AR & physical dimensions.
 	 */
-	private static function load_live_catalog(): array {
+	private static function load_live_catalog( bool $is_en = false ): array {
 		if ( ! function_exists( 'wc_get_products' ) ) {
 			return array();
 		}
 
-		$cache_key = 'despace_concierge_catalog_v1';
+		$cache_key = 'despace_concierge_catalog_v2_' . ( $is_en ? 'en' : 'vi' );
 		if ( function_exists( 'get_transient' ) ) {
 			$cached = get_transient( $cache_key );
 			if ( is_array( $cached ) ) {
@@ -304,15 +310,17 @@ class ConciergeService {
 
 			$en_title = (string) get_post_meta( $pid, '_despace_title_en', true );
 
+			$usd_price = $price_num > 0 ? '$' . number_format( max( 1, (int) round( $price_num / 25000 ) ), 0 ) : '$0';
+			$vnd_price = number_format( (int) round( $price_num ), 0, ',', '.' ) . ' ₫';
 			$list[] = array(
 				'id'         => $pid,
 				'sku'        => $prod->get_sku(),
 				'name'       => wp_strip_all_tags( $prod->get_name() ),
 				'name_en'    => $en_title,
 				'price_num'  => $price_num,
-				'price'      => html_entity_decode( wp_strip_all_tags( wc_price( $price_num ) ), ENT_QUOTES, 'UTF-8' ),
+				'price'      => $is_en ? $usd_price : $vnd_price,
 				'url'        => get_permalink( $pid ),
-				'image'      => wp_get_attachment_image_url( $prod->get_image_id(), 'woocommerce_thumbnail' ) ?: '',
+				'image'      => ( function_exists( 'despace_get_verified_image_url' ) ? despace_get_verified_image_url( (int) $prod->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) : ( wp_get_attachment_image_url( $prod->get_image_id(), 'woocommerce_single' ) ?: '' ) ),
 				'categories' => $cats,
 				'width_cm'   => $w,
 				'depth_cm'   => $d,

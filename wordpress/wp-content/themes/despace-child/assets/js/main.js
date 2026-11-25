@@ -39,15 +39,28 @@ jQuery(function ($) {
 		$(".fv-wishlist-count-inline").text(n);
 	}
 
-	// Format VND (and optional USD reference in English mode)
+	function isEnglishStore() {
+		return Boolean(
+			(window.furnivaData && (furnivaData.isEnglish || (furnivaData.language && String(furnivaData.language).indexOf("en") === 0))) ||
+			window.location.pathname.indexOf("/en/") === 0
+		);
+	}
+
+	function vndToUsd(vnd) {
+		var rate = (window.furnivaData && Number(furnivaData.exchangeRate)) || 25000;
+		var num = Math.max(0, parseFloat(vnd) || 0);
+		if (num <= 0) return 0;
+		return Math.max(1, Math.round(num / rate));
+	}
+
+	// Format pure $ in EN mode, pure ₫ in VI mode
 	function formatStoreMoney(amountVnd) {
 		var val = Math.max(0, Math.round(parseFloat(amountVnd) || 0));
-		var vndText = new Intl.NumberFormat("vi-VN").format(val) + " ₫";
-		if (window.furnivaData && furnivaData.language && furnivaData.language.indexOf("en") === 0 && val > 0) {
-			var usd = Math.round(val / 25000);
-			return vndText + " (≈ $" + new Intl.NumberFormat("en-US").format(Math.max(1, usd)) + ")";
+		if (isEnglishStore()) {
+			if (val <= 0) return "$0";
+			return "$" + new Intl.NumberFormat("en-US").format(vndToUsd(val));
 		}
-		return vndText;
+		return new Intl.NumberFormat("vi-VN").format(val) + " ₫";
 	}
 
 	/* --------------------------------------------------------- homepage room edit */
@@ -588,9 +601,10 @@ jQuery(function ($) {
 				f[name].push($(this).val());
 			}
 		});
+		var rate = Number($(".ds-price-box").attr("data-rate")) || 25000;
 		var min = $("#f-price-min").val(), max = $("#f-price-max").val();
-		if (min !== "" && !isNaN(min)) f.price_min = min;
-		if (max !== "" && !isNaN(max)) f.price_max = max;
+		if (min !== "" && !isNaN(min)) f.price_min = isEnglishStore() ? Math.round(Number(min) * rate) : min;
+		if (max !== "" && !isNaN(max)) f.price_max = isEnglishStore() ? Math.round(Number(max) * rate) : max;
 
 		var $ordering = $("select.orderby").first();
 		if ($ordering.length) f.orderby = $ordering.val();
@@ -637,12 +651,15 @@ jQuery(function ($) {
 		if ((min !== "" && !isNaN(min)) || (max !== "" && !isNaN(max))) {
 			count++;
 			var currSym = (window.furnivaData && furnivaData.currencySymbol) || "₫";
-			var $pBox = $(".ds-price-box");
-			var minBound = Number($pBox.attr("data-min-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.min)) || 0;
-			var maxBound = Number($pBox.attr("data-max-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.max)) || 0;
-			var fmtPrice = function (v) { return Number(v).toLocaleString("vi-VN") + " " + currSym; };
-			var dispMin = (min !== "" && !isNaN(min)) ? fmtPrice(min) : fmtPrice(minBound);
-			var dispMax = (max !== "" && !isNaN(max)) ? fmtPrice(max) : (maxBound > 0 ? fmtPrice(maxBound) : "∞");
+			var $priceBox = $(".ds-price-box");
+			var minBound = Number($priceBox.attr("data-min-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.min)) || 0;
+			var maxBound = Number($priceBox.attr("data-max-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.max)) || 0;
+			var dispMin = isEnglishStore()
+				? ("$" + new Intl.NumberFormat("en-US").format((min !== "" && !isNaN(min)) ? Math.round(Number(min)) : vndToUsd(minBound)))
+				: (((min !== "" && !isNaN(min)) ? Number(min) : minBound).toLocaleString("vi-VN") + " " + currSym);
+			var dispMax = isEnglishStore()
+				? ("$" + new Intl.NumberFormat("en-US").format((max !== "" && !isNaN(max)) ? Math.round(Number(max)) : vndToUsd(maxBound)))
+				: ((max !== "" && !isNaN(max)) ? Number(max).toLocaleString("vi-VN") + " " + currSym : (maxBound > 0 ? maxBound.toLocaleString("vi-VN") + " " + currSym : "∞"));
 			var priceLabel = dispMin + " – " + dispMax;
 			tags.push('<button type="button" class="f-active-tag" data-filter-type="price">' +
 				'<span class="f-active-tag-group">' + escapeHtml(furnivaData.strings.priceLabel) + ':</span> ' +
@@ -711,6 +728,7 @@ jQuery(function ($) {
 		if (!$box.length) return;
 		var minBound = Number($box.attr("data-min-bound")) || 0;
 		var maxBound = Number($box.attr("data-max-bound")) || 5000000;
+		var rate = Number($box.attr("data-rate")) || 25000;
 		var $rMin = $("#f-price-range-min");
 		var $rMax = $("#f-price-range-max");
 		var $iMin = $("#f-price-min");
@@ -718,10 +736,10 @@ jQuery(function ($) {
 		var vMin, vMax;
 
 		if (fromInputs) {
-			vMin = $iMin.val() !== "" && !isNaN($iMin.val()) ? Number($iMin.val()) : minBound;
-			vMax = $iMax.val() !== "" && !isNaN($iMax.val()) ? Number($iMax.val()) : maxBound;
-			vMin = Math.max(minBound, Math.min(maxBound, vMin));
-			vMax = Math.max(minBound, Math.min(maxBound, vMax));
+			var rawMin = $iMin.val() !== "" && !isNaN($iMin.val()) ? (isEnglishStore() ? Number($iMin.val()) * rate : Number($iMin.val())) : minBound;
+			var rawMax = $iMax.val() !== "" && !isNaN($iMax.val()) ? (isEnglishStore() ? Number($iMax.val()) * rate : Number($iMax.val())) : maxBound;
+			vMin = Math.max(minBound, Math.min(maxBound, rawMin));
+			vMax = Math.max(minBound, Math.min(maxBound, rawMax));
 			if (vMin > vMax) { var tmp = vMin; vMin = vMax; vMax = tmp; }
 			$rMin.val(vMin);
 			$rMax.val(vMax);
@@ -738,9 +756,8 @@ jQuery(function ($) {
 		var rightPct = ((vMax - minBound) / span) * 100;
 		$("#ds-price-range-fill").css({ left: leftPct + "%", width: Math.max(0, rightPct - leftPct) + "%" });
 
-		var currSym = (window.furnivaData && furnivaData.currencySymbol) || "₫";
-		$("#f-price-min-val").text(vMin.toLocaleString("vi-VN") + " " + currSym);
-		$("#f-price-max-val").text(vMax.toLocaleString("vi-VN") + " " + currSym);
+		$("#f-price-min-val").text(formatStoreMoney(vMin));
+		$("#f-price-max-val").text(formatStoreMoney(vMax));
 	}
 
 	function applyGridCols(cols) {
@@ -799,8 +816,8 @@ jQuery(function ($) {
 		var $box = $(".ds-price-box");
 		var minBound = Number($box.attr("data-min-bound")) || 0;
 		var maxBound = Number($box.attr("data-max-bound")) || 5000000;
-		$("#f-price-min").val(vMin > minBound ? vMin : "");
-		$("#f-price-max").val(vMax < maxBound ? vMax : "");
+		$("#f-price-min").val(vMin > minBound ? (isEnglishStore() ? vndToUsd(vMin) : vMin) : "");
+		$("#f-price-max").val(vMax < maxBound ? (isEnglishStore() ? vndToUsd(vMax) : vMax) : "");
 		syncPriceRangeUI(false);
 		clearTimeout(filterTimer);
 		filterTimer = setTimeout(function () { runFilter(false); }, 320);

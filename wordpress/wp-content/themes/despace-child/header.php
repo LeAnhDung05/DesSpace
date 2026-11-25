@@ -48,7 +48,7 @@ $logo_id = get_theme_mod( 'custom_logo' );
 <?php
 $free_ship_vnd = function_exists( 'despace_get_free_shipping_threshold' ) ? despace_get_free_shipping_threshold() : 5000000.0;
 $free_ship_vi  = number_format( $free_ship_vnd, 0, ',', '.' ) . ' ₫';
-$free_ship_en  = number_format( $free_ship_vnd, 0, '.', ',' ) . ' ₫ (≈ $' . number_format( round( $free_ship_vnd / 25000 ), 0 ) . ')';
+$free_ship_en  = '$' . number_format( round( $free_ship_vnd / 25000 ), 0 );
 $default_cat_id = (int) get_option( 'default_product_cat', 0 );
 $nav_categories = get_terms( array(
 	'taxonomy'   => 'product_cat',

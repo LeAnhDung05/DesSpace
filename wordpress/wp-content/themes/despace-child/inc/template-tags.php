@@ -152,7 +152,9 @@ function despace_filter_sidebar() {
 	if ( $price_max_bound <= $price_min_bound ) {
 		$price_max_bound = $price_min_bound + 1000000;
 	}
-	$currency_symbol = function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : '₫';
+	$is_en           = function_exists( 'despace_is_english_mode' ) && despace_is_english_mode();
+	$exchange_rate   = 25000;
+	$currency_symbol = $is_en ? '$' : ( function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : '₫' );
 	$form_action     = function_exists( 'wc_get_page_permalink' ) ? furniva_url( wc_get_page_permalink( 'shop' ) ) : furniva_url( '/cua-hang/' );
 
 	$has_3d_count = function_exists( 'despace_get_3d_product_ids' ) ? count( despace_get_3d_product_ids() ) : 0;
@@ -167,6 +169,12 @@ function despace_filter_sidebar() {
 	$req_max = isset( $_GET['price_max'] ) && is_numeric( $_GET['price_max'] ) ? absint( $_GET['price_max'] ) : '';
 	$slider_min_val = '' !== $req_min ? max( $price_min_bound, min( $price_max_bound, (int) $req_min ) ) : $price_min_bound;
 	$slider_max_val = '' !== $req_max ? max( $price_min_bound, min( $price_max_bound, (int) $req_max ) ) : $price_max_bound;
+	$disp_min_bound = $is_en ? (int) round( $price_min_bound / $exchange_rate ) : $price_min_bound;
+	$disp_max_bound = $is_en ? (int) round( $price_max_bound / $exchange_rate ) : $price_max_bound;
+	$disp_min_lbl   = $is_en ? '$' . number_format( (int) round( $slider_min_val / $exchange_rate ), 0 ) : ( number_format( $slider_min_val, 0, ',', '.' ) . ' ' . $currency_symbol );
+	$disp_max_lbl   = $is_en ? '$' . number_format( (int) round( $slider_max_val / $exchange_rate ), 0 ) : ( number_format( $slider_max_val, 0, ',', '.' ) . ' ' . $currency_symbol );
+	$input_min_val  = '' !== $req_min ? ( $is_en ? (int) round( $req_min / $exchange_rate ) : $req_min ) : '';
+	$input_max_val  = '' !== $req_max ? ( $is_en ? (int) round( $req_max / $exchange_rate ) : $req_max ) : '';
 	?>
 	<aside class="f-filters ds-filter-sidebar" id="furniva-filters" aria-label="<?php echo esc_attr( furniva_t( 'Product filters', 'Bộ lọc sản phẩm' ) ); ?>">
 		<div class="f-filters-header ds-filters-header">
@@ -207,11 +215,11 @@ function despace_filter_sidebar() {
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
-					<div class="ds-price-box" data-min-bound="<?php echo esc_attr( $price_min_bound ); ?>" data-max-bound="<?php echo esc_attr( $price_max_bound ); ?>">
+					<div class="ds-price-box" data-min-bound="<?php echo esc_attr( $price_min_bound ); ?>" data-max-bound="<?php echo esc_attr( $price_max_bound ); ?>" data-is-en="<?php echo $is_en ? '1' : '0'; ?>" data-rate="<?php echo esc_attr( $exchange_rate ); ?>">
 						<div class="ds-price-readout" id="ds-price-readout">
-							<span id="f-price-min-val"><?php echo esc_html( number_format( $slider_min_val, 0, ',', '.' ) . ' ' . $currency_symbol ); ?></span>
+							<span id="f-price-min-val"><?php echo esc_html( $disp_min_lbl ); ?></span>
 							<span class="ds-price-dash">–</span>
-							<span id="f-price-max-val"><?php echo esc_html( number_format( $slider_max_val, 0, ',', '.' ) . ' ' . $currency_symbol ); ?></span>
+							<span id="f-price-max-val"><?php echo esc_html( $disp_max_lbl ); ?></span>
 						</div>
 						<div class="ds-dual-range" id="ds-price-dual-range">
 							<div class="ds-dual-range__track"></div>
@@ -221,12 +229,12 @@ function despace_filter_sidebar() {
 						</div>
 						<div class="ds-price-inputs">
 							<div class="ds-price-field">
-								<input type="number" name="price_min" id="f-price-min" min="<?php echo esc_attr( $price_min_bound ); ?>" max="<?php echo esc_attr( $price_max_bound ); ?>" step="100000" value="<?php echo esc_attr( $req_min ); ?>" placeholder="<?php echo esc_attr( number_format( $price_min_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Minimum price', 'Giá tối thiểu' ) ); ?>" />
+								<input type="number" name="price_min" id="f-price-min" min="<?php echo esc_attr( $disp_min_bound ); ?>" max="<?php echo esc_attr( $disp_max_bound ); ?>" step="<?php echo $is_en ? '1' : '100000'; ?>" value="<?php echo esc_attr( $input_min_val ); ?>" placeholder="<?php echo esc_attr( $is_en ? $disp_min_bound : number_format( $price_min_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Minimum price', 'Giá tối thiểu' ) ); ?>" />
 								<span class="ds-price-unit"><?php echo esc_html( $currency_symbol ); ?></span>
 							</div>
 							<span class="ds-price-sep">–</span>
 							<div class="ds-price-field">
-								<input type="number" name="price_max" id="f-price-max" min="<?php echo esc_attr( $price_min_bound ); ?>" max="<?php echo esc_attr( $price_max_bound ); ?>" step="100000" value="<?php echo esc_attr( $req_max ); ?>" placeholder="<?php echo esc_attr( number_format( $price_max_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Maximum price', 'Giá tối đa' ) ); ?>" />
+								<input type="number" name="price_max" id="f-price-max" min="<?php echo esc_attr( $disp_min_bound ); ?>" max="<?php echo esc_attr( $disp_max_bound ); ?>" step="<?php echo $is_en ? '1' : '100000'; ?>" value="<?php echo esc_attr( $input_max_val ); ?>" placeholder="<?php echo esc_attr( $is_en ? $disp_max_bound : number_format( $price_max_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Maximum price', 'Giá tối đa' ) ); ?>" />
 								<span class="ds-price-unit"><?php echo esc_html( $currency_symbol ); ?></span>
 							</div>
 						</div>

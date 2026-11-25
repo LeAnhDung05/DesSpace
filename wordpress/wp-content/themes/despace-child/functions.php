@@ -854,6 +854,21 @@ function furniva_assets() {
 		}
 	}
 
+	// Global Modern Mascot Chatbot UI
+	$chatbot_css = get_stylesheet_directory() . '/assets/css/chatbot-modern.css';
+	if (file_exists($chatbot_css)) {
+		$chat_deps = array('furniva');
+		if (wp_style_is('despace-noel-theme', 'enqueued') || wp_style_is('despace-noel-theme', 'registered')) {
+			$chat_deps[] = 'despace-noel-theme';
+		}
+		wp_enqueue_style(
+			'despace-chatbot-modern',
+			get_stylesheet_directory_uri() . '/assets/css/chatbot-modern.css',
+			$chat_deps,
+			(string) filemtime($chatbot_css) . '-' . (string) filesize($chatbot_css)
+		);
+	}
+
 	// AR Room Visualizer CSS
 	if (is_page_template('page-ar-visualizer.php')) {
 		$ar_css = get_stylesheet_directory() . '/assets/css/ar-visualizer.css';
@@ -1121,7 +1136,11 @@ function furniva_assets() {
 			'contactNetErr'     => despace_t('Could not reach the server. Please check your connection or contact our hotline.', 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại kết nối mạng hoặc liên hệ qua hotline.'),
 		),
 		'freeShippingThreshold' => despace_get_free_shipping_threshold(),
-		'currencySymbol' => function_exists('get_woocommerce_currency_symbol') ? html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8') : '₫',
+		'isEnglish'      => function_exists('despace_is_english_mode') && despace_is_english_mode(),
+		'exchangeRate'   => 25000,
+		'currencySymbol' => (function_exists('despace_is_english_mode') && despace_is_english_mode())
+			? '$'
+			: (function_exists('get_woocommerce_currency_symbol') ? html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8') : '₫'),
 		'policyUrls' => array(
 			'shipping' => furniva_url('/chinh-sach-giao-hang/'),
 			'returns'  => furniva_url('/chinh-sach-doi-tra-bao-hanh/'),
@@ -2888,7 +2907,7 @@ function despace_ajax_quick_view() {
 	if ( $main_id ) {
 		$seen_ids[] = $main_id;
 		$images[]   = array(
-			'full'  => wp_get_attachment_image_url( $main_id, 'large' ) ?: wc_placeholder_img_src( 'woocommerce_single' ),
+			'full'  => despace_get_verified_image_url( $main_id, array( 'large', 'woocommerce_single', 'full' ) ) ?: wc_placeholder_img_src( 'woocommerce_single' ),
 			'thumb' => wp_get_attachment_image_url( $main_id, 'woocommerce_thumbnail' ) ?: wc_placeholder_img_src( 'woocommerce_thumbnail' ),
 			'alt'   => get_post_meta( $main_id, '_wp_attachment_image_alt', true ) ?: $product->get_name(),
 		);
@@ -2898,7 +2917,7 @@ function despace_ajax_quick_view() {
 		if ( ! $gid || in_array( $gid, $seen_ids, true ) ) {
 			continue;
 		}
-		$full = wp_get_attachment_image_url( $gid, 'large' );
+		$full = despace_get_verified_image_url( $gid, array( 'large', 'woocommerce_single', 'full' ) );
 		if ( ! $full ) {
 			continue;
 		}
@@ -2985,3 +3004,76 @@ function despace_ajax_quick_view() {
 }
 add_action( 'wp_ajax_despace_quick_view', 'despace_ajax_quick_view' );
 add_action( 'wp_ajax_nopriv_despace_quick_view', 'despace_ajax_quick_view' );
+
+
+/**
+ * Return the sharpest product image URL whose file actually exists on disk.
+ * Avoids 404 fallback to placeholder when legacy WP attachment metadata references pruned sizes.
+ */
+function despace_get_verified_image_url( int $att_id, array $sizes = array( 'large', 'woocommerce_single', 'full' ) ): string {
+	if ( $att_id <= 0 ) {
+		return '';
+	}
+	$attached = get_attached_file( $att_id );
+	if ( ! $attached ) {
+		return wp_get_attachment_image_url( $att_id, 'full' ) ?: '';
+	}
+	$dir      = dirname( $attached );
+	$meta     = wp_get_attachment_metadata( $att_id );
+	$base_url = wp_get_attachment_url( $att_id );
+	$url_dir  = $base_url ? dirname( $base_url ) : '';
+
+	foreach ( $sizes as $sz ) {
+		if ( 'full' === $sz ) {
+			if ( file_exists( $attached ) && $base_url ) {
+				return $base_url;
+			}
+			continue;
+		}
+		if ( ! empty( $meta['sizes'][ $sz ]['file'] ) && $url_dir ) {
+			$candidate_file = $dir . '/' . $meta['sizes'][ $sz ]['file'];
+			if ( file_exists( $candidate_file ) ) {
+				return $url_dir . '/' . rawurlencode( $meta['sizes'][ $sz ]['file'] );
+			}
+		}
+	}
+	return ( file_exists( $attached ) && $base_url ) ? $base_url : '';
+}
+
+/**
+ * Build a verified responsive srcset containing ONLY thumbnail files present on disk.
+ */
+function despace_get_verified_image_srcset( int $att_id ): string {
+	if ( $att_id <= 0 ) {
+		return '';
+	}
+	$attached = get_attached_file( $att_id );
+	$base_url = wp_get_attachment_url( $att_id );
+	if ( ! $attached || ! $base_url ) {
+		return '';
+	}
+	$dir     = dirname( $attached );
+	$url_dir = dirname( $base_url );
+	$meta    = wp_get_attachment_metadata( $att_id );
+	$entries = array();
+	$seen_w  = array();
+
+	if ( ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
+		foreach ( $meta['sizes'] as $sz => $info ) {
+			$w = (int) ( $info['width'] ?? 0 );
+			$f = (string) ( $info['file'] ?? '' );
+			if ( $w < 450 || '' === $f || isset( $seen_w[ $w ] ) ) {
+				continue;
+			}
+			if ( file_exists( $dir . '/' . $f ) ) {
+				$seen_w[ $w ] = true;
+				$entries[]    = esc_url( $url_dir . '/' . rawurlencode( $f ) ) . ' ' . $w . 'w';
+			}
+		}
+	}
+	$full_w = (int) ( $meta['width'] ?? 0 );
+	if ( $full_w >= 450 && file_exists( $attached ) && ! isset( $seen_w[ $full_w ] ) ) {
+		$entries[] = esc_url( $base_url ) . ' ' . $full_w . 'w';
+	}
+	return implode( ', ', $entries );
+}
