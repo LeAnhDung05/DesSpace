@@ -139,6 +139,29 @@ function despace_save_registration_fields( $customer_id ) {
 }
 add_action( 'woocommerce_created_customer', 'despace_save_registration_fields', 10, 1 );
 
+/**
+ * Localize WooCommerce registration privacy policy text cleanly in Vietnamese / English
+ * so guests never see mixed half-English / half-Vietnamese legal text.
+ *
+ * @param string $text Privacy policy text.
+ * @param string $type Context type ('registration' or 'checkout').
+ * @return string
+ */
+function despace_localize_wc_privacy_policy_text( $text, $type = 'checkout' ) {
+	if ( 'registration' !== $type ) {
+		return $text;
+	}
+	$privacy_url = esc_url( furniva_url( '/chinh-sach-bao-mat/' ) );
+	return sprintf(
+		furniva_t(
+			'Your personal data is used to manage your DeSpace account and orders in accordance with our <a href="%s" class="woocommerce-privacy-policy-link" target="_blank" rel="noopener">Privacy Policy</a>.',
+			'Dữ liệu cá nhân của bạn được sử dụng để quản lý tài khoản và đơn hàng tại DeSpace theo <a href="%s" class="woocommerce-privacy-policy-link" target="_blank" rel="noopener">Chính sách bảo mật</a>.'
+		),
+		$privacy_url
+	);
+}
+add_filter( 'woocommerce_get_privacy_policy_text', 'despace_localize_wc_privacy_policy_text', 20, 2 );
+
 /* ==========================================================================
    2. ACCESS GATE: REQUIRE LOGIN TO USE STORE FEATURES
    ========================================================================== */

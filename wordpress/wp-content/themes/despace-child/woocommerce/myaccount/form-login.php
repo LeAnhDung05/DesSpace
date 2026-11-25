@@ -85,6 +85,13 @@ do_action( 'woocommerce_before_customer_login_form' ); ?>
 					</button>
 
 					<?php do_action( 'woocommerce_login_form_end' ); ?>
+
+					<?php if ( $registration_enabled ) : ?>
+						<div class="ax-auth-switch-footer">
+							<span><?php echo esc_html( furniva_t( 'New to DeSpace?', 'Chưa có tài khoản hội viên?' ) ); ?></span>
+							<a href="#register" class="ax-auth-switch-link" data-target="register"><?php echo esc_html( furniva_t( 'Create an account →', 'Đăng ký ngay →' ) ); ?></a>
+						</div>
+					<?php endif; ?>
 				</form>
 			</div>
 
@@ -187,14 +194,26 @@ do_action( 'woocommerce_before_customer_login_form' ); ?>
 								<span><?php echo esc_html( furniva_t( 'Password must be at least 8 characters long for digital warranty security.', 'Mật khẩu từ 8 ký tự trở lên để bảo mật hồ sơ bảo hành điện tử và thông tin đơn hàng.' ) ); ?></span>
 							</div>
 						<?php else : ?>
-							<p class="ax-auth-subtitle" style="margin-bottom: 20px; font-size: 13.5px;"><?php esc_html_e( 'A link to set a new password will be sent to your email address.', 'woocommerce' ); ?></p>
+							<div class="ax-reg-password-note">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+								<span><?php echo esc_html( furniva_t( 'A secure link to set your password will be sent to your email address after registration.', 'Một liên kết bảo mật để đặt mật khẩu sẽ được gửi tới địa chỉ email của bạn sau khi đăng ký.' ) ); ?></span>
+							</div>
 						<?php endif; ?>
 
 						<!-- Terms & Privacy Agreement -->
 						<div class="ax-terms-row">
 							<label class="ax-checkbox-label">
 								<input name="terms_agree" type="checkbox" id="reg_terms_agree" value="1" checked required />
-								<span><?php echo furniva_t( 'I agree to the DeSpace Privilege Club Terms of Service and Privacy Policy.', 'Tôi đồng ý với Điều khoản dịch vụ và Chính sách quyền riêng tư của DeSpace Privilege Club.' ); ?></span>
+								<span><?php
+									printf(
+										furniva_t(
+											'I agree to the <a href="%1$s" target="_blank" rel="noopener">Terms of Sale</a> and <a href="%2$s" target="_blank" rel="noopener">Privacy Policy</a> of DeSpace.',
+											'Tôi đồng ý với <a href="%1$s" target="_blank" rel="noopener">Điều khoản mua bán</a> và <a href="%2$s" target="_blank" rel="noopener">Chính sách bảo mật</a> của DeSpace.'
+										),
+										esc_url( furniva_url( '/dieu-khoan-mua-ban/' ) ),
+										esc_url( furniva_url( '/chinh-sach-bao-mat/' ) )
+									);
+								?></span>
 							</label>
 						</div>
 
@@ -207,6 +226,11 @@ do_action( 'woocommerce_before_customer_login_form' ); ?>
 						</button>
 
 						<?php do_action( 'woocommerce_register_form_end' ); ?>
+
+						<div class="ax-auth-switch-footer">
+							<span><?php echo esc_html( furniva_t( 'Already have an account?', 'Đã có tài khoản DeSpace?' ) ); ?></span>
+							<a href="#login" class="ax-auth-switch-link" data-target="login"><?php echo esc_html( furniva_t( 'Sign in now →', 'Đăng nhập ngay →' ) ); ?></a>
+						</div>
 					</form>
 				</div>
 			<?php endif; ?>
@@ -219,7 +243,7 @@ do_action( 'woocommerce_before_customer_login_form' ); ?>
 				<span><?php echo esc_html( furniva_t( 'EXCLUSIVE BENEFITS', 'ĐẶC QUYỀN HỘI VIÊN' ) ); ?></span>
 			</div>
 			<h3 class="ax-privilege-title"><?php echo esc_html( furniva_t( 'Elevate Your Living Experience', 'Đặc Quyền Dành Riêng Cho Quý Gia Chủ Tinh Hoa' ) ); ?></h3>
-			<p class="ax-privilege-desc"><?php echo esc_html( furniva_t( 'Becoming an DeSpace member unlocks curated interior architectural benefits tailored to your dream residence.', 'Mở khóa đặc quyền tư vấn không gian nội thất chuẩn kiến trúc sư, bảo hành tận tâm và ưu đãi độc bản.' ) ); ?></p>
+			<p class="ax-privilege-desc"><?php echo esc_html( furniva_t( 'Becoming a DeSpace member unlocks curated interior architectural benefits tailored to your residence.', 'Mở khóa đặc quyền tư vấn không gian nội thất chuẩn kiến trúc sư, theo dõi đơn hàng và ưu đãi hội viên.' ) ); ?></p>
 
 			<ul class="ax-privilege-list">
 				<li class="ax-privilege-item">
@@ -264,8 +288,8 @@ do_action( 'woocommerce_before_customer_login_form' ); ?>
 			</ul>
 
 			<div class="ax-privilege-trust-box">
-				<span class="ax-privilege-stars">★★★★★</span>
-				<p class="ax-privilege-trust-text"><?php echo esc_html( furniva_t( 'Trusted by 12,000+ luxury homeowners across Vietnam. 99.4% satisfaction score.', 'Hơn 12.000+ gia chủ tinh hoa đã tin chọn DeSpace cho không gian sống.' ) ); ?></p>
+				<span class="ax-privilege-stars" aria-hidden="true">✦</span>
+				<p class="ax-privilege-trust-text"><?php echo esc_html( furniva_t( 'DeSpace Course Project Simulation · Interactive 1:1 3D/AR preview & VietQR / COD checkout.', 'Mô phỏng đồ án DeSpace · Xem trước 3D/AR tỷ lệ 1:1, theo dõi đơn hàng & thanh toán VietQR / COD.' ) ); ?></p>
 			</div>
 		</aside>
 	</div>

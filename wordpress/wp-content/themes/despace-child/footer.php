@@ -172,12 +172,12 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 			<p><?php echo esc_html( furniva_t( 'Need dimension guidance, wood finish advice, or 3D/AR support? Send a direct consultation inquiry to our studio.', 'Cần tư vấn kích thước, tông gỗ hoàn thiện hoặc hỗ trợ xem 3D/AR? Gửi yêu cầu trực tiếp tới đội ngũ DeSpace.' ) ); ?></p>
 		</div>
 		<div class="fv-footer__newsletter-form-wrap">
-			<div class="fv-footer__consult-cta" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
-				<a class="f-btn f-btn--primary" href="<?php echo esc_url( furniva_url( '/lien-he/' ) ); ?>" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;background:#F4F0E8;color:#183B36;font-weight:600;font-size:13px;text-decoration:none;">
+			<div class="fv-footer__consult-cta">
+				<a class="fv-footer__consult-btn" href="<?php echo esc_url( furniva_url( '/lien-he/' ) ); ?>">
 					<span><?php echo esc_html( furniva_t( 'Open Consultation Form', 'Gửi yêu cầu tư vấn' ) ); ?></span>
-					<span aria-hidden="true">→</span>
+					<span class="fv-footer__consult-arrow" aria-hidden="true">→</span>
 				</a>
-				<span class="f-news-note" style="margin:0;"><?php echo esc_html( furniva_t( 'Email newsletter subscription is not connected in this project demo; the Contact form uses a live AJAX handler.', 'Đăng ký bản tin email chưa kết nối máy chủ gửi thư trong bản mô phỏng; biểu mẫu Liên hệ hỗ trợ gửi yêu cầu trực tiếp.' ) ); ?></span>
+				<span class="f-news-note"><?php echo esc_html( furniva_t( 'Email newsletter subscription is not connected in this project demo; the Contact form uses a live AJAX handler.', 'Đăng ký bản tin email chưa kết nối máy chủ gửi thư trong bản mô phỏng; biểu mẫu Liên hệ hỗ trợ gửi yêu cầu trực tiếp.' ) ); ?></span>
 			</div>
 		</div>
 	</div>

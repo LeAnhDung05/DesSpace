@@ -113,8 +113,8 @@
    ========================================================================== */
 .ax-auth-header {
 	text-align: center;
-	max-width: 680px;
-	margin: 10px auto 40px;
+	max-width: 780px;
+	margin: 10px auto 36px;
 }
 
 .ax-auth-eyebrow {
@@ -135,12 +135,13 @@
 
 .ax-auth-title {
 	font-family: "Newsreader", "Playfair Display", Georgia, serif;
-	font-size: 38px;
+	font-size: clamp(28px, 3.2vw, 38px);
 	font-weight: 500;
 	letter-spacing: -0.5px;
 	color: var(--ax-account-text-dark);
-	line-height: 1.25;
-	margin: 0 0 14px;
+	line-height: 1.24;
+	text-wrap: balance;
+	margin: 0 0 12px;
 }
 
 .ax-auth-subtitle {
@@ -165,7 +166,87 @@
 	border-radius: var(--ax-account-radius-lg);
 	border: 1px solid var(--ax-account-border);
 	box-shadow: var(--ax-account-shadow-md);
-	padding: 38px 42px;
+	padding: 36px 40px;
+}
+
+/* Strip WooCommerce's default inner border/padding on form.login & form.register (prevents card-inside-a-card) */
+.ax-auth-card form.woocommerce-form-login,
+.ax-auth-card form.woocommerce-form-register,
+.woocommerce .ax-auth-card form.login,
+.woocommerce .ax-auth-card form.register {
+	border: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+.ax-auth-card .woocommerce-privacy-policy-text {
+	margin: 0 0 20px;
+	font-size: 12.5px;
+	line-height: 1.55;
+	color: var(--ax-account-text-muted);
+}
+
+.ax-auth-card .woocommerce-privacy-policy-text p {
+	margin: 0;
+}
+
+.ax-auth-card .woocommerce-privacy-policy-text a,
+.ax-terms-row a {
+	color: var(--ax-account-text-dark);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.ax-auth-card .woocommerce-privacy-policy-text a:hover,
+.ax-terms-row a:hover {
+	color: var(--ax-account-gold-dark);
+}
+
+.ax-reg-password-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	margin: 0 0 18px;
+	border-radius: 6px;
+	background: var(--ax-account-surface-alt);
+	border: 1px solid var(--ax-account-border);
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--ax-account-text-body);
+}
+
+.ax-reg-password-note svg {
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: var(--ax-account-gold-dark);
+}
+
+.ax-auth-switch-footer {
+	margin-top: 22px;
+	padding-top: 18px;
+	border-top: 1px solid var(--ax-account-border);
+	text-align: center;
+	font-size: 13.5px;
+	color: var(--ax-account-text-muted);
+}
+
+.ax-auth-switch-link {
+	color: var(--ax-account-text-dark);
+	font-weight: 700;
+	text-decoration: none;
+	margin-left: 6px;
+	transition: color 0.18s ease;
+}
+
+.ax-auth-switch-link:hover {
+	color: var(--ax-account-gold-dark);
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 /* Segmented Tabs Switcher */
@@ -297,10 +378,11 @@
 .ax-input-wrap input[type="text"],
 .ax-input-wrap input[type="email"],
 .ax-input-wrap input[type="tel"],
-.ax-input-wrap input[type="password"] {
+.ax-input-wrap input[type="password"],
+.ax-input-wrap select {
 	width: 100% !important;
 	height: 52px !important;
-	padding: 0 48px 0 48px !important;
+	padding: 0 46px 0 46px !important;
 	box-sizing: border-box !important;
 	background: #ffffff !important;
 	border: 1px solid var(--ax-account-border) !important;
@@ -310,6 +392,20 @@
 	color: var(--ax-account-text-dark) !important;
 	transition: all 0.25s ease !important;
 	box-shadow: none !important;
+}
+
+.ax-input-wrap .password-input {
+	display: block !important;
+	width: 100% !important;
+	position: relative;
+}
+
+/* Hide WooCommerce's native password toggle inside .ax-input-wrap so it never overlaps .ax-pwd-toggle */
+.ax-input-wrap .password-input .show-password-input,
+.ax-input-wrap .show-password-input {
+	display: none !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
 }
 
 .ax-input-wrap input::-ms-reveal,
@@ -335,22 +431,30 @@
 
 /* Password Toggle Visibility Button */
 .ax-pwd-toggle {
-	position: absolute;
-	right: 12px;
-	background: transparent;
-	border: none;
-	padding: 6px;
-	color: var(--ax-account-text-muted);
+	position: absolute !important;
+	right: 10px !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+	background: transparent !important;
+	border: none !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	color: var(--ax-account-text-muted) !important;
 	cursor: pointer;
-	display: flex;
+	display: inline-flex !important;
 	align-items: center;
 	justify-content: center;
 	border-radius: 4px;
-	transition: color 0.2s ease;
+	z-index: 6;
+	transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .ax-pwd-toggle:hover {
-	color: var(--ax-account-text-dark);
+	color: var(--ax-account-text-dark) !important;
+	background: rgba(25, 23, 21, 0.05) !important;
 }
 
 .ax-pwd-toggle svg {
@@ -1828,8 +1932,16 @@
 	color: var(--ax-account-text-dark) !important;
 }
 
-.ax-account-page-wrap .password-input .show-password-input,
-.ax-account-page-wrap .show-password-input {
+/* Keep WC native show-password-input hidden inside .ax-input-wrap (we render .ax-pwd-toggle),
+   while keeping it neatly styled in non-.ax-input-wrap account forms (e.g. Change Password tab). */
+.ax-account-page-wrap .ax-input-wrap .password-input .show-password-input,
+.ax-account-page-wrap .ax-input-wrap .show-password-input {
+	display: none !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+.ax-account-page-wrap .woocommerce-EditAccountForm .password-input .show-password-input {
 	position: absolute !important;
 	right: 14px !important;
 	top: 50% !important;
@@ -1889,7 +2001,18 @@
 		padding: 20px 14px 60px !important;
 	}
 	.ax-auth-card {
-		padding: 26px 20px !important;
+		padding: 24px 18px !important;
+	}
+	.ax-auth-tab {
+		padding: 10px 10px !important;
+		font-size: 13px !important;
+		gap: 6px !important;
+	}
+	.ax-reg-perk-banner {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+		padding: 12px 14px;
 	}
 	.ax-privilege-card {
 		padding: 28px 22px !important;

@@ -3558,10 +3558,14 @@ body.drawer-open {
 }
 
 .f-drawer-close {
-	width: 36px;
-	height: 36px;
-	border-radius: 50%;
-	display: flex;
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+	padding: 0 !important;
+	border: 1px solid transparent !important;
+	border-radius: 6px;
+	background: transparent;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	color: var(--f-muted);
@@ -3569,8 +3573,15 @@ body.drawer-open {
 	cursor: pointer;
 }
 
+.f-drawer-close svg {
+	width: 18px;
+	height: 18px;
+	display: block;
+}
+
 .f-drawer-close:hover {
 	background: var(--f-bg-card);
+	border-color: var(--f-line) !important;
 	color: var(--f-ink);
 }
 
@@ -3668,18 +3679,60 @@ body.drawer-open {
 }
 
 .f-drawer-stepper button {
-	width: 28px;
-	height: 32px;
+	width: 28px !important;
+	min-width: 28px !important;
+	height: 30px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent;
 	font-size: 14px;
+	line-height: 1;
 	color: var(--f-muted);
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	cursor: pointer;
 }
 
 .f-drawer-stepper button:hover {
 	background: var(--f-bg-card);
 	color: var(--f-ink);
+}
+
+.f-drawer-item-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.f-drawer-remove {
+	width: 30px !important;
+	min-width: 30px !important;
+	height: 30px !important;
+	padding: 0 !important;
+	border: 1px solid var(--f-line) !important;
+	border-radius: 4px !important;
+	background: #ffffff !important;
+	color: var(--f-muted) !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.f-drawer-remove svg {
+	width: 15px;
+	height: 15px;
+	display: block;
+}
+
+.f-drawer-remove:hover {
+	background: #A9443F !important;
+	border-color: #A9443F !important;
+	color: #ffffff !important;
 }
 
 .f-drawer-qty {
@@ -5748,9 +5801,14 @@ ul.products,
 }
 
 .f-widget .f-products li a.f-card-media,
-.f-widget .f-products li a.f-card-title {
+.f-widget .f-products li a.f-card-img-link,
+.f-widget .f-products li a.f-card-title,
+.f-widget .f-products li .f-card-title a {
 	display: block;
 	padding: 0;
+	font-size: inherit;
+	justify-content: flex-start;
+	gap: 0;
 }
 
 .f-widget .f-products li a.f-card-cart,
@@ -8470,19 +8528,108 @@ body.furniva-site {
 	font-size: 12px;
 }
 
-.fv-footer__brand>a:first-child {
-	width: 126px;
-	margin: 2px 0 10px;
+.fv-footer__brand>a:first-child,
+.fv-footer__brand .fv-footer__brand-link {
+	display: inline-flex;
+	align-items: center;
+	width: auto;
+	max-width: 100%;
+	margin: 0 0 12px 0;
+	padding: 0;
 	color: white;
 }
 
-.fv-footer__brand>a:first-child img {
-	width: 100%;
-	height: auto;
+.fv-footer__brand>a:first-child img,
+.fv-footer__brand .fv-brand-logo-img--footer {
+	display: block;
+	width: auto;
+	height: 48px;
+	max-width: 168px;
+	object-fit: contain;
+	object-position: left center;
+	margin-left: -2px;
 }
 
 .fv-footer__brand>p {
-	color: rgb(247 243 236 / 62%);
+	margin: 0;
+	max-width: 280px;
+	line-height: 1.65;
+	color: rgb(247 243 236 / 72%);
+}
+
+/* Footer Consultation CTA (works cleanly in both Default & Seasonal themes) */
+.fv-footer__consult-cta {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.fv-footer a.fv-footer__consult-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 10px 22px;
+	border-radius: 6px;
+	background-color: #F4F0E8;
+	color: #191816;
+	border: 1px solid rgba(244, 240, 232, 0.32);
+	font-weight: 600;
+	font-size: 13.5px;
+	letter-spacing: 0.01em;
+	line-height: 1.2;
+	text-decoration: none;
+	box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+	transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.fv-footer a.fv-footer__consult-btn span {
+	color: inherit;
+}
+
+.fv-footer a.fv-footer__consult-btn:hover,
+.fv-footer a.fv-footer__consult-btn:focus-visible {
+	background-color: #BD9A62;
+	border-color: #BD9A62;
+	color: #141917;
+	text-decoration: none;
+	transform: translateY(-1px);
+}
+
+.fv-footer__consult-cta .f-news-note {
+	margin: 0;
+}
+
+/* Global defensive shield: YITH Quick View modal must never leak into document flow when closed */
+#yith-quick-view-modal:not(.open) {
+	display: none !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+#yith-quick-view-close svg {
+	width: 20px;
+	height: 20px;
+	max-width: 20px;
+	max-height: 20px;
+	display: block;
+}
+
+/* Crisp outline button styling (About / Editorial secondary CTAs) */
+.f-btn--outline {
+	border: 1.5px solid #262522;
+	background: transparent;
+	color: #262522;
+}
+
+.f-btn--outline:hover,
+.f-btn--outline:focus-visible {
+	background: #262522;
+	border-color: #262522;
+	color: #FAF7F2;
+	text-decoration: none;
 }
 
 .fv-footer__column {

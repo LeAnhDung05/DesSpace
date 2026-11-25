@@ -172,6 +172,16 @@
 		var cityInput = document.querySelector('input[name="' + group + '_city"]');
 		if (!cityInput) return;
 
+		// Only enhance address forms that actually contain a paired province/state selector (Checkout & Edit Address).
+		// Never hijack standalone city text fields such as the customer registration form (#reg_billing_city).
+		var parentForm = cityInput.closest("form");
+		var pairedState = parentForm
+			? parentForm.querySelector('[name="' + group + '_state"], #' + group + '_state')
+			: (document.getElementById(group + "_state") || document.querySelector('[name="' + group + '_state"]'));
+		if (!pairedState) {
+			return;
+		}
+
 		var cityRow = document.getElementById(group + "_city_field") || cityInput.closest(".form-row");
 		var codeInput = document.querySelector('input[name="' + group + '_despace_commune_code"]');
 		var country = getCountryValue(group);

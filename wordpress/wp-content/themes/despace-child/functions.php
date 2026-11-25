@@ -746,6 +746,10 @@ function furniva_assets() {
 
 	// Unified Modern Luxury WooCommerce & Product UI System (2026)
 	$is_wc_modern_page = is_front_page()
+		|| is_home()
+		|| is_category()
+		|| is_tag()
+		|| is_singular('post')
 		|| (function_exists('is_woocommerce') && is_woocommerce())
 		|| (function_exists('is_cart') && is_cart())
 		|| (function_exists('is_checkout') && is_checkout())
@@ -849,10 +853,21 @@ function furniva_assets() {
 		wp_dequeue_script( 'zoom' );
 		wp_dequeue_script( 'wc-single-product' );
 	}
-	if ( ! is_singular( 'product' ) && ( ! function_exists( 'is_shop' ) || ! is_shop() ) && ( ! function_exists( 'is_product_taxonomy' ) || ! is_product_taxonomy() ) && ! is_front_page() ) {
+	$has_product_cards = is_singular( 'product' )
+		|| ( function_exists( 'is_shop' ) && is_shop() )
+		|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
+		|| is_front_page()
+		|| is_home()
+		|| is_category()
+		|| is_tag();
+	if ( ! $has_product_cards ) {
 		wp_dequeue_script( 'wc-add-to-cart-variation' );
 		wp_dequeue_script( 'yith-wcqv-frontend' );
 		wp_dequeue_style( 'yith-quick-view' );
+		// Prevent YITH Quick View from emitting an unstyled modal (and oversized close SVG) in wp_footer on pages without product cards.
+		if ( class_exists( 'YITH_WCQV_Frontend' ) && method_exists( 'YITH_WCQV_Frontend', 'get_instance' ) ) {
+			remove_action( 'wp_footer', array( YITH_WCQV_Frontend::get_instance(), 'yith_quick_view' ) );
+		}
 	}
 
 	// Unified Luxury Skeleton Screen JS (loaded before main.js & store-assistant.js)
@@ -1085,10 +1100,21 @@ function furniva_dequeue_unneeded_styles() {
 		wp_dequeue_script( 'zoom' );
 		wp_dequeue_script( 'wc-single-product' );
 	}
-	if ( ! is_singular( 'product' ) && ( ! function_exists( 'is_shop' ) || ! is_shop() ) && ( ! function_exists( 'is_product_taxonomy' ) || ! is_product_taxonomy() ) && ! is_front_page() ) {
+	$has_product_cards = is_singular( 'product' )
+		|| ( function_exists( 'is_shop' ) && is_shop() )
+		|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
+		|| is_front_page()
+		|| is_home()
+		|| is_category()
+		|| is_tag();
+	if ( ! $has_product_cards ) {
 		wp_dequeue_script( 'wc-add-to-cart-variation' );
 		wp_dequeue_script( 'yith-wcqv-frontend' );
 		wp_dequeue_style( 'yith-quick-view' );
+		// Prevent YITH Quick View from emitting an unstyled modal (and oversized close SVG) in wp_footer on pages without product cards.
+		if ( class_exists( 'YITH_WCQV_Frontend' ) && method_exists( 'YITH_WCQV_Frontend', 'get_instance' ) ) {
+			remove_action( 'wp_footer', array( YITH_WCQV_Frontend::get_instance(), 'yith_quick_view' ) );
+		}
 	}
 }
 add_action('wp_enqueue_scripts', 'furniva_dequeue_unneeded_styles', 999);
