@@ -2262,3 +2262,38 @@ input[type="range"].ds-range-input::-webkit-slider-thumb {
 }
 
 .ds-result-count { display: inline-flex !important; align-items: baseline !important; gap: 4px !important; }
+
+/* === WIDEN SHOP CARDS (REMOVE ASTRA 20PX COL PADDING) === */
+body.woocommerce-shop #furniva-shop-results ul.f-products,
+body.tax-product_cat #furniva-shop-results ul.f-products,
+body.tax-product_tag #furniva-shop-results ul.f-products {
+	gap: 18px !important;
+}
+
+body.woocommerce-shop #furniva-shop-results ul.f-products > li.f-card-wrap,
+body.woocommerce-shop #furniva-shop-results ul.f-products > li.ast-grid-common-col,
+body.tax-product_cat #furniva-shop-results ul.f-products > li.f-card-wrap,
+body.tax-product_cat #furniva-shop-results ul.f-products > li.ast-grid-common-col,
+body.tax-product_tag #furniva-shop-results ul.f-products > li.f-card-wrap,
+body.tax-product_tag #furniva-shop-results ul.f-products > li.ast-grid-common-col {
+	padding: 0 !important;
+	margin: 0 !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	box-sizing: border-box !important;
+}
+
+body.woocommerce-shop #furniva-shop-results .f-card,
+body.tax-product_cat #furniva-shop-results .f-card,
+body.tax-product_tag #furniva-shop-results .f-card {
+	width: 100% !important;
+	height: 100% !important;
+}
+
+@media (max-width: 767.98px) {
+	body.woocommerce-shop #furniva-shop-results ul.f-products,
+	body.tax-product_cat #furniva-shop-results ul.f-products,
+	body.tax-product_tag #furniva-shop-results ul.f-products {
+		gap: 12px !important;
+	}
+}
