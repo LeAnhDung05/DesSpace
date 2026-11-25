@@ -9,8 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$page_title = ( 'billing' === $load_address ) ? furniva_t( 'Billing & Invoicing Address', 'Địa chỉ thanh toán & Xuất hóa đơn' ) : furniva_t( 'Shipping & White-Glove Delivery Address', 'Địa chỉ giao hàng & Lắp đặt tận nơi' );
-$page_desc  = ( 'billing' === $load_address ) ? furniva_t( 'Update legal billing entity and invoice recipient information.', 'Cập nhật thông tin xuất hóa đơn VAT và thông tin đối soát thanh toán.' ) : furniva_t( 'Specify precise residence address and contact phone for our logistics team.', 'Cung cấp số nhà, tòa nhà và số điện thoại liên lạc để chuyên viên giao lắp liên hệ.' );
+$page_title = ( 'billing' === $load_address ) ? despace_t( 'Billing & Invoicing Address', 'Địa chỉ thanh toán & Xuất hóa đơn' ) : despace_t( 'Shipping & White-Glove Delivery Address', 'Địa chỉ giao hàng & Lắp đặt tận nơi' );
+$page_desc  = ( 'billing' === $load_address ) ? despace_t( 'Update legal billing entity and invoice recipient information.', 'Cập nhật thông tin xuất hóa đơn VAT và thông tin đối soát thanh toán.' ) : despace_t( 'Specify precise residence address and contact phone for our logistics team.', 'Cung cấp số nhà, tòa nhà và số điện thoại liên lạc để chuyên viên giao lắp liên hệ.' );
 
 do_action( 'woocommerce_before_edit_account_address_form' ); ?>
 
@@ -22,7 +22,7 @@ do_action( 'woocommerce_before_edit_account_address_form' ); ?>
 		<div class="ax-orders-header">
 			<a href="<?php echo esc_url( wc_get_endpoint_url( 'edit-address' ) ); ?>" class="ax-back-link">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-				<span><?php echo esc_html( furniva_t( 'Back to Addresses', 'Quay lại sổ địa chỉ' ) ); ?></span>
+				<span><?php echo esc_html( despace_t( 'Back to Addresses', 'Quay lại sổ địa chỉ' ) ); ?></span>
 			</a>
 			<h2><?php echo esc_html( $page_title ); ?></h2>
 			<p><?php echo esc_html( $page_desc ); ?></p>
@@ -45,7 +45,7 @@ do_action( 'woocommerce_before_edit_account_address_form' ); ?>
 				<div class="ax-address-submit-row" style="margin-top: 28px;">
 					<?php wp_nonce_field( 'woocommerce-edit_address', 'woocommerce-edit-address-nonce' ); ?>
 					<button type="submit" class="ax-submit-btn" style="max-width: 260px;" name="save_address" value="<?php esc_attr_e( 'Save address', 'woocommerce' ); ?>">
-						<span><?php echo esc_html( furniva_t( 'Save Address', 'LƯU ĐỊA CHỈ' ) ); ?></span>
+						<span><?php echo esc_html( despace_t( 'Save Address', 'LƯU ĐỊA CHỈ' ) ); ?></span>
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
 					</button>
 					<input type="hidden" name="action" value="edit_address" />

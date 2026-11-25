@@ -37,9 +37,9 @@ $shop_url = wc_get_page_permalink( 'shop' );
     <section class="ar-hero">
         <div class="ar-container">
             <nav class="ar-breadcrumb">
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( furniva_t( 'Home', 'Trang chủ' ) ); ?></a>
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( despace_t( 'Home', 'Trang chủ' ) ); ?></a>
                 <span>/</span>
-                <span><?php echo esc_html( furniva_t( 'AR Room Visualizer', 'Xem sản phẩm trong phòng' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'AR Room Visualizer', 'Xem sản phẩm trong phòng' ) ); ?></span>
             </nav>
 
             <div class="ar-hero-content">
@@ -52,10 +52,10 @@ $shop_url = wc_get_page_permalink( 'shop' );
                     AR TECHNOLOGY
                 </div>
                 <h1 class="ar-hero-title">
-                    <?php echo esc_html( furniva_t( 'See It In Your Space', 'Xem Sản Phẩm Trong Không Gian Của Bạn' ) ); ?>
+                    <?php echo esc_html( despace_t( 'See It In Your Space', 'Xem Sản Phẩm Trong Không Gian Của Bạn' ) ); ?>
                 </h1>
                 <p class="ar-hero-subtitle">
-                    <?php echo esc_html( furniva_t( 'Upload a photo of your room and place furniture to see how it fits. Perfect for visualizing size, style, and color before you buy.', 'Tải lên ảnh phòng của bạn và đặt nội thất vào để xem sản phẩm phù hợp như thế nào. Hoàn hảo để hình dung kích thước, phong cách và màu sắc trước khi mua.' ) ); ?>
+                    <?php echo esc_html( despace_t( 'Upload a photo of your room and place furniture to see how it fits. Perfect for visualizing size, style, and color before you buy.', 'Tải lên ảnh phòng của bạn và đặt nội thất vào để xem sản phẩm phù hợp như thế nào. Hoàn hảo để hình dung kích thước, phong cách và màu sắc trước khi mua.' ) ); ?>
                 </p>
             </div>
         </div>
@@ -80,8 +80,8 @@ $shop_url = wc_get_page_permalink( 'shop' );
                                         <polyline points="21 15 16 10 5 21"/>
                                     </svg>
                                 </div>
-                                <h3><?php echo esc_html( furniva_t( 'Upload Your Room Photo', 'Tải Lên Ảnh Phòng Của Bạn' ) ); ?></h3>
-                                <p><?php echo esc_html( furniva_t( 'Take a photo of your room or upload an existing image', 'Chụp ảnh phòng hoặc tải lên ảnh có sẵn' ) ); ?></p>
+                                <h3><?php echo esc_html( despace_t( 'Upload Your Room Photo', 'Tải Lên Ảnh Phòng Của Bạn' ) ); ?></h3>
+                                <p><?php echo esc_html( despace_t( 'Take a photo of your room or upload an existing image', 'Chụp ảnh phòng hoặc tải lên ảnh có sẵn' ) ); ?></p>
                                 <div class="ar-upload-buttons">
                                     <label class="ar-btn ar-btn-primary" for="arFileInput">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -89,7 +89,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                                             <polyline points="17 8 12 3 7 8"/>
                                             <line x1="12" y1="3" x2="12" y2="15"/>
                                         </svg>
-                                        <span><?php echo esc_html( furniva_t( 'Choose File', 'Chọn File' ) ); ?></span>
+                                        <span><?php echo esc_html( despace_t( 'Choose File', 'Chọn File' ) ); ?></span>
                                         <input type="file" id="arFileInput" accept="image/*" hidden />
                                     </label>
                                     <button type="button" class="ar-btn ar-btn-secondary" id="arCameraBtn">
@@ -97,11 +97,11 @@ $shop_url = wc_get_page_permalink( 'shop' );
                                             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                                             <circle cx="12" cy="13" r="4"/>
                                         </svg>
-                                        <span><?php echo esc_html( furniva_t( 'Take Photo', 'Chụp Ảnh' ) ); ?></span>
+                                        <span><?php echo esc_html( despace_t( 'Take Photo', 'Chụp Ảnh' ) ); ?></span>
                                     </button>
                                 </div>
                                 <p class="ar-upload-hint">
-                                    <?php echo esc_html( furniva_t( 'Supports JPG, PNG. Max 10MB.', 'Hỗ trợ JPG, PNG. Tối đa 10MB.' ) ); ?>
+                                    <?php echo esc_html( despace_t( 'Supports JPG, PNG. Max 10MB.', 'Hỗ trợ JPG, PNG. Tối đa 10MB.' ) ); ?>
                                 </p>
                             </div>
                         </div>
@@ -115,24 +115,24 @@ $shop_url = wc_get_page_permalink( 'shop' );
 
                             <!-- Canvas Controls -->
                             <div class="ar-canvas-controls">
-                                <button type="button" class="ar-control-btn" id="arAddProductBtn" aria-label="<?php echo esc_attr( furniva_t( 'Add product', 'Thêm sản phẩm' ) ); ?>">
+                                <button type="button" class="ar-control-btn" id="arAddProductBtn" aria-label="<?php echo esc_attr( despace_t( 'Add product', 'Thêm sản phẩm' ) ); ?>">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                                     </svg>
                                 </button>
-                                <button type="button" class="ar-control-btn" id="arZoomInBtn" aria-label="<?php echo esc_attr( furniva_t( 'Zoom in', 'Phóng to' ) ); ?>">
+                                <button type="button" class="ar-control-btn" id="arZoomInBtn" aria-label="<?php echo esc_attr( despace_t( 'Zoom in', 'Phóng to' ) ); ?>">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                         <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
                                     </svg>
                                 </button>
-                                <button type="button" class="ar-control-btn" id="arZoomOutBtn" aria-label="<?php echo esc_attr( furniva_t( 'Zoom out', 'Thu nhỏ' ) ); ?>">
+                                <button type="button" class="ar-control-btn" id="arZoomOutBtn" aria-label="<?php echo esc_attr( despace_t( 'Zoom out', 'Thu nhỏ' ) ); ?>">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                         <line x1="8" y1="11" x2="14" y2="11"/>
                                     </svg>
                                 </button>
-                                <button type="button" class="ar-control-btn" id="arResetBtn" aria-label="<?php echo esc_attr( furniva_t( 'Reset', 'Đặt lại' ) ); ?>">
+                                <button type="button" class="ar-control-btn" id="arResetBtn" aria-label="<?php echo esc_attr( despace_t( 'Reset', 'Đặt lại' ) ); ?>">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <polyline points="1 4 1 10 7 10"/>
                                         <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
@@ -147,7 +147,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                                     <polyline points="17 8 12 3 7 8"/>
                                     <line x1="12" y1="3" x2="12" y2="15"/>
                                 </svg>
-                                <span><?php echo esc_html( furniva_t( 'Change Photo', 'Đổi Ảnh' ) ); ?></span>
+                                <span><?php echo esc_html( despace_t( 'Change Photo', 'Đổi Ảnh' ) ); ?></span>
                             </button>
                         </div>
 
@@ -157,7 +157,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                             <canvas id="arCanvas" style="display: none;"></canvas>
                             <div class="ar-camera-controls">
                                 <button type="button" class="ar-btn ar-btn-secondary" id="arCancelCameraBtn">
-                                    <?php echo esc_html( furniva_t( 'Cancel', 'Hủy' ) ); ?>
+                                    <?php echo esc_html( despace_t( 'Cancel', 'Hủy' ) ); ?>
                                 </button>
                                 <button type="button" class="ar-btn ar-btn-primary ar-capture-btn" id="arCaptureBtn">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -178,31 +178,31 @@ $shop_url = wc_get_page_permalink( 'shop' );
 
                     <!-- Room Info -->
                     <div class="ar-room-info">
-                        <h3><?php echo esc_html( furniva_t( 'Tips for best results', 'Mẹo để có kết quả tốt nhất' ) ); ?></h3>
+                        <h3><?php echo esc_html( despace_t( 'Tips for best results', 'Mẹo để có kết quả tốt nhất' ) ); ?></h3>
                         <ul class="ar-tips-list">
                             <li>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="20 6 9 17 4 12"/>
                                 </svg>
-                                <span><?php echo esc_html( furniva_t( 'Use a well-lit room with natural light', 'Sử dụng phòng có ánh sáng tự nhiên tốt' ) ); ?></span>
+                                <span><?php echo esc_html( despace_t( 'Use a well-lit room with natural light', 'Sử dụng phòng có ánh sáng tự nhiên tốt' ) ); ?></span>
                             </li>
                             <li>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="20 6 9 17 4 12"/>
                                 </svg>
-                                <span><?php echo esc_html( furniva_t( 'Take photos from standing height', 'Chụp ảnh từ độ cao đứng' ) ); ?></span>
+                                <span><?php echo esc_html( despace_t( 'Take photos from standing height', 'Chụp ảnh từ độ cao đứng' ) ); ?></span>
                             </li>
                             <li>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="20 6 9 17 4 12"/>
                                 </svg>
-                                <span><?php echo esc_html( furniva_t( 'Include floor space where furniture will go', 'Bao gồm không gian sàn nơi đặt đồ nội thất' ) ); ?></span>
+                                <span><?php echo esc_html( despace_t( 'Include floor space where furniture will go', 'Bao gồm không gian sàn nơi đặt đồ nội thất' ) ); ?></span>
                             </li>
                             <li>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="20 6 9 17 4 12"/>
                                 </svg>
-                                <span><?php echo esc_html( furniva_t( 'Avoid cluttered backgrounds', 'Tránh nền quá lộn xộn' ) ); ?></span>
+                                <span><?php echo esc_html( despace_t( 'Avoid cluttered backgrounds', 'Tránh nền quá lộn xộn' ) ); ?></span>
                             </li>
                         </ul>
                     </div>
@@ -211,8 +211,8 @@ $shop_url = wc_get_page_permalink( 'shop' );
                 <!-- Right: Product Selection -->
                 <div class="ar-products-section" id="arProductsSection">
                     <div class="ar-products-header">
-                        <h2><?php echo esc_html( furniva_t( 'Select Products', 'Chọn Sản Phẩm' ) ); ?></h2>
-                        <span class="ar-products-count" id="arProductsCount"><?php echo count( $ar_products ); ?> <?php echo esc_html( furniva_t( 'items', 'sản phẩm' ) ); ?></span>
+                        <h2><?php echo esc_html( despace_t( 'Select Products', 'Chọn Sản Phẩm' ) ); ?></h2>
+                        <span class="ar-products-count" id="arProductsCount"><?php echo count( $ar_products ); ?> <?php echo esc_html( despace_t( 'items', 'sản phẩm' ) ); ?></span>
                     </div>
 
                     <!-- Product Search -->
@@ -220,13 +220,13 @@ $shop_url = wc_get_page_permalink( 'shop' );
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                         </svg>
-                        <input type="text" id="arProductSearch" placeholder="<?php echo esc_attr( furniva_t( 'Search products...', 'Tìm sản phẩm...' ) ); ?>" />
+                        <input type="text" id="arProductSearch" placeholder="<?php echo esc_attr( despace_t( 'Search products...', 'Tìm sản phẩm...' ) ); ?>" />
                     </div>
 
                     <!-- Product Categories -->
                     <div class="ar-product-categories">
                         <button type="button" class="ar-category-btn active" data-category="all">
-                            <?php echo esc_html( furniva_t( 'All', 'Tất cả' ) ); ?>
+                            <?php echo esc_html( despace_t( 'All', 'Tất cả' ) ); ?>
                         </button>
                         <?php
                         $categories = get_terms( array(
@@ -287,7 +287,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                             <div class="ar-product-image">
                                 <?php echo $product_image; ?>
                                 <div class="ar-product-overlay">
-                                    <span class="ar-add-label"><?php echo esc_html( furniva_t( 'Click to add', 'Nhấn để thêm' ) ); ?></span>
+                                    <span class="ar-add-label"><?php echo esc_html( despace_t( 'Click to add', 'Nhấn để thêm' ) ); ?></span>
                                 </div>
                             </div>
                             <div class="ar-product-info">
@@ -307,7 +307,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
             <!-- Bottom Actions -->
             <div class="ar-bottom-actions" id="arBottomActions" style="display: none;">
                 <div class="ar-placed-info">
-                    <span id="arPlacedCount">0</span> <?php echo esc_html( furniva_t( 'items placed', 'sản phẩm đã đặt' ) ); ?>
+                    <span id="arPlacedCount">0</span> <?php echo esc_html( despace_t( 'items placed', 'sản phẩm đã đặt' ) ); ?>
                 </div>
                 <div class="ar-action-buttons">
                     <button type="button" class="ar-btn ar-btn-secondary" id="arSaveLayoutBtn">
@@ -316,14 +316,14 @@ $shop_url = wc_get_page_permalink( 'shop' );
                             <polyline points="17 21 17 13 7 13 7 21"/>
                             <polyline points="7 3 7 8 15 8"/>
                         </svg>
-                        <span><?php echo esc_html( furniva_t( 'Save Layout', 'Lưu Layout' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Save Layout', 'Lưu Layout' ) ); ?></span>
                     </button>
                     <button type="button" class="ar-btn ar-btn-secondary" id="arShareBtn">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                         </svg>
-                        <span><?php echo esc_html( furniva_t( 'Share', 'Chia sẻ' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Share', 'Chia sẻ' ) ); ?></span>
                     </button>
                     <button type="button" class="ar-btn ar-btn-primary" id="arSaveImageBtn">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -331,7 +331,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                             <circle cx="8.5" cy="8.5" r="1.5"/>
                             <polyline points="21 15 16 10 5 21"/>
                         </svg>
-                        <span><?php echo esc_html( furniva_t( 'Save Image', 'Lưu Ảnh' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Save Image', 'Lưu Ảnh' ) ); ?></span>
                     </button>
                 </div>
             </div>
@@ -357,10 +357,10 @@ $shop_url = wc_get_page_permalink( 'shop' );
                     <p class="ar-modal-desc" id="arModalProductDesc"></p>
                     <div class="ar-modal-actions">
                         <a href="#" class="ar-btn ar-btn-primary" id="arModalViewProduct">
-                            <?php echo esc_html( furniva_t( 'View Product', 'Xem Sản Phẩm' ) ); ?>
+                            <?php echo esc_html( despace_t( 'View Product', 'Xem Sản Phẩm' ) ); ?>
                         </a>
                         <button type="button" class="ar-btn ar-btn-secondary" id="arModalAddToCart">
-                            <?php echo esc_html( furniva_t( 'Add to Cart', 'Thêm Vào Giỏ' ) ); ?>
+                            <?php echo esc_html( despace_t( 'Add to Cart', 'Thêm Vào Giỏ' ) ); ?>
                         </button>
                     </div>
                 </div>
@@ -500,7 +500,7 @@ window.addEventListener('DOMContentLoaded', function() {
             const file = e.target.files[0];
             if (file && file.type.startsWith('image/')) {
                 if (file.size > 10 * 1024 * 1024) {
-                    alert('<?php echo esc_js( furniva_t( 'File too large. Max 10MB.', 'File quá lớn. Tối đa 10MB.' ) ); ?>');
+                    alert('<?php echo esc_js( despace_t( 'File too large. Max 10MB.', 'File quá lớn. Tối đa 10MB.' ) ); ?>');
                     return;
                 }
 
@@ -528,7 +528,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 uploadZone.style.display = 'none';
             }).catch(err => {
                 console.error('Camera error:', err);
-                alert('<?php echo esc_js( furniva_t( 'Could not access camera. Please upload a photo instead.', 'Không thể truy cập camera. Vui lòng tải ảnh lên.' ) ); ?>');
+                alert('<?php echo esc_js( despace_t( 'Could not access camera. Please upload a photo instead.', 'Không thể truy cập camera. Vui lòng tải ảnh lên.' ) ); ?>');
             });
         },
 
@@ -1097,8 +1097,8 @@ window.addEventListener('DOMContentLoaded', function() {
             } catch (e) { }
 
             // Show toast
-            if (window.furnivaToast) {
-                furnivaToast('<?php echo esc_js( furniva_t( 'Layout saved!', 'Đã lưu layout!' ) ); ?>');
+            if (window.despaceToast) {
+                despaceToast('<?php echo esc_js( despace_t( 'Layout saved!', 'Đã lưu layout!' ) ); ?>');
             }
         },
 
@@ -1126,8 +1126,8 @@ window.addEventListener('DOMContentLoaded', function() {
                         window.location.href = res.product_url;
                         return;
                     }
-                    if (window.furnivaToast) {
-                        window.furnivaToast('<?php echo esc_js( furniva_t( 'Added to your cart!', 'Đã thêm sản phẩm vào giỏ hàng!' ) ); ?>');
+                    if (window.despaceToast) {
+                        window.despaceToast('<?php echo esc_js( despace_t( 'Added to your cart!', 'Đã thêm sản phẩm vào giỏ hàng!' ) ); ?>');
                     }
                 })
                 .catch(function() {})

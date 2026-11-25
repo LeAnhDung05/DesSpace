@@ -23,7 +23,7 @@ class AdminModule {
 
 		$uploads_dir = wp_upload_dir()['basedir'];
 		$has_3d      = is_dir( $uploads_dir . '/3d' );
-		$has_catalog = is_dir( $uploads_dir . '/despace-catalog' ) || is_dir( $uploads_dir . '/furniva-real' );
+		$has_catalog = is_dir( $uploads_dir . '/despace-catalog' );
 
 		// Count models
 		$models_count = 0;

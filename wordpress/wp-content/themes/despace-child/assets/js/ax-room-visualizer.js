@@ -91,7 +91,7 @@
   }
 
   function showArNotice(msg) {
-    var $t = $('#axToast, #furniva-toast').first();
+    var $t = $('#axToast, #despace-toast').first();
     if ($t.length) {
       $t.text(msg).addClass('show is-visible');
       clearTimeout(window._despaceArToastTimer);
@@ -134,8 +134,7 @@
   }
 
   function getVendorBaseUrl() {
-    var base = (window.furnivaData && window.furnivaData.vendorUrl)
-      || (window.despaceData && window.despaceData.vendorUrl)
+    var base = (window.despaceData && window.despaceData.vendorUrl)
       || '/wp-content/themes/despace-child/assets/vendor/';
     return base.endsWith('/') ? base : (base + '/');
   }
@@ -954,7 +953,7 @@
   }
 
   function detectArCapability() {
-    var isEn = (window.furnivaData && String(window.furnivaData.language || '').indexOf('en') === 0)
+    var isEn = (window.despaceData && String(window.despaceData.language || '').indexOf('en') === 0)
       || (window.location && window.location.pathname.indexOf('/en/') === 0);
     var hasUsdz = !!(currentProduct.usdzUrl && /\.usdz(\?|$)/i.test(currentProduct.usdzUrl));
     var hasGlb = !!currentProduct.glbUrl;

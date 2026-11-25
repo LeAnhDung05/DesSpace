@@ -15,8 +15,8 @@ if ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) {
 	$get_addresses = apply_filters(
 		'woocommerce_my_account_get_addresses',
 		array(
-			'billing'  => furniva_t( 'Billing Address', 'Địa chỉ thanh toán' ),
-			'shipping' => furniva_t( 'Shipping Residence', 'Địa chỉ giao hàng & lắp đặt' ),
+			'billing'  => despace_t( 'Billing Address', 'Địa chỉ thanh toán' ),
+			'shipping' => despace_t( 'Shipping Residence', 'Địa chỉ giao hàng & lắp đặt' ),
 		),
 		$customer_id
 	);
@@ -24,7 +24,7 @@ if ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) {
 	$get_addresses = apply_filters(
 		'woocommerce_my_account_get_addresses',
 		array(
-			'billing' => furniva_t( 'Billing Address', 'Địa chỉ thanh toán' ),
+			'billing' => despace_t( 'Billing Address', 'Địa chỉ thanh toán' ),
 		),
 		$customer_id
 	);
@@ -33,8 +33,8 @@ if ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) {
 
 <div class="ax-addresses-view">
 	<div class="ax-orders-header">
-		<h2><?php echo esc_html( furniva_t( 'Saved Delivery Residences', 'Sổ Địa Chỉ Giao Nhận & Thanh Toán' ) ); ?></h2>
-		<p><?php echo esc_html( furniva_t( 'Manage your primary residential delivery address and corporate tax billing details.', 'Quản lý địa chỉ giao nhận nội thất mặc định và thông tin xuất hóa đơn khi thanh toán.' ) ); ?></p>
+		<h2><?php echo esc_html( despace_t( 'Saved Delivery Residences', 'Sổ Địa Chỉ Giao Nhận & Thanh Toán' ) ); ?></h2>
+		<p><?php echo esc_html( despace_t( 'Manage your primary residential delivery address and corporate tax billing details.', 'Quản lý địa chỉ giao nhận nội thất mặc định và thông tin xuất hóa đơn khi thanh toán.' ) ); ?></p>
 	</div>
 
 	<div class="ax-address-grid">
@@ -60,7 +60,7 @@ if ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) {
 						if ( $address ) {
 							echo wp_kses_post( $address );
 						} else {
-							echo '<span style="color: var(--ax-account-text-muted); font-style: italic;">' . esc_html( furniva_t( 'No address saved yet. Click below to add your primary delivery location.', 'Quý khách chưa thiết lập địa chỉ này. Bấm bên dưới để thêm địa chỉ nhận hàng.' ) ) . '</span>';
+							echo '<span style="color: var(--ax-account-text-muted); font-style: italic;">' . esc_html( despace_t( 'No address saved yet. Click below to add your primary delivery location.', 'Quý khách chưa thiết lập địa chỉ này. Bấm bên dưới để thêm địa chỉ nhận hàng.' ) ) . '</span>';
 						}
 
 						/**
@@ -74,7 +74,7 @@ if ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) {
 				<a href="<?php echo esc_url( wc_get_endpoint_url( 'edit-address', $name ) ); ?>" class="ax-address-edit-btn">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
 					<span>
-						<?php echo esc_html( $address ? furniva_t( 'Edit address', 'Chỉnh sửa địa chỉ' ) : furniva_t( 'Add address', 'Thêm địa chỉ' ) ); ?>
+						<?php echo esc_html( $address ? despace_t( 'Edit address', 'Chỉnh sửa địa chỉ' ) : despace_t( 'Add address', 'Thêm địa chỉ' ) ); ?>
 					</span>
 				</a>
 			</div>

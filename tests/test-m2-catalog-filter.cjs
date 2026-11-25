@@ -80,12 +80,12 @@ async function fetchJson(url) {
 }
 
 async function waitFilterIdle(page) {
-  await page.waitForSelector('#furniva-shop-results:not(.is-busy)', { timeout: 12000 });
+  await page.waitForSelector('#despace-shop-results:not(.is-busy)', { timeout: 12000 });
   await page.locator('.f-skeleton-grid').waitFor({ state: 'detached', timeout: 12000 });
 }
 
 async function openDetails(page, filterName) {
-  const det = page.locator(`#furniva-filter-form details[data-filter-name="${filterName}"]`);
+  const det = page.locator(`#despace-filter-form details[data-filter-name="${filterName}"]`);
   const isOpen = await det.evaluate(el => el.open);
   if (!isOpen) {
     await det.locator('summary').click();
@@ -169,7 +169,7 @@ async function main() {
     currentStep = 'ui.sizeAjax';
     await page.goto(`${BASE_URL}/shop/`, { waitUntil: 'networkidle' });
     await openDetails(page, 'size');
-    const sizeCheckbox = page.locator(`#furniva-filter-form input[name="size"][value="${setup.size_slug}"]`);
+    const sizeCheckbox = page.locator(`#despace-filter-form input[name="size"][value="${setup.size_slug}"]`);
     const sizeCheckboxVisible = await sizeCheckbox.isVisible();
     await Promise.all([
       page.waitForResponse(r => r.url().includes('admin-ajax.php') && r.status() === 200),
@@ -177,7 +177,7 @@ async function main() {
     ]);
     await waitFilterIdle(page);
     const uiSizeState = await page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('#furniva-shop-results ul.f-products > li'));
+      const cards = Array.from(document.querySelectorAll('#despace-shop-results ul.f-products > li'));
       return {
         url: window.location.search,
         cards: cards.length,
@@ -185,19 +185,19 @@ async function main() {
           const m = (li.className || '').match(/\bpost-(\d+)\b/);
           return m ? Number(m[1]) : null;
         }),
-        resultText: document.querySelector('#furniva-result-count')?.textContent?.trim(),
+        resultText: document.querySelector('#despace-result-count')?.textContent?.trim(),
       };
     });
 
     currentStep = 'ui.brandAjax';
     await Promise.all([
       page.waitForResponse(r => r.url().includes('admin-ajax.php') && r.status() === 200),
-      page.locator('#furniva-filter-clear').click(),
+      page.locator('#despace-filter-clear').click(),
     ]);
     await waitFilterIdle(page);
 
     await openDetails(page, 'brand');
-    const brandCheckbox = page.locator(`#furniva-filter-form input[name="brand"][value="${setup.brand_slug}"]`);
+    const brandCheckbox = page.locator(`#despace-filter-form input[name="brand"][value="${setup.brand_slug}"]`);
     const brandCheckboxVisible = await brandCheckbox.isVisible();
     await Promise.all([
       page.waitForResponse(r => r.url().includes('admin-ajax.php') && r.status() === 200),
@@ -205,7 +205,7 @@ async function main() {
     ]);
     await waitFilterIdle(page);
     const uiBrandState = await page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('#furniva-shop-results ul.f-products > li'));
+      const cards = Array.from(document.querySelectorAll('#despace-shop-results ul.f-products > li'));
       return {
         url: window.location.search,
         cards: cards.length,
@@ -213,7 +213,7 @@ async function main() {
           const m = (li.className || '').match(/\bpost-(\d+)\b/);
           return m ? Number(m[1]) : null;
         }),
-        resultText: document.querySelector('#furniva-result-count')?.textContent?.trim(),
+        resultText: document.querySelector('#despace-result-count')?.textContent?.trim(),
       };
     });
 
@@ -226,7 +226,7 @@ async function main() {
       waitUntil: 'domcontentloaded',
     });
     const noJsSizeState = await noJsPage.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('#furniva-shop-results ul.f-products > li'));
+      const cards = Array.from(document.querySelectorAll('#despace-shop-results ul.f-products > li'));
       return {
         cards: cards.length,
         ids: cards.map(li => {
@@ -240,7 +240,7 @@ async function main() {
       waitUntil: 'domcontentloaded',
     });
     const noJsBrandState = await noJsPage.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('#furniva-shop-results ul.f-products > li'));
+      const cards = Array.from(document.querySelectorAll('#despace-shop-results ul.f-products > li'));
       return {
         cards: cards.length,
         ids: cards.map(li => {
@@ -338,7 +338,7 @@ async function main() {
       await page.goto(`${BASE_URL}/shop/`, { waitUntil: 'networkidle' });
       await Promise.all([
         page.waitForResponse(r => r.url().includes('admin-ajax.php') && r.status() === 200),
-        page.locator('#furniva-filter-form input[name="category"][value="wardrobes"]').check(),
+        page.locator('#despace-filter-form input[name="category"][value="wardrobes"]').check(),
       ]);
       await waitFilterIdle(page);
       await Promise.all([
@@ -348,23 +348,23 @@ async function main() {
       await waitFilterIdle(page);
       await page.reload({ waitUntil: 'networkidle' });
       const reloadOk = await page.evaluate(() => ({
-        wardrobesChecked: document.querySelector('#furniva-filter-form input[name="category"][value="wardrobes"]')?.checked,
+        wardrobesChecked: document.querySelector('#despace-filter-form input[name="category"][value="wardrobes"]')?.checked,
         orderby: document.querySelector('select.orderby')?.value,
-        cards: document.querySelectorAll('#furniva-shop-results ul.f-products > li').length,
+        cards: document.querySelectorAll('#despace-shop-results ul.f-products > li').length,
       }));
 
       currentStep = 'full.networkErrorRetry';
       await openDetails(page, 'has_3d');
       await page.route('**/admin-ajax.php', route => route.abort('failed'));
-      await page.locator('#furniva-filter-form input[name="has_3d"]').check();
+      await page.locator('#despace-filter-form input[name="has_3d"]').check();
       await page.waitForSelector('.f-filter-error[role="alert"]', { timeout: 8000 });
       await page.unroute('**/admin-ajax.php');
       await Promise.all([
         page.waitForResponse(r => r.url().includes('admin-ajax.php') && r.status() === 200),
-        page.click('#furniva-filter-retry'),
+        page.click('#despace-filter-retry'),
       ]);
       await waitFilterIdle(page);
-      const retryCards = await page.locator('#furniva-shop-results ul.f-products > li').count();
+      const retryCards = await page.locator('#despace-shop-results ul.f-products > li').count();
 
       currentStep = 'full.varFixtureCleanup';
       report.fixtures.varCleanup = runPhpScript(VAR_FIXTURE_PATH, 'delete');
@@ -374,10 +374,10 @@ async function main() {
       await page.goto(`${BASE_URL}/product-category/uncategorized/`, { waitUntil: 'networkidle' });
       await Promise.all([
         page.waitForURL(url => new URL(url).pathname === '/shop/', { timeout: 12000 }),
-        page.click('#furniva-no-results-reset'),
+        page.click('#despace-no-results-reset'),
       ]);
       await page.waitForLoadState('networkidle');
-      const emptyResetCards = await page.locator('#furniva-shop-results ul.f-products > li').count();
+      const emptyResetCards = await page.locator('#despace-shop-results ul.f-products > li').count();
 
       report.fullSuite = {
         restDuplicates: p2Ids.filter(id => p1Ids.includes(id)).length,

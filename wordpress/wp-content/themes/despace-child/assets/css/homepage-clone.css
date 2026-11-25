@@ -1,4 +1,4 @@
-.furniva {
+.despace {
   --fv-ivory: #f7f3ec;
   --fv-ivory-tint: #fbf9f5;
   --fv-ivory-deep: #efe8dd;
@@ -24,49 +24,49 @@
   text-rendering: optimizeLegibility;
 }
 
-.furniva *,
-.furniva *::before,
-.furniva *::after {
+.despace *,
+.despace *::before,
+.despace *::after {
   box-sizing: border-box;
 }
 
-.furniva img {
+.despace img {
   display: block;
   max-width: 100%;
 }
 
-.furniva a {
+.despace a {
   color: inherit;
   text-decoration: none;
 }
 
-.furniva button,
-.furniva input {
+.despace button,
+.despace input {
   color: inherit;
   font: inherit;
 }
 
-.furniva button {
+.despace button {
   cursor: pointer;
 }
 
-.furniva :focus-visible {
+.despace :focus-visible {
   outline: 2px solid var(--fv-terracotta);
   outline-offset: 3px;
 }
 
-.furniva h1,
-.furniva h2,
-.furniva h3,
-.furniva h4,
-.furniva p {
+.despace h1,
+.despace h2,
+.despace h3,
+.despace h4,
+.despace p {
   margin: 0;
 }
 
-.furniva h1,
-.furniva h2,
-.furniva h3,
-.furniva h4 {
+.despace h1,
+.despace h2,
+.despace h3,
+.despace h4 {
   color: var(--fv-walnut);
   font-weight: 600;
   letter-spacing: -0.012em;
@@ -74,20 +74,20 @@
   text-wrap: pretty;
 }
 
-.furniva h1 {
+.despace h1 {
   font-size: 40px;
 }
 
-.furniva h2 {
+.despace h2 {
   font-size: 28px;
 }
 
-.furniva h3 {
+.despace h3 {
   font-size: 17px;
   letter-spacing: 0;
 }
 
-.furniva em {
+.despace em {
   color: #b87971;
   font-family: "Newsreader", "DM Serif Display", Georgia, serif;
   font-weight: 400;
@@ -1984,7 +1984,7 @@
 }
 
 @media (max-width: 1023.98px) {
-  .furniva {
+  .despace {
     --fv-section-space: 54px;
   }
 
@@ -2302,13 +2302,13 @@
     margin: 0 0 8px;
   }
 
-  .furniva {
+  .despace {
     padding-bottom: 58px;
   }
 }
 
 @media (max-width: 759.98px) {
-  .furniva {
+  .despace {
     --fv-gutter: 16px;
     --fv-section-space: 44px;
   }
@@ -2787,9 +2787,9 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-  .furniva *,
-  .furniva *::before,
-  .furniva *::after {
+  .despace *,
+  .despace *::before,
+  .despace *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }

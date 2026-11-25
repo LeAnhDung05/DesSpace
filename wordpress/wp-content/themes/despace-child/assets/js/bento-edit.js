@@ -4,7 +4,7 @@
  * progress bars, counter, keyboard arrows, and respects reduced motion.
  */
 document.addEventListener('DOMContentLoaded', function () {
-  var bentoSection = document.getElementById('the-despace-edit') || document.getElementById('the-axgnud-edit');
+  var bentoSection = document.getElementById('the-despace-edit');
   if (!bentoSection) return;
 
   var livingCard = bentoSection.querySelector('.fv-bento-card--living');

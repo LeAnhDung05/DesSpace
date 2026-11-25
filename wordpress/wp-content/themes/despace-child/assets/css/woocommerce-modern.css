@@ -792,7 +792,7 @@ ul.f-products,
 }
 
 .f-sidebar .f-card-wrap,
-.f-widget .f-products > li {
+.f-widget .f-products>li {
 	width: 100% !important;
 	margin: 0 !important;
 	padding: 0 !important;
@@ -1264,9 +1264,9 @@ ul.f-products,
 	margin-bottom: 26px;
 }
 
-.woocommerce-cart .woocommerce > .ds-commerce-stepper,
-.woocommerce-cart .woocommerce > .ds-cart-voucher-ribbon,
-.woocommerce-checkout .woocommerce > .ds-commerce-stepper {
+.woocommerce-cart .woocommerce>.ds-commerce-stepper,
+.woocommerce-cart .woocommerce>.ds-cart-voucher-ribbon,
+.woocommerce-checkout .woocommerce>.ds-commerce-stepper {
 	grid-column: 1 / -1;
 	width: 100%;
 	box-sizing: border-box;
@@ -1518,7 +1518,7 @@ ul.f-products,
 	box-shadow: var(--ds-wc-shadow-md) !important;
 }
 
-.woocommerce-cart .cart-collaterals .cart_totals > h2 {
+.woocommerce-cart .cart-collaterals .cart_totals>h2 {
 	font-family: var(--ds-wc-font-display) !important;
 	font-size: 1.48rem !important;
 	font-weight: 500 !important;
@@ -1739,19 +1739,19 @@ ul.f-products,
 		column-gap: 28px !important;
 	}
 
-	.woocommerce-checkout form.checkout > #customer_details {
+	.woocommerce-checkout form.checkout>#customer_details {
 		grid-column: 1 !important;
 		grid-row: 1 / span 2 !important;
 	}
 
-	.woocommerce-checkout form.checkout > #order_review_heading {
+	.woocommerce-checkout form.checkout>#order_review_heading {
 		grid-column: 2 !important;
 		grid-row: 1 !important;
 		position: static !important;
 		margin: 0 !important;
 	}
 
-	.woocommerce-checkout form.checkout > #order_review {
+	.woocommerce-checkout form.checkout>#order_review {
 		grid-column: 2 !important;
 		grid-row: 2 !important;
 		position: sticky !important;
@@ -1826,7 +1826,7 @@ ul.f-products,
 	box-shadow: 0 2px 10px rgba(25, 24, 22, 0.05);
 }
 
-.woocommerce-checkout #payment ul.wc_payment_methods li.wc_payment_method > label {
+.woocommerce-checkout #payment ul.wc_payment_methods li.wc_payment_method>label {
 	font-weight: 600 !important;
 	font-size: 14px !important;
 	color: var(--ds-wc-ink) !important;
@@ -2073,7 +2073,7 @@ ul.f-products,
 		gap: 2px !important;
 	}
 
-	.f-card-cat > span:first-child {
+	.f-card-cat>span:first-child {
 		display: block;
 		max-width: 100%;
 		white-space: nowrap;
@@ -2170,6 +2170,7 @@ ul.f-products,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
 	.f-card,
 	.f-card img,
 	.f-shop-cat-link,

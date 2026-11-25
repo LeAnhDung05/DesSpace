@@ -706,17 +706,17 @@ class RestApiModule {
 				if ( ! empty( $item['width'] ) ) {
 					$w = (string) floatval( $item['width'] );
 					update_post_meta( $product_id, '_length', $w );
-					update_post_meta( $product_id, 'axgnud_dim_width', $w );
+					update_post_meta( $product_id, 'despace_dim_width', $w );
 				}
 				if ( ! empty( $item['depth'] ) ) {
 					$d = (string) floatval( $item['depth'] );
 					update_post_meta( $product_id, '_width', $d );
-					update_post_meta( $product_id, 'axgnud_dim_depth', $d );
+					update_post_meta( $product_id, 'despace_dim_depth', $d );
 				}
 				if ( ! empty( $item['height'] ) ) {
 					$h = (string) floatval( $item['height'] );
 					update_post_meta( $product_id, '_height', $h );
-					update_post_meta( $product_id, 'axgnud_dim_height', $h );
+					update_post_meta( $product_id, 'despace_dim_height', $h );
 				}
 
 				$job           = Desktop3DSyncModule::dispatch_sync_job( $product_id, 'excel_batch' );
@@ -791,7 +791,7 @@ class RestApiModule {
 		$glb_url = esc_url_raw( (string) ( $request->get_param( 'glb_url' ) ?? '' ) );
 		if ( $glb_url ) {
 			update_post_meta( $product_id, '_despace_glb_url', $glb_url );
-			update_post_meta( $product_id, '_axgnud_model_glb', $glb_url );
+			update_post_meta( $product_id, '_despace_model_glb', $glb_url );
 		}
 
 		$ar_enabled = $request->get_param( 'ar_enabled' );
@@ -936,7 +936,7 @@ class RestApiModule {
 				$meta_3d_ids = $wpdb->get_col(
 					"SELECT DISTINCT post_id FROM {$wpdb->postmeta}
 					WHERE (meta_key = '_despace_glb_attachment_id' AND CAST(meta_value AS UNSIGNED) > 0)
-					   OR (meta_key IN ('_despace_model_glb', '_despace_glb_url', '_axgnud_model_glb') AND meta_value != '')"
+					   OR (meta_key IN ('_despace_model_glb', '_despace_glb_url') AND meta_value != '')"
 				);
 				$ids_3d = array_map( 'intval', (array) $meta_3d_ids );
 

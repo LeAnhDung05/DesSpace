@@ -309,7 +309,7 @@ function despace_register_admin_hub_menu() {
 	}
 
 	// 4. Xưởng 3D & AR Studio
-	if ( function_exists( 'axgnud_render_3d_manager_page' ) ) {
+	if ( function_exists( 'despace_render_3d_manager_page' ) ) {
 		$cap_3d = current_user_can( 'manage_despace_3d' ) ? 'manage_despace_3d' : 'manage_woocommerce';
 		add_submenu_page(
 			'despace-hub',
@@ -317,7 +317,7 @@ function despace_register_admin_hub_menu() {
 			'Xưởng 3D & AR Studio',
 			$cap_3d,
 			'despace-3d-manager',
-			'axgnud_render_3d_manager_page'
+			'despace_render_3d_manager_page'
 		);
 	}
 
@@ -382,7 +382,7 @@ function despace_consolidate_duplicate_admin_menus() {
 		remove_submenu_page( 'woocommerce', 'despace-inventory-logs' );
 	}
 
-	if ( function_exists( 'axgnud_render_3d_manager_page' ) ) {
+	if ( function_exists( 'despace_render_3d_manager_page' ) ) {
 		remove_menu_page( 'despace-3d-manager' );
 		unset( $admin_page_hooks['despace-3d-manager'], $_registered_pages['toplevel_page_despace-3d-manager'] );
 	}
@@ -391,8 +391,8 @@ function despace_consolidate_duplicate_admin_menus() {
 		remove_submenu_page( 'options-general.php', 'despace-contact-settings' );
 	}
 
-	if ( function_exists( 'axgnud_3d_ai_settings_page' ) ) {
-		remove_submenu_page( 'options-general.php', 'axgnud-3d-ai-settings' );
+	if ( function_exists( 'despace_3d_ai_settings_page' ) ) {
+		remove_submenu_page( 'options-general.php', 'despace-3d-ai-settings' );
 	}
 }
 add_action( 'admin_menu', 'despace_consolidate_duplicate_admin_menus', 999 );
@@ -415,7 +415,7 @@ function despace_redirect_legacy_admin_routes() {
 		exit;
 	}
 
-	if ( 'axgnud-3d-ai-settings' === $page && current_user_can( 'manage_options' ) ) {
+	if ( 'despace-3d-ai-settings' === $page && current_user_can( 'manage_options' ) ) {
 		wp_safe_redirect( admin_url( 'admin.php?page=despace-3d-manager&tab=ai' ) );
 		exit;
 	}
@@ -514,7 +514,7 @@ function despace_render_admin_cockpit_header( string $active_slug, string $page_
 			'label'   => 'Xưởng 3D & AR',
 			'icon'    => 'studio3d',
 			'url'     => admin_url( 'admin.php?page=despace-3d-manager' ),
-			'visible' => function_exists( 'axgnud_render_3d_manager_page' ) && despace_store_admin_can_manage_3d(),
+			'visible' => function_exists( 'despace_render_3d_manager_page' ) && despace_store_admin_can_manage_3d(),
 			'badge'   => 0,
 		),
 		array(
@@ -980,7 +980,6 @@ function despace_handle_hub_repair_urls() {
 		'http://localhost:8090',
 		'http://localhost:10016',
 		'http://localhost:8080',
-		'https://axgnud-luxury.infinityfree.io',
 	);
 
 	$updated_rows = 0;
@@ -1778,7 +1777,7 @@ function despace_render_system_admin_page() {
 	$uploads_info    = wp_upload_dir();
 	$uploads_basedir = $uploads_info['basedir'];
 	$has_3d_dir      = is_dir( $uploads_basedir . '/3d' );
-	$has_catalog_dir = is_dir( $uploads_basedir . '/despace-catalog' ) || is_dir( $uploads_basedir . '/furniva-real' );
+	$has_catalog_dir = is_dir( $uploads_basedir . '/despace-catalog' );
 	$glb_files       = $has_3d_dir ? glob( $uploads_basedir . '/3d/*/model.glb' ) : array();
 	$usdz_files      = $has_3d_dir ? glob( $uploads_basedir . '/3d/*/model.usdz' ) : array();
 	$glb_count       = is_array( $glb_files ) ? count( $glb_files ) : 0;

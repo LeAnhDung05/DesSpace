@@ -51,15 +51,15 @@ Text Domain:  despace-child
 	--despace-shadow-elevated: 0 18px 44px -12px rgba(28, 25, 23, 0.16);
 
 	/* Backward-compatible DeSpace token aliases */
-	--furniva-bg: var(--despace-bg);
-	--furniva-surface: var(--despace-surface);
-	--furniva-text: var(--despace-text);
-	--furniva-muted: var(--despace-muted);
-	--furniva-accent: var(--despace-accent);
-	--furniva-sand: var(--despace-sand);
-	--furniva-sage: var(--despace-sage);
-	--furniva-border: var(--despace-border);
-	--furniva-error: var(--despace-error);
+	--despace-bg: var(--despace-bg);
+	--despace-surface: var(--despace-surface);
+	--despace-text: var(--despace-text);
+	--despace-muted: var(--despace-muted);
+	--despace-accent: var(--despace-accent);
+	--despace-sand: var(--despace-sand);
+	--despace-sage: var(--despace-sage);
+	--despace-border: var(--despace-border);
+	--despace-error: var(--despace-error);
 
 	/* Spacing System (Section 9) */
 	--space-1: 4px;
@@ -85,35 +85,35 @@ Text Domain:  despace-child
 	--radius-lg: 20px;
 
 	/* Theme Backward-Compatibility & Component Mappings */
-	--f-bg: var(--furniva-bg);
+	--f-bg: var(--despace-bg);
 	--f-bg-alt: #EFE9DE;
-	--f-bg-surface: var(--furniva-surface);
-	--f-bg-card: var(--furniva-surface);
+	--f-bg-surface: var(--despace-surface);
+	--f-bg-card: var(--despace-surface);
 	--f-bg-card-hover: #FAF7F2;
 	--f-glass: rgba(247, 244, 239, 0.90);
 	--f-glass-card: rgba(255, 255, 255, 0.92);
 
 	/* Text & Inks */
-	--f-ink: var(--furniva-text);
+	--f-ink: var(--despace-text);
 	--f-ink-soft: #3D3B37;
-	--f-muted: var(--furniva-muted);
+	--f-muted: var(--despace-muted);
 	--f-muted-light: #8E8980;
 
 	/* Accents & Status */
-	--f-champagne: var(--furniva-accent);
+	--f-champagne: var(--despace-accent);
 	--f-champagne-dark: #7A4E31;
 	--f-champagne-light: #F2E8DC;
 	--f-champagne-glow: rgba(154, 103, 69, 0.18);
-	--f-accent: var(--furniva-accent);
+	--f-accent: var(--despace-accent);
 	--f-accent-dark: #7A4E31;
-	--f-sand: var(--furniva-sand);
-	--f-sage: var(--furniva-sage);
-	--f-green: var(--furniva-sage);
-	--f-red: var(--furniva-error);
+	--f-sand: var(--despace-sand);
+	--f-sage: var(--despace-sage);
+	--f-green: var(--despace-sage);
+	--f-red: var(--despace-error);
 
 	/* Lines & Borders */
-	--f-border: var(--furniva-border);
-	--f-line: var(--furniva-border);
+	--f-border: var(--despace-border);
+	--f-line: var(--despace-border);
 	--f-line-subtle: rgba(38, 37, 34, 0.05);
 	--f-line-strong: rgba(38, 37, 34, 0.14);
 
@@ -226,9 +226,9 @@ button,
 /* Primary CTA: Charcoal (#262522) */
 .f-btn--primary,
 .f-btn--pill-dark {
-	background: var(--furniva-text);
+	background: var(--despace-text);
 	color: #ffffff !important;
-	border: 1px solid var(--furniva-text);
+	border: 1px solid var(--despace-text);
 }
 
 .f-btn--primary:hover,
@@ -243,20 +243,20 @@ button,
 .f-btn--secondary,
 .f-btn--ghost {
 	background: transparent;
-	border: 1.5px solid var(--furniva-border);
-	color: var(--furniva-text);
+	border: 1.5px solid var(--despace-border);
+	color: var(--despace-text);
 }
 
 .f-btn--secondary:hover,
 .f-btn--ghost:hover {
 	background: #FAF7F2;
-	border-color: var(--furniva-text);
-	color: var(--furniva-text);
+	border-color: var(--despace-text);
+	color: var(--despace-text);
 }
 
 .f-btn--pill-champagne,
 .f-btn--accent {
-	background: var(--furniva-accent);
+	background: var(--despace-accent);
 	color: #ffffff !important;
 }
 
@@ -271,25 +271,25 @@ button,
 	background: rgba(255, 255, 255, 0.85);
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
-	color: var(--furniva-text);
-	border: 1px solid var(--furniva-border);
+	color: var(--despace-text);
+	border: 1px solid var(--despace-border);
 }
 
 .f-btn--pill-glass:hover {
 	background: #ffffff;
-	border-color: var(--furniva-text);
-	color: var(--furniva-text);
+	border-color: var(--despace-text);
+	color: var(--despace-text);
 }
 
 .f-btn--light {
 	background: #ffffff;
-	border: 1px solid var(--furniva-border);
-	color: var(--furniva-text);
+	border: 1px solid var(--despace-border);
+	color: var(--despace-text);
 }
 
 .f-btn--light:hover {
 	background: #FAF7F2;
-	border-color: var(--furniva-accent);
+	border-color: var(--despace-accent);
 }
 
 /* Ultra-Generous Section Breathing Room */
@@ -790,7 +790,7 @@ button,
 /* Act I: The 2-Column Editorial Hero */
 .f-hero-editorial {
 	padding: clamp(32px, 5vw, 56px) 0 clamp(48px, 6vw, 72px);
-	background: var(--furniva-bg);
+	background: var(--despace-bg);
 }
 
 .f-hero-grid {
@@ -810,7 +810,7 @@ button,
 	gap: 8px;
 	padding: 6px 16px;
 	background: #FAF7F2;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	border-radius: var(--radius-pill);
 	margin-bottom: 20px;
 }
@@ -819,7 +819,7 @@ button,
 	width: 6px;
 	height: 6px;
 	border-radius: 50%;
-	background: var(--furniva-accent);
+	background: var(--despace-accent);
 }
 
 .f-eyebrow-text {
@@ -827,7 +827,7 @@ button,
 	font-weight: 600;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
-	color: var(--furniva-muted);
+	color: var(--despace-muted);
 }
 
 .f-hero-title {
@@ -836,7 +836,7 @@ button,
 	font-weight: 500;
 	line-height: 1.08;
 	letter-spacing: -0.025em;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 	margin: 0 0 20px;
 }
 
@@ -844,13 +844,13 @@ button,
 	font-family: var(--f-font-editorial);
 	font-style: italic;
 	font-weight: 400;
-	color: var(--furniva-accent);
+	color: var(--despace-accent);
 }
 
 .f-hero-lede {
 	font-size: clamp(15.5px, 1.2vw, 17.5px);
 	line-height: 1.65;
-	color: var(--furniva-muted);
+	color: var(--despace-muted);
 	margin: 0 0 32px;
 	max-width: 500px;
 }
@@ -874,11 +874,11 @@ button,
 	align-items: center;
 	padding: 6px 14px;
 	background: #FAF7F2;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	border-radius: var(--radius-pill);
 	font-size: 11.5px;
 	font-weight: 500;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 }
 
 .f-hero-col-media {
@@ -890,7 +890,7 @@ button,
 	border-radius: var(--radius-img);
 	overflow: hidden;
 	box-shadow: 0 20px 48px -10px rgba(38, 37, 34, 0.12);
-	background: var(--furniva-border);
+	background: var(--despace-border);
 }
 
 .f-hero-image-wrap .f-hero-img {
@@ -927,12 +927,12 @@ button,
 	font-weight: 600;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: var(--furniva-accent);
+	color: var(--despace-accent);
 }
 
 .f-hero-caption-card strong {
 	font-size: 13.5px;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 	font-weight: 600;
 }
 
@@ -1996,7 +1996,7 @@ ul.products li,
 
 /* Main Problem #1: Editorial Split Shop Hero (40% copy / 60% lifestyle image) */
 .f-shop-hero {
-	background: var(--furniva-bg);
+	background: var(--despace-bg);
 	border-bottom: none;
 	padding: clamp(24px, 3vw, 36px) 0 0;
 	margin-bottom: clamp(20px, 2.5vw, 30px);
@@ -2157,7 +2157,7 @@ ul.products li,
 
 .f-shop-cat-nav {
 	margin-top: 28px;
-	border-bottom: 1px solid var(--furniva-border);
+	border-bottom: 1px solid var(--despace-border);
 	padding-bottom: 0;
 }
 
@@ -2257,7 +2257,7 @@ ul.products li,
 	scrollbar-width: thin;
 	scrollbar-color: #d6cfc5 transparent;
 	background: #fbf9f6;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	border-radius: 6px;
 	padding: 16px 14px 18px;
 	box-shadow: 0 1px 4px rgba(35, 34, 32, 0.03);
@@ -2286,7 +2286,7 @@ ul.products li,
 	align-items: center;
 	margin-bottom: 2px;
 	padding-bottom: 10px;
-	border-bottom: 1px solid var(--furniva-border);
+	border-bottom: 1px solid var(--despace-border);
 }
 
 .f-filters-head-left {
@@ -2331,7 +2331,7 @@ ul.products li,
 	border: none;
 	font-size: 18px;
 	line-height: 1;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 	cursor: pointer;
 	padding: 4px;
 }
@@ -2339,7 +2339,7 @@ ul.products li,
 /* Subtle flat accordion dividers */
 .f-filter-group {
 	border: none;
-	border-bottom: 1px solid var(--furniva-border);
+	border-bottom: 1px solid var(--despace-border);
 	border-radius: 0;
 	margin-bottom: 0;
 	background: transparent;
@@ -2497,7 +2497,7 @@ ul.products li,
 
 .f-swatch input:checked+span {
 	border-color: transparent;
-	box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--furniva-text);
+	box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--despace-text);
 	transform: scale(1.08);
 }
 
@@ -2688,7 +2688,7 @@ ul.products li,
 	background: #FFFFFF;
 	padding: 3px;
 	border-radius: 8px;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 }
 
 .f-grid-btn {
@@ -2720,7 +2720,7 @@ ul.products li,
 	-webkit-appearance: none;
 	background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2369645D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat calc(100% - 14px) center;
 	padding: 8px 36px 8px 16px;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	border-radius: var(--radius-pill);
 	font-size: 13px;
 	font-family: inherit;
@@ -2732,12 +2732,12 @@ ul.products li,
 }
 
 .woocommerce-ordering select:hover {
-	border-color: var(--furniva-accent);
+	border-color: var(--despace-accent);
 }
 
 .woocommerce-ordering select:focus {
 	outline: none;
-	border-color: var(--furniva-text);
+	border-color: var(--despace-text);
 	box-shadow: 0 0 0 3px rgba(38, 37, 34, 0.08);
 }
 
@@ -2988,25 +2988,25 @@ ul.products li,
 	gap: 12px;
 	font-size: 32px;
 	font-weight: 600;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 	margin-bottom: 8px;
 }
 
 .f-price-single del {
-	color: var(--furniva-muted);
+	color: var(--despace-muted);
 	font-size: 20px;
 	font-weight: 400;
 }
 
 .f-price-single ins {
 	text-decoration: none;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 }
 
 .f-save-tag {
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--furniva-error);
+	color: var(--despace-error);
 	background: #F8EAE8;
 	padding: 4px 10px;
 	border-radius: var(--radius-pill);
@@ -3019,7 +3019,7 @@ ul.products li,
 	gap: 12px;
 	padding: 7px 16px;
 	background: #FAF7F2;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	border-radius: var(--radius-btn);
 	font-size: 13px;
 	margin-bottom: 14px;
@@ -3027,28 +3027,28 @@ ul.products li,
 
 .f-summary-pill-selection {
 	font-weight: 600;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 }
 
 .f-summary-pill-stock {
 	font-weight: 500;
-	color: var(--furniva-sage);
+	color: var(--despace-sage);
 }
 
 .f-summary-pill-stock.out-of-stock {
-	color: var(--furniva-error);
+	color: var(--despace-error);
 }
 
 .f-tax-note {
 	font-size: 13px;
-	color: var(--furniva-muted);
+	color: var(--despace-muted);
 	margin-bottom: 24px;
 }
 
 .f-single-shortdesc {
 	font-size: 14.5px;
 	line-height: 1.6;
-	color: var(--furniva-muted);
+	color: var(--despace-muted);
 	margin-bottom: 20px;
 }
 
@@ -3081,13 +3081,13 @@ ul.products li,
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	font-weight: 700;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 	border: 0;
 }
 
 .f-attr-selected-val {
 	font-weight: 500;
-	color: var(--furniva-accent);
+	color: var(--despace-accent);
 	text-transform: none;
 	letter-spacing: 0;
 	margin-left: 4px;
@@ -3145,7 +3145,7 @@ a.reset_variations:hover,
 	height: 38px;
 	padding: 0;
 	border-radius: 50%;
-	border: 1.5px solid var(--furniva-border);
+	border: 1.5px solid var(--despace-border);
 	background: #ffffff;
 	cursor: pointer;
 	display: inline-flex;
@@ -3156,12 +3156,12 @@ a.reset_variations:hover,
 
 .f-swatch-ui .f-swatch-color-btn:hover {
 	transform: scale(1.08);
-	border-color: var(--furniva-accent);
+	border-color: var(--despace-accent);
 }
 
 .f-swatch-ui .f-swatch-color-btn.selected {
-	border-color: var(--furniva-text);
-	box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px var(--furniva-accent);
+	border-color: var(--despace-text);
+	box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px var(--despace-accent);
 }
 
 .f-swatch-ui .f-color-dot {
@@ -3178,23 +3178,23 @@ a.reset_variations:hover,
 	padding: 8px 18px;
 	border-radius: var(--radius-btn);
 	background: #FFFFFF;
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	font-size: 13px;
 	font-weight: 500;
-	color: var(--furniva-text);
+	color: var(--despace-text);
 	cursor: pointer;
 	transition: var(--f-trans);
 }
 
 .f-swatch-ui .f-swatch-chip-btn:hover {
 	background: #FAF7F2;
-	border-color: var(--furniva-accent);
+	border-color: var(--despace-accent);
 }
 
 .f-swatch-ui .f-swatch-chip-btn.selected {
-	background: var(--furniva-text);
+	background: var(--despace-text);
 	color: #ffffff;
-	border-color: var(--furniva-text);
+	border-color: var(--despace-text);
 }
 
 /* Form Cart Layouts */
@@ -3229,7 +3229,7 @@ a.reset_variations:hover,
 	gap: 6px;
 }
 
-/* HIDE duplicate variation price inside form - top #furniva-single-price is single source of truth */
+/* HIDE duplicate variation price inside form - top #despace-single-price is single source of truth */
 .f-variation-form .woocommerce-variation-price,
 .single_variation .woocommerce-variation-price {
 	display: none !important;
@@ -3239,11 +3239,11 @@ a.reset_variations:hover,
 	margin: 0;
 	font-size: 13.5px;
 	font-weight: 600;
-	color: var(--furniva-sage);
+	color: var(--despace-sage);
 }
 
 .f-variation-form .woocommerce-variation-availability .stock.out-of-stock {
-	color: var(--furniva-error);
+	color: var(--despace-error);
 }
 
 .f-variation-form .woocommerce-variation-add-to-cart {
@@ -3259,7 +3259,7 @@ a.reset_variations:hover,
 	align-items: center;
 	height: 48px;
 	border-radius: var(--radius-btn);
-	border: 1px solid var(--furniva-border);
+	border: 1px solid var(--despace-border);
 	background: #ffffff;
 	padding: 0 4px;
 	box-sizing: border-box;
@@ -3275,7 +3275,7 @@ a.reset_variations:hover,
 	justify-content: center !important;
 	background: transparent !important;
 	border: 0 !important;
-	color: var(--furniva-text) !important;
+	color: var(--despace-text) !important;
 	font-size: 18px !important;
 	line-height: 1 !important;
 	font-weight: 500 !important;
@@ -3289,7 +3289,7 @@ a.reset_variations:hover,
 .f-qty-minus:hover,
 .f-qty-plus:hover {
 	background: #FAF7F2 !important;
-	color: var(--furniva-text) !important;
+	color: var(--despace-text) !important;
 }
 
 .f-stepper .quantity,
@@ -3316,7 +3316,7 @@ a.reset_variations:hover,
 	font-size: 15px !important;
 	font-weight: 600 !important;
 	text-align: center !important;
-	color: var(--furniva-text) !important;
+	color: var(--despace-text) !important;
 	padding: 0 !important;
 	margin: 0 !important;
 	box-shadow: none !important;
@@ -3344,8 +3344,8 @@ a.reset_variations:hover,
 	height: 48px !important;
 	padding: 0 36px !important;
 	border-radius: var(--radius-btn) !important;
-	background: var(--furniva-text) !important;
-	border: 1px solid var(--furniva-text) !important;
+	background: var(--despace-text) !important;
+	border: 1px solid var(--despace-text) !important;
 	color: #ffffff !important;
 	font-weight: 600 !important;
 	font-size: 14px !important;
@@ -3377,8 +3377,8 @@ a.reset_variations:hover,
 	padding: 0 30px;
 	border-radius: var(--radius-btn);
 	background: transparent;
-	border: 1.5px solid var(--furniva-text);
-	color: var(--furniva-text);
+	border: 1.5px solid var(--despace-text);
+	color: var(--despace-text);
 	font-weight: 600;
 	font-size: 14px;
 	letter-spacing: 0.02em;
@@ -3392,8 +3392,8 @@ a.reset_variations:hover,
 
 .f-buy-now:hover {
 	background: #FAF7F2;
-	border-color: var(--furniva-accent);
-	color: var(--furniva-accent);
+	border-color: var(--despace-accent);
+	color: var(--despace-accent);
 	transform: translateY(-2px);
 	box-shadow: 0 6px 16px rgba(154, 103, 69, 0.15);
 }
@@ -3996,10 +3996,10 @@ body.drawer-open {
 .f-shimmer {
 	background: linear-gradient(90deg, #ede7de 25%, #f6f2ec 50%, #ede7de 75%);
 	background-size: 200% 100%;
-	animation: furniva-shimmer 1.4s ease-in-out infinite;
+	animation: despace-shimmer 1.4s ease-in-out infinite;
 }
 
-@keyframes furniva-shimmer {
+@keyframes despace-shimmer {
 	0% {
 		background-position: 200% 0;
 	}
@@ -4527,7 +4527,7 @@ body.drawer-open {
 .woocommerce #respond input#submit,
 .woocommerce a.button.checkout-button,
 .woocommerce button.button#place_order {
-	background: var(--furniva-text) !important;
+	background: var(--despace-text) !important;
 	color: #ffffff !important;
 	padding: 16px 36px !important;
 	border-radius: var(--radius-btn) !important;
@@ -4551,9 +4551,9 @@ body.drawer-open {
 .woocommerce-checkout #order_review,
 .cart-collaterals .cart_totals {
 	border-radius: var(--radius-card) !important;
-	background: var(--furniva-surface) !important;
+	background: var(--despace-surface) !important;
 	padding: 28px !important;
-	border: 1px solid var(--furniva-border) !important;
+	border: 1px solid var(--despace-border) !important;
 	box-shadow: var(--f-shadow-subtle) !important;
 }
 
@@ -4563,10 +4563,10 @@ body.drawer-open {
 .woocommerce form .form-row select,
 .woocommerce form .form-row textarea {
 	border-radius: var(--radius-input) !important;
-	border: 1px solid var(--furniva-border) !important;
+	border: 1px solid var(--despace-border) !important;
 	background: #ffffff !important;
 	padding: 12px 16px !important;
-	color: var(--furniva-text) !important;
+	color: var(--despace-text) !important;
 }
 
 /* Mobile Controls */
@@ -4632,7 +4632,7 @@ body.drawer-open {
 	align-items: center;
 	padding: 13px 32px !important;
 	border-radius: var(--radius-pill) !important;
-	background: var(--furniva-text) !important;
+	background: var(--despace-text) !important;
 	color: #ffffff !important;
 	font-weight: 600 !important;
 	font-size: 14px !important;
@@ -4773,10 +4773,10 @@ body.drawer-open {
 .woocommerce button.button,
 .woocommerce a.button,
 .wp-block-button__link {
-	background: var(--furniva-text) !important;
+	background: var(--despace-text) !important;
 	color: #ffffff !important;
 	border-radius: var(--radius-btn) !important;
-	border: 1px solid var(--furniva-text) !important;
+	border: 1px solid var(--despace-text) !important;
 	font-weight: 500 !important;
 	font-size: 13.5px !important;
 	padding: 10px 22px !important;
@@ -5194,7 +5194,7 @@ ul.products,
 		border: 1px solid var(--f-shop-border);
 		border-radius: 50%;
 		background: transparent;
-		color: var(--furniva-text);
+		color: var(--despace-text);
 	}
 
 	.f-burger-lines i {
@@ -5740,7 +5740,7 @@ ul.products,
 
 .f-search-form input[type="search"]:focus {
 	outline: none;
-	border-color: var(--furniva-text);
+	border-color: var(--despace-text);
 }
 
 .f-search-form .f-btn {
@@ -5764,7 +5764,7 @@ ul.products,
 .f-contact-form input:focus,
 .f-contact-form textarea:focus {
 	outline: none;
-	border-color: var(--furniva-text);
+	border-color: var(--despace-text);
 }
 
 .f-widget ul {
@@ -6465,7 +6465,7 @@ ul.products,
 }
 
 .f-contact-info::before {
-	content: "DESPACE · STUDIO FURNIVA · CHĂM SÓC KHÁCH HÀNG SHOWROOM";
+	content: "DESPACE · STUDIO DESPACE · CHĂM SÓC KHÁCH HÀNG SHOWROOM";
 	display: block;
 	margin-bottom: 18px;
 	color: var(--f-accent-dark);
@@ -7030,7 +7030,7 @@ html[lang^="en"] .f-contact-form::before {
 		border: 1px solid var(--f-shop-border);
 		border-radius: 50%;
 		background: transparent;
-		color: var(--furniva-text);
+		color: var(--despace-text);
 	}
 
 	.f-burger-lines i {
@@ -7567,7 +7567,7 @@ html[lang^="en"] .f-contact-form::before {
 
 .f-home-room-tab:hover,
 .f-home-room-tab.is-active {
-	border-color: var(--furniva-border);
+	border-color: var(--despace-border);
 	background: #fffdfa;
 	color: var(--f-ink);
 }
@@ -7576,7 +7576,7 @@ html[lang^="en"] .f-contact-form::before {
 .f-home-room-panel:focus-visible,
 .f-home-room-caption a:focus-visible,
 .f-home-review-footer a:focus-visible {
-	outline: 2px solid var(--furniva-accent);
+	outline: 2px solid var(--despace-accent);
 	outline-offset: 3px;
 }
 
@@ -7959,7 +7959,7 @@ html[lang^="en"] .f-contact-form::before {
 		right: 18px !important;
 	}
 
-	#furniva-sticky-bar {
+	#despace-sticky-bar {
 		bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
 	}
 }
@@ -8016,7 +8016,7 @@ html[lang^="en"] .f-contact-form::before {
 }
 
 /* Reference storefront shell: keep the cloned composition while using WordPress links and data. */
-body.furniva-site {
+body.despace-site {
 	--fv-ivory: #f7f3ec;
 	--fv-ivory-tint: #fbf9f5;
 	--fv-ivory-deep: #efe8dd;
@@ -8400,13 +8400,13 @@ body.furniva-site {
 /* Legacy language switcher styles consolidated into Section 3 */
 
 @media (min-width: 1024px) {
-	body.furniva-site .fv-header .fv-menu-button {
+	body.despace-site .fv-header .fv-menu-button {
 		display: none !important;
 	}
 }
 
 @media (max-width: 1023.98px) {
-	body.furniva-site .fv-header .fv-menu-button {
+	body.despace-site .fv-header .fv-menu-button {
 		display: inline-grid !important;
 		width: 44px !important;
 		height: 44px !important;
@@ -8709,7 +8709,7 @@ body.furniva-site {
 		font-size: 12px;
 	}
 
-	body.furniva-site .fv-primary-nav a:last-child {
+	body.despace-site .fv-primary-nav a:last-child {
 		display: inline;
 	}
 
@@ -8731,7 +8731,7 @@ body.furniva-site {
 }
 
 @media (max-width: 1023.98px) {
-	body.furniva-site .fv-header__bar {
+	body.despace-site .fv-header__bar {
 		min-height: 70px;
 		padding-top: 0;
 		align-items: center;
@@ -8876,7 +8876,7 @@ body.furniva-site {
 		text-align: center;
 	}
 
-	body.furniva-site {
+	body.despace-site {
 		padding-bottom: 58px;
 	}
 
@@ -8890,11 +8890,11 @@ body.furniva-site {
 }
 
 @media (max-width: 759.98px) {
-	body.furniva-site {
+	body.despace-site {
 		--fv-gutter: 16px;
 	}
 
-	body.furniva-site .fv-header__bar {
+	body.despace-site .fv-header__bar {
 		min-height: 62px;
 	}
 
@@ -9271,7 +9271,7 @@ a.fv-icon-button:active,
 	overflow: visible !important;
 }
 
-body.furniva-site .fv-header-language .trp-current-language-item__wrapper,
+body.despace-site .fv-header-language .trp-current-language-item__wrapper,
 .fv-header-language .trp-current-language-item__wrapper {
 	display: inline-flex !important;
 	align-items: center !important;
@@ -9287,8 +9287,8 @@ body.furniva-site .fv-header-language .trp-current-language-item__wrapper,
 	transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-body.furniva-site .fv-header-language:hover .trp-current-language-item__wrapper,
-body.furniva-site .fv-header-language .trp-shortcode-overlay.is-open .trp-current-language-item__wrapper,
+body.despace-site .fv-header-language:hover .trp-current-language-item__wrapper,
+body.despace-site .fv-header-language .trp-shortcode-overlay.is-open .trp-current-language-item__wrapper,
 .fv-header-language:hover .trp-current-language-item__wrapper,
 .fv-header-language .trp-shortcode-overlay.is-open .trp-current-language-item__wrapper {
 	background: rgba(25, 24, 22, 0.08) !important;
@@ -9395,7 +9395,7 @@ body.furniva-site .fv-header-language .trp-shortcode-overlay.is-open .trp-curren
 		display: none !important;
 	}
 
-	body.furniva-site .fv-header__bar {
+	body.despace-site .fv-header__bar {
 		min-height: 60px !important;
 		padding-top: 0 !important;
 		padding-bottom: 0 !important;
@@ -11200,25 +11200,25 @@ button.single_add_to_cart_button:active {
 	}
 
 	/* Animate burger icon to X when active */
-	#furniva-burger svg line,
-	#furniva-burger svg path {
+	#despace-burger svg line,
+	#despace-burger svg path {
 		transform-box: view-box;
 		transform-origin: 12px 12px;
 		transition: transform 0.22s ease, opacity 0.15s ease;
 	}
 
-	#furniva-burger.is-active svg line:nth-child(1),
-	#furniva-burger.is-active svg path:nth-child(1) {
+	#despace-burger.is-active svg line:nth-child(1),
+	#despace-burger.is-active svg path:nth-child(1) {
 		transform: rotate(45deg) translateY(6px);
 	}
 
-	#furniva-burger.is-active svg line:nth-child(2),
-	#furniva-burger.is-active svg path:nth-child(2) {
+	#despace-burger.is-active svg line:nth-child(2),
+	#despace-burger.is-active svg path:nth-child(2) {
 		opacity: 0;
 	}
 
-	#furniva-burger.is-active svg line:nth-child(3),
-	#furniva-burger.is-active svg path:nth-child(3) {
+	#despace-burger.is-active svg line:nth-child(3),
+	#despace-burger.is-active svg path:nth-child(3) {
 		transform: rotate(-45deg) translateY(-6px);
 	}
 
@@ -11484,7 +11484,7 @@ body.admin-bar {
 }
 
 /* ==========================================================================
-   DeSpace - GLOBAL UI/UX & COMPONENT FIXES (furniva-child)
+   DeSpace - GLOBAL UI/UX & COMPONENT FIXES (despace-child)
    ========================================================================== */
 
 /* 1. Tắt gạch chân thừa trên toàn bộ liên kết */
@@ -11987,7 +11987,7 @@ body.single-post,
    ============================================================ */
 /* Xóa khung nền vuông xung quanh sản phẩm trong Room Visualizer */
 .room-visualizer-stage img,
-.axgnud-visualizer-item,
+.despace-visualizer-item,
 .visualizer-furniture-item,
 .room-stage-product,
 .ax-product-cutout {
@@ -12000,7 +12000,7 @@ body.single-post,
 }
 
 /* Định dạng khung 3D <model-viewer> nằm trực tiếp trên sàn phòng */
-.axgnud-3d-stage-viewer {
+.despace-3d-stage-viewer {
 	width: 320px;
 	height: 320px;
 	background-color: transparent !important;
@@ -12010,12 +12010,12 @@ body.single-post,
 	transition: transform 0.15s ease-out;
 }
 
-.axgnud-3d-stage-viewer:active {
+.despace-3d-stage-viewer:active {
 	cursor: grabbing;
 }
 
 /* Cụm nút chuyển chế độ 360° Rotate / Move on Floor / Cutout ở góc trên sân khấu */
-.axgnud-stage-mode-bar {
+.despace-stage-mode-bar {
 	position: absolute;
 	top: 14px;
 	right: 14px;
@@ -12030,7 +12030,7 @@ body.single-post,
 	border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.axgnud-stage-mode-btn {
+.despace-stage-mode-btn {
 	appearance: none;
 	border: none;
 	background: transparent;
@@ -12043,7 +12043,7 @@ body.single-post,
 	transition: all 0.2s ease;
 }
 
-.axgnud-stage-mode-btn.is-active {
+.despace-stage-mode-btn.is-active {
 	background: #ffffff;
 	color: #1c1917;
 	font-weight: 600;
@@ -12151,7 +12151,7 @@ body.single-post,
 	}
 
 	.f-sticky-bar,
-	#furniva-sticky-bar {
+	#despace-sticky-bar {
 		bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
 		width: calc(100vw - 16px) !important;
 		max-width: 520px !important;
@@ -12198,7 +12198,7 @@ body.single-post,
 
 	/* Hide all fixed bottom bars & floating docks when 3D/AR Modal is open */
 	body:has(#ax-room-visualizer-modal[aria-hidden="false"]) .fv-mobile-shortcuts,
-	body:has(#ax-room-visualizer-modal[aria-hidden="false"]) #furniva-sticky-bar,
+	body:has(#ax-room-visualizer-modal[aria-hidden="false"]) #despace-sticky-bar,
 	body:has(#ax-room-visualizer-modal[aria-hidden="false"]) .ax-chat-dock,
 	body:has(#ax-room-visualizer-modal[aria-hidden="false"]) .f-back-to-top {
 		opacity: 0 !important;
@@ -12231,7 +12231,7 @@ body.single-post,
 		border: 0 !important;
 	}
 
-	body.furniva-site .fv-header__bar {
+	body.despace-site .fv-header__bar {
 		min-height: 52px !important;
 	}
 
@@ -12473,7 +12473,7 @@ body.single-post,
 	}
 
 	body.single-product .ax-chat-dock,
-	body:has(#furniva-sticky-bar.is-visible) .ax-chat-dock {
+	body:has(#despace-sticky-bar.is-visible) .ax-chat-dock {
 		bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
 	}
 
@@ -13055,7 +13055,7 @@ button.ax-chat-link {
 	outline-offset: 3px;
 }
 
-body:has(#furniva-sticky-bar.is-visible) .ax-chat-dock {
+body:has(#despace-sticky-bar.is-visible) .ax-chat-dock {
 	bottom: 96px;
 }
 
@@ -13424,14 +13424,14 @@ body.despace-site {
 }
 
 .f-mobile-nav-backdrop,
-#furniva-drawer-overlay,
-#furniva-filters-backdrop {
+#despace-drawer-overlay,
+#despace-filters-backdrop {
 	z-index: var(--z-backdrop);
 }
 
 .f-mobile-nav,
-#furniva-cart-drawer,
-#furniva-filters.open {
+#despace-cart-drawer,
+#despace-filters.open {
 	z-index: var(--z-drawer);
 }
 
@@ -13440,7 +13440,7 @@ body.despace-site {
 	z-index: var(--z-dialog);
 }
 
-#furniva-toast,
+#despace-toast,
 .ax-toast {
 	z-index: var(--z-toast);
 }

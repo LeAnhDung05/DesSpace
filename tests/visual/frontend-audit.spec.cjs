@@ -90,12 +90,12 @@ async function runAudit() {
     await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(800);
 
-    const burger = await page.$('#furniva-burger');
-    if (!burger) throw new Error('#furniva-burger not found in DOM');
+    const burger = await page.$('#despace-burger');
+    if (!burger) throw new Error('#despace-burger not found in DOM');
 
     // 1.1 Initial state
     const initialState = await page.evaluate(() => {
-      const b = document.querySelector('#furniva-burger');
+      const b = document.querySelector('#despace-burger');
       const lines = b ? b.querySelectorAll('svg line, svg path') : [];
       return {
         ariaExpanded: b.getAttribute('aria-expanded'),
@@ -111,8 +111,8 @@ async function runAudit() {
     await page.waitForTimeout(500);
 
     const openState = await page.evaluate(() => {
-      const b = document.querySelector('#furniva-burger');
-      const nav = document.querySelector('#furniva-mobile-nav');
+      const b = document.querySelector('#despace-burger');
+      const nav = document.querySelector('#despace-mobile-nav');
       const lines = b.querySelectorAll('svg line, svg path');
       const dock = document.querySelector('#ax-chat-dock');
       const dockComputed = dock ? window.getComputedStyle(dock) : null;
@@ -143,8 +143,8 @@ async function runAudit() {
     await burger.click();
     await page.waitForTimeout(400);
     const closedAfterBurgerClick = await page.evaluate(() => {
-      const b = document.querySelector('#furniva-burger');
-      const nav = document.querySelector('#furniva-mobile-nav');
+      const b = document.querySelector('#despace-burger');
+      const nav = document.querySelector('#despace-mobile-nav');
       return {
         ariaExpanded: b.getAttribute('aria-expanded'),
         isActive: b.classList.contains('is-active'),
@@ -160,8 +160,8 @@ async function runAudit() {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     const closedAfterEscape = await page.evaluate(() => {
-      const b = document.querySelector('#furniva-burger');
-      const nav = document.querySelector('#furniva-mobile-nav');
+      const b = document.querySelector('#despace-burger');
+      const nav = document.querySelector('#despace-mobile-nav');
       return {
         ariaExpanded: b.getAttribute('aria-expanded'),
         isActive: b.classList.contains('is-active'),
@@ -179,8 +179,8 @@ async function runAudit() {
     });
     await page.waitForTimeout(400);
     const closedAfterOutsideClick = await page.evaluate(() => {
-      const b = document.querySelector('#furniva-burger');
-      const nav = document.querySelector('#furniva-mobile-nav');
+      const b = document.querySelector('#despace-burger');
+      const nav = document.querySelector('#despace-mobile-nav');
       return {
         ariaExpanded: b.getAttribute('aria-expanded'),
         isActive: b.classList.contains('is-active'),
@@ -193,7 +193,7 @@ async function runAudit() {
     // 1.6 Test link navigation from mobile menu
     await burger.click();
     await page.waitForTimeout(300);
-    const shopLink = await page.$('#furniva-mobile-nav a[href*="shop"]');
+    const shopLink = await page.$('#despace-mobile-nav a[href*="shop"]');
     let navResult = { clicked: false, finalUrl: null, menuClosed: false, ariaExpanded: null };
     if (shopLink) {
       const targetHref = await shopLink.getAttribute('href');
@@ -203,8 +203,8 @@ async function runAudit() {
       ]);
       await page.waitForTimeout(600);
       const postNavState = await page.evaluate(() => {
-        const b = document.querySelector('#furniva-burger');
-        const nav = document.querySelector('#furniva-mobile-nav');
+        const b = document.querySelector('#despace-burger');
+        const nav = document.querySelector('#despace-mobile-nav');
         return {
           ariaExpanded: b ? b.getAttribute('aria-expanded') : null,
           isActive: b ? b.classList.contains('is-active') : null,

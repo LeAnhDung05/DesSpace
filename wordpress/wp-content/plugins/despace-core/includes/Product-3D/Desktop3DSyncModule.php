@@ -591,9 +591,9 @@ class Desktop3DSyncModule {
 			if ( self::count_valid_angles( $angles_data ) >= 1 ) {
 				$input_sig = md5( wp_json_encode( array(
 					'angles' => wp_list_pluck( $angles_data, 'url' ),
-					'w'      => get_post_meta( $post_id, 'axgnud_dim_width', true ) ?: get_post_meta( $post_id, '_length', true ),
-					'd'      => get_post_meta( $post_id, 'axgnud_dim_depth', true ) ?: get_post_meta( $post_id, '_width', true ),
-					'h'      => get_post_meta( $post_id, 'axgnud_dim_height', true ) ?: get_post_meta( $post_id, '_height', true ),
+					'w'      => get_post_meta( $post_id, 'despace_dim_width', true ) ?: get_post_meta( $post_id, '_length', true ),
+					'd'      => get_post_meta( $post_id, 'despace_dim_depth', true ) ?: get_post_meta( $post_id, '_width', true ),
+					'h'      => get_post_meta( $post_id, 'despace_dim_height', true ) ?: get_post_meta( $post_id, '_height', true ),
 				) ) );
 				$prev_sig      = (string) get_post_meta( $post_id, '_despace_3d_input_hash', true );
 				$cur_status    = (string) get_post_meta( $post_id, '_despace_3d_sync_status', true );
@@ -636,11 +636,11 @@ class Desktop3DSyncModule {
 		$sku  = $product ? $product->get_sku() : ( get_post_meta( $product_id, '_sku', true ) ?: 'DESPACE-' . $product_id );
 		$name = $product ? $product->get_name() : get_the_title( $product_id );
 
-		// Gather dimensions (prioritize explicit axgnud_dim_* before WC _length/_width)
+		// Gather dimensions (prioritize explicit despace_dim_* before WC _length/_width)
 		$dimensions = array(
-			'width'  => floatval( get_post_meta( $product_id, 'axgnud_dim_width', true ) ?: ( get_post_meta( $product_id, '_length', true ) ?: 100 ) ),
-			'depth'  => floatval( get_post_meta( $product_id, 'axgnud_dim_depth', true ) ?: ( get_post_meta( $product_id, '_width', true ) ?: 80 ) ),
-			'height' => floatval( get_post_meta( $product_id, 'axgnud_dim_height', true ) ?: ( get_post_meta( $product_id, '_height', true ) ?: 75 ) ),
+			'width'  => floatval( get_post_meta( $product_id, 'despace_dim_width', true ) ?: ( get_post_meta( $product_id, '_length', true ) ?: 100 ) ),
+			'depth'  => floatval( get_post_meta( $product_id, 'despace_dim_depth', true ) ?: ( get_post_meta( $product_id, '_width', true ) ?: 80 ) ),
+			'height' => floatval( get_post_meta( $product_id, 'despace_dim_height', true ) ?: ( get_post_meta( $product_id, '_height', true ) ?: 75 ) ),
 			'unit'   => 'cm',
 		);
 
@@ -814,23 +814,23 @@ class Desktop3DSyncModule {
 		// 2. Update WooCommerce product postmeta
 		update_post_meta( $product_id, '_despace_model_glb', $glb_url );
 		update_post_meta( $product_id, '_despace_glb_url', $glb_url );
-		update_post_meta( $product_id, '_axgnud_model_glb', $glb_url );
+		update_post_meta( $product_id, '_despace_model_glb', $glb_url );
 		update_post_meta( $product_id, '_glb_file', $glb_url );
 		update_post_meta( $product_id, '_ar_glb_url', $glb_url );
 		if ( $usdz_url ) {
 			update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
-			update_post_meta( $product_id, '_axgnud_model_usdz', $usdz_url );
+			update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
 			update_post_meta( $product_id, '_usdz_file', $usdz_url );
 			update_post_meta( $product_id, '_ar_usdz_url', $usdz_url );
 		}
 		update_post_meta( $product_id, '_ar_enabled', 'yes' );
 		update_post_meta( $product_id, '_despace_enable_ar', 'yes' );
-		update_post_meta( $product_id, '_axgnud_3d_status', 'published' );
+		update_post_meta( $product_id, '_despace_3d_status', 'published' );
 		update_post_meta( $product_id, '_despace_3d_status', 'published' );
 		update_post_meta( $product_id, '_despace_3d_sync_status', 'completed' );
 		update_post_meta( $product_id, '_has_3d_model', 'yes' );
 
-		// 3. Update or Insert into wp_despace_product_3d_models (and legacy wp_axgnud_product_3d_models if present)
+		// 3. Update or Insert into wp_despace_product_3d_models
 		$dims   = json_decode( $job['dimensions_json'] ?? '{}', true );
 		$width  = floatval( $dims['width'] ?? 0 );
 		$depth  = floatval( $dims['depth'] ?? 0 );
@@ -838,7 +838,6 @@ class Desktop3DSyncModule {
 
 		$candidate_tables = array(
 			$wpdb->prefix . 'despace_product_3d_models',
-			$wpdb->prefix . 'axgnud_product_3d_models',
 		);
 
 		foreach ( $candidate_tables as $table_models ) {
@@ -1018,9 +1017,9 @@ class Desktop3DSyncModule {
 		update_post_meta( $product_id, '_length', (string) $width );
 		update_post_meta( $product_id, '_width', (string) $depth );
 		update_post_meta( $product_id, '_height', (string) $height );
-		update_post_meta( $product_id, 'axgnud_dim_width', (string) $width );
-		update_post_meta( $product_id, 'axgnud_dim_depth', (string) $depth );
-		update_post_meta( $product_id, 'axgnud_dim_height', (string) $height );
+		update_post_meta( $product_id, 'despace_dim_width', (string) $width );
+		update_post_meta( $product_id, 'despace_dim_depth', (string) $depth );
+		update_post_meta( $product_id, 'despace_dim_height', (string) $height );
 
 		if ( $name_en ) {
 			update_post_meta( $product_id, '_despace_title_en', $name_en );

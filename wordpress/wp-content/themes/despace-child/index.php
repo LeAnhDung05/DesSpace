@@ -18,7 +18,7 @@ $page_title = '';
 if ( is_search() ) {
 	$page_title = sprintf(
 		/* translators: %s: search query */
-		function_exists( 'furniva_t' ) ? furniva_t( 'Search results for: "%s"', 'Kết quả tìm kiếm cho: "%s"' ) : __( 'Search results for: "%s"', 'despace-child' ),
+		function_exists( 'despace_t' ) ? despace_t( 'Search results for: "%s"', 'Kết quả tìm kiếm cho: "%s"' ) : __( 'Search results for: "%s"', 'despace-child' ),
 		get_search_query()
 	);
 } elseif ( is_archive() ) {
@@ -40,13 +40,13 @@ if ( is_search() ) {
 			<?php while ( have_posts() ) : the_post(); ?>
 				<article id="post-<?php the_ID(); ?>" <?php post_class(); ?> style="background: var(--despace-surface, #fff); border: 1px solid var(--despace-border, #E7E0D7); border-radius: var(--radius-card, 16px); overflow: hidden; display: flex; flex-direction: column;">
 					<?php if ( has_post_thumbnail() ) : ?>
-						<a href="<?php echo esc_url( function_exists( 'furniva_url' ) ? furniva_url( get_permalink() ) : get_permalink() ); ?>" style="display: block; aspect-ratio: 4/3; overflow: hidden;">
+						<a href="<?php echo esc_url( function_exists( 'despace_url' ) ? despace_url( get_permalink() ) : get_permalink() ); ?>" style="display: block; aspect-ratio: 4/3; overflow: hidden;">
 							<?php the_post_thumbnail( 'medium_large', array( 'style' => 'width:100%;height:100%;object-fit:cover;', 'loading' => 'lazy' ) ); ?>
 						</a>
 					<?php endif; ?>
 					<div style="padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1;">
 						<h2 style="font-size: 1.1rem; margin: 0; line-height: 1.4;">
-							<a href="<?php echo esc_url( function_exists( 'furniva_url' ) ? furniva_url( get_permalink() ) : get_permalink() ); ?>" style="color: var(--despace-text, #262522); text-decoration: none;">
+							<a href="<?php echo esc_url( function_exists( 'despace_url' ) ? despace_url( get_permalink() ) : get_permalink() ); ?>" style="color: var(--despace-text, #262522); text-decoration: none;">
 								<?php the_title(); ?>
 							</a>
 						</h2>
@@ -64,13 +64,13 @@ if ( is_search() ) {
 	<?php else : ?>
 		<div class="f-no-results" style="padding: 48px 24px; text-align: center;">
 			<h2 class="f-no-results-title">
-				<?php echo esc_html( function_exists( 'furniva_t' ) ? furniva_t( 'No content found', 'Không tìm thấy nội dung phù hợp' ) : __( 'No content found', 'despace-child' ) ); ?>
+				<?php echo esc_html( function_exists( 'despace_t' ) ? despace_t( 'No content found', 'Không tìm thấy nội dung phù hợp' ) : __( 'No content found', 'despace-child' ) ); ?>
 			</h2>
 			<p class="f-no-results-desc">
-				<?php echo esc_html( function_exists( 'furniva_t' ) ? furniva_t( 'Try searching with another keyword or explore our furniture collection.', 'Hãy thử tìm kiếm với từ khóa khác hoặc khám phá bộ sưu tập nội thất của DeSpace.' ) : __( 'Try searching with another keyword or explore our furniture collection.', 'despace-child' ) ); ?>
+				<?php echo esc_html( function_exists( 'despace_t' ) ? despace_t( 'Try searching with another keyword or explore our furniture collection.', 'Hãy thử tìm kiếm với từ khóa khác hoặc khám phá bộ sưu tập nội thất của DeSpace.' ) : __( 'Try searching with another keyword or explore our furniture collection.', 'despace-child' ) ); ?>
 			</p>
-			<a class="f-btn f-btn--primary" href="<?php echo esc_url( function_exists( 'furniva_url' ) ? furniva_url( '/shop/' ) : home_url( '/shop/' ) ); ?>">
-				<?php echo esc_html( function_exists( 'furniva_t' ) ? furniva_t( 'Explore Shop', 'Khám phá Cửa hàng' ) : __( 'Explore Shop', 'despace-child' ) ); ?>
+			<a class="f-btn f-btn--primary" href="<?php echo esc_url( function_exists( 'despace_url' ) ? despace_url( '/shop/' ) : home_url( '/shop/' ) ); ?>">
+				<?php echo esc_html( function_exists( 'despace_t' ) ? despace_t( 'Explore Shop', 'Khám phá Cửa hàng' ) : __( 'Explore Shop', 'despace-child' ) ); ?>
 			</a>
 		</div>
 	<?php endif; ?>

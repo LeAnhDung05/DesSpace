@@ -63,9 +63,9 @@ if ( function_exists( 'yith_wcwl_count_all_products' ) ) {
 			</div>
 			<div class="ax-profile-info">
 				<div class="ax-profile-badge-row">
-					<span class="ax-member-tier-pill">✦ <?php echo esc_html( furniva_t( 'DeSpace Elite Member', 'Hội Viên Tinh Hoa DeSpace' ) ); ?></span>
+					<span class="ax-member-tier-pill">✦ <?php echo esc_html( despace_t( 'DeSpace Elite Member', 'Hội Viên Tinh Hoa DeSpace' ) ); ?></span>
 				</div>
-				<h1 class="ax-profile-name"><?php echo esc_html( furniva_t( 'Hello, ', 'Xin chào, ' ) . $display_name ); ?></h1>
+				<h1 class="ax-profile-name"><?php echo esc_html( despace_t( 'Hello, ', 'Xin chào, ' ) . $display_name ); ?></h1>
 				<p class="ax-profile-email"><?php echo esc_html( $current_user->user_email ); ?></p>
 			</div>
 		</div>
@@ -74,11 +74,11 @@ if ( function_exists( 'yith_wcwl_count_all_products' ) ) {
 		<div class="ax-hero-stats">
 			<a href="<?php echo esc_url( wc_get_endpoint_url( 'orders' ) ); ?>" class="ax-stat-item">
 				<span class="ax-stat-value"><?php echo esc_html( $orders_count ); ?></span>
-				<span class="ax-stat-label"><?php echo esc_html( furniva_t( 'Orders Placed', 'Đơn hàng' ) ); ?></span>
+				<span class="ax-stat-label"><?php echo esc_html( despace_t( 'Orders Placed', 'Đơn hàng' ) ); ?></span>
 			</a>
 			<a href="<?php echo esc_url( home_url( '/wishlist/' ) ); ?>" class="ax-stat-item">
 				<span class="ax-stat-value fv-wishlist-count"><?php echo esc_html( $wishlist_count ); ?></span>
-				<span class="ax-stat-label"><?php echo esc_html( furniva_t( 'Saved Items', 'Yêu thích' ) ); ?></span>
+				<span class="ax-stat-label"><?php echo esc_html( despace_t( 'Saved Items', 'Yêu thích' ) ); ?></span>
 			</a>
 			<?php
 			$published_coupons_count = 0;
@@ -95,12 +95,12 @@ if ( function_exists( 'yith_wcwl_count_all_products' ) ) {
 			?>
 			<div class="ax-stat-item">
 				<span class="ax-stat-value"><?php echo esc_html( (string) $published_coupons_count ); ?></span>
-				<span class="ax-stat-label"><?php echo esc_html( furniva_t( 'Active Coupons', 'Mã ưu đãi' ) ); ?></span>
+				<span class="ax-stat-label"><?php echo esc_html( despace_t( 'Active Coupons', 'Mã ưu đãi' ) ); ?></span>
 			</div>
 			<?php if ( $total_3d_catalog > 0 ) : ?>
-			<a href="<?php echo esc_url( add_query_arg( 'has_3d', 'yes', furniva_url( wc_get_page_permalink( 'shop' ) ) ) ); ?>" class="ax-stat-item">
+			<a href="<?php echo esc_url( add_query_arg( 'has_3d', 'yes', despace_url( wc_get_page_permalink( 'shop' ) ) ) ); ?>" class="ax-stat-item">
 				<span class="ax-stat-value"><?php echo esc_html( (string) $total_3d_catalog ); ?></span>
-				<span class="ax-stat-label"><?php echo esc_html( furniva_t( '3D / AR Models', 'Mẫu 3D / AR' ) ); ?></span>
+				<span class="ax-stat-label"><?php echo esc_html( despace_t( '3D / AR Models', 'Mẫu 3D / AR' ) ); ?></span>
 			</a>
 			<?php endif; ?>
 		</div>

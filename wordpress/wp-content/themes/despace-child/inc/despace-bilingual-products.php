@@ -31,7 +31,7 @@ add_filter( 'the_title', function( $title, $post_id = 0 ) {
     if ( ! $post_id || get_post_type( $post_id ) !== 'product' || ! despace_is_vietnamese_locale() ) {
         return $title;
     }
-    $vi_name = ( get_post_meta( $post_id, '_despace_name_vi', true ) ?: get_post_meta( $post_id, '_axgnud_name_vi', true ) );
+    $vi_name = ( get_post_meta( $post_id, '_despace_name_vi', true ) ?: get_post_meta( $post_id, '_despace_name_vi', true ) );
     return ! empty( $vi_name ) ? $vi_name : $title;
 }, 20, 2 );
 
@@ -39,7 +39,7 @@ add_filter( 'woocommerce_product_get_name', function( $name, $product ) {
     if ( ! despace_is_vietnamese_locale() ) {
         return $name;
     }
-    $vi_name = ( get_post_meta( $product->get_id(), '_despace_name_vi', true ) ?: get_post_meta( $product->get_id(), '_axgnud_name_vi', true ) );
+    $vi_name = ( get_post_meta( $product->get_id(), '_despace_name_vi', true ) ?: get_post_meta( $product->get_id(), '_despace_name_vi', true ) );
     return ! empty( $vi_name ) ? $vi_name : $name;
 }, 20, 2 );
 
@@ -48,7 +48,7 @@ add_filter( 'woocommerce_short_description', function( $desc ) {
     if ( ! $post || $post->post_type !== 'product' || ! despace_is_vietnamese_locale() ) {
         return $desc;
     }
-    $vi_short = ( get_post_meta( $post->ID, '_despace_short_desc_vi', true ) ?: get_post_meta( $post->ID, '_axgnud_short_desc_vi', true ) );
+    $vi_short = ( get_post_meta( $post->ID, '_despace_short_desc_vi', true ) ?: get_post_meta( $post->ID, '_despace_short_desc_vi', true ) );
     return ! empty( $vi_short ) ? wpautop( wp_kses_post( $vi_short ) ) : $desc;
 }, 20 );
 
@@ -57,7 +57,7 @@ add_filter( 'the_content', function( $content ) {
     if ( ! $post || $post->post_type !== 'product' || ! despace_is_vietnamese_locale() ) {
         return $content;
     }
-    $vi_desc = ( get_post_meta( $post->ID, '_despace_desc_vi', true ) ?: get_post_meta( $post->ID, '_axgnud_desc_vi', true ) );
+    $vi_desc = ( get_post_meta( $post->ID, '_despace_desc_vi', true ) ?: get_post_meta( $post->ID, '_despace_desc_vi', true ) );
     return ! empty( $vi_desc ) ? wp_kses_post( $vi_desc ) : $content;
 }, 20 );
 
@@ -138,7 +138,7 @@ add_filter( 'posts_join', function( $join, $query ) {
     global $wpdb;
     if ( despace_is_product_search( $query ) ) {
         if ( strpos( $join, 'axg_search_meta' ) === false ) {
-            $join .= " LEFT JOIN {$wpdb->postmeta} AS axg_search_meta ON ({$wpdb->posts}.ID = axg_search_meta.post_id AND axg_search_meta.meta_key IN ('_sku', '_despace_name_vi', '_axgnud_name_vi', '_despace_short_desc_vi', '_axgnud_short_desc_vi', '_despace_search_keywords', '_axgnud_search_keywords')) ";
+            $join .= " LEFT JOIN {$wpdb->postmeta} AS axg_search_meta ON ({$wpdb->posts}.ID = axg_search_meta.post_id AND axg_search_meta.meta_key IN ('_sku', '_despace_name_vi', '_despace_name_vi', '_despace_short_desc_vi', '_despace_short_desc_vi', '_despace_search_keywords', '_despace_search_keywords')) ";
         }
     }
     return $join;
@@ -174,6 +174,3 @@ add_filter( 'posts_distinct', function( $distinct, $query ) {
     return $distinct;
 }, 10, 2 );
 
-// Backward compatibility aliases
-function axgnud_is_vietnamese_locale() { return despace_is_vietnamese_locale(); }
-function axgnud_is_product_search( $query ) { return despace_is_product_search( $query ); }

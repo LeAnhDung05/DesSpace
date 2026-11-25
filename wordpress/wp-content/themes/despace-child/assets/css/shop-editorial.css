@@ -868,9 +868,9 @@ body.tax-product_tag #despace-noel-controls {
 /* ==========================================================================
    7. PRODUCT GRID — 3 COLUMNS EDITORIAL ON DESKTOP (NEVER 4 CRAMPED COLS)
    ========================================================================== */
-body.woocommerce-shop #furniva-shop-results ul.f-products,
-body.tax-product_cat #furniva-shop-results ul.f-products,
-body.tax-product_tag #furniva-shop-results ul.f-products {
+body.woocommerce-shop #despace-shop-results ul.f-products,
+body.tax-product_cat #despace-shop-results ul.f-products,
+body.tax-product_tag #despace-shop-results ul.f-products {
 	display: grid !important;
 	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 	gap: 22px !important;
@@ -879,9 +879,9 @@ body.tax-product_tag #furniva-shop-results ul.f-products {
 	list-style: none !important;
 }
 
-body.woocommerce-shop #furniva-shop-results ul.f-products.columns-2,
-body.tax-product_cat #furniva-shop-results ul.f-products.columns-2,
-body.tax-product_tag #furniva-shop-results ul.f-products.columns-2 {
+body.woocommerce-shop #despace-shop-results ul.f-products.columns-2,
+body.tax-product_cat #despace-shop-results ul.f-products.columns-2,
+body.tax-product_tag #despace-shop-results ul.f-products.columns-2 {
 	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 	gap: 24px !important;
 }
@@ -1846,9 +1846,9 @@ body.tax-product_cat nav.woocommerce-pagination ul li a:hover {
 		gap: 24px !important;
 	}
 
-	body.woocommerce-shop #furniva-shop-results ul.f-products,
-	body.tax-product_cat #furniva-shop-results ul.f-products,
-	body.tax-product_tag #furniva-shop-results ul.f-products {
+	body.woocommerce-shop #despace-shop-results ul.f-products,
+	body.tax-product_cat #despace-shop-results ul.f-products,
+	body.tax-product_tag #despace-shop-results ul.f-products {
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 	}
 }
@@ -1931,9 +1931,9 @@ body.tax-product_cat nav.woocommerce-pagination ul li a:hover {
 		font-size: 13px;
 	}
 
-	body.woocommerce-shop #furniva-shop-results ul.f-products,
-	body.tax-product_cat #furniva-shop-results ul.f-products,
-	body.tax-product_tag #furniva-shop-results ul.f-products {
+	body.woocommerce-shop #despace-shop-results ul.f-products,
+	body.tax-product_cat #despace-shop-results ul.f-products,
+	body.tax-product_tag #despace-shop-results ul.f-products {
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 		gap: 18px !important;
 	}
@@ -1991,9 +1991,9 @@ body.tax-product_cat nav.woocommerce-pagination ul li a:hover {
 		width: 100% !important;
 	}
 
-	body.woocommerce-shop #furniva-shop-results ul.f-products,
-	body.tax-product_cat #furniva-shop-results ul.f-products,
-	body.tax-product_tag #furniva-shop-results ul.f-products {
+	body.woocommerce-shop #despace-shop-results ul.f-products,
+	body.tax-product_cat #despace-shop-results ul.f-products,
+	body.tax-product_tag #despace-shop-results ul.f-products {
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 		gap: 12px !important;
 	}
@@ -2264,18 +2264,18 @@ input[type="range"].ds-range-input::-webkit-slider-thumb {
 .ds-result-count { display: inline-flex !important; align-items: baseline !important; gap: 4px !important; }
 
 /* === WIDEN SHOP CARDS (REMOVE ASTRA 20PX COL PADDING) === */
-body.woocommerce-shop #furniva-shop-results ul.f-products,
-body.tax-product_cat #furniva-shop-results ul.f-products,
-body.tax-product_tag #furniva-shop-results ul.f-products {
+body.woocommerce-shop #despace-shop-results ul.f-products,
+body.tax-product_cat #despace-shop-results ul.f-products,
+body.tax-product_tag #despace-shop-results ul.f-products {
 	gap: 18px !important;
 }
 
-body.woocommerce-shop #furniva-shop-results ul.f-products > li.f-card-wrap,
-body.woocommerce-shop #furniva-shop-results ul.f-products > li.ast-grid-common-col,
-body.tax-product_cat #furniva-shop-results ul.f-products > li.f-card-wrap,
-body.tax-product_cat #furniva-shop-results ul.f-products > li.ast-grid-common-col,
-body.tax-product_tag #furniva-shop-results ul.f-products > li.f-card-wrap,
-body.tax-product_tag #furniva-shop-results ul.f-products > li.ast-grid-common-col {
+body.woocommerce-shop #despace-shop-results ul.f-products > li.f-card-wrap,
+body.woocommerce-shop #despace-shop-results ul.f-products > li.ast-grid-common-col,
+body.tax-product_cat #despace-shop-results ul.f-products > li.f-card-wrap,
+body.tax-product_cat #despace-shop-results ul.f-products > li.ast-grid-common-col,
+body.tax-product_tag #despace-shop-results ul.f-products > li.f-card-wrap,
+body.tax-product_tag #despace-shop-results ul.f-products > li.ast-grid-common-col {
 	padding: 0 !important;
 	margin: 0 !important;
 	width: 100% !important;
@@ -2283,17 +2283,17 @@ body.tax-product_tag #furniva-shop-results ul.f-products > li.ast-grid-common-co
 	box-sizing: border-box !important;
 }
 
-body.woocommerce-shop #furniva-shop-results .f-card,
-body.tax-product_cat #furniva-shop-results .f-card,
-body.tax-product_tag #furniva-shop-results .f-card {
+body.woocommerce-shop #despace-shop-results .f-card,
+body.tax-product_cat #despace-shop-results .f-card,
+body.tax-product_tag #despace-shop-results .f-card {
 	width: 100% !important;
 	height: 100% !important;
 }
 
 @media (max-width: 767.98px) {
-	body.woocommerce-shop #furniva-shop-results ul.f-products,
-	body.tax-product_cat #furniva-shop-results ul.f-products,
-	body.tax-product_tag #furniva-shop-results ul.f-products {
+	body.woocommerce-shop #despace-shop-results ul.f-products,
+	body.tax-product_cat #despace-shop-results ul.f-products,
+	body.tax-product_tag #despace-shop-results ul.f-products {
 		gap: 12px !important;
 	}
 }

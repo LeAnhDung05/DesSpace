@@ -7,8 +7,9 @@
  */
 if (! defined('ABSPATH')) exit;
 
-define( 'DESPACE_VER', '3.1.0' );
-define( 'FURNIVA_VER', DESPACE_VER );
+if ( ! defined( 'DESPACE_VER' ) ) {
+	define( 'DESPACE_VER', '3.1.0' );
+}
 
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/i18n.php';
@@ -22,7 +23,7 @@ require_once get_stylesheet_directory() . '/inc/auto-seeder.php';
 require_once get_stylesheet_directory() . '/inc/contact-form.php';
 
 // ---------------------------------------------------------------- setup
-function furniva_setup()
+function despace_setup()
 {
 	load_child_theme_textdomain('despace-child', get_stylesheet_directory() . '/languages');
 
@@ -47,14 +48,14 @@ function furniva_setup()
 		'footer_help' => __('Footer – Customer Care', 'despace-child'),
 	));
 }
-add_action('after_setup_theme', 'furniva_setup');
+add_action('after_setup_theme', 'despace_setup');
 
 // ---------------------------------------------------------------- SEO & Meta tags (Bilingual VI/EN + Canonical + Hreflang)
 add_action('wp_head', function () {
 	if (defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') || defined('AIOSEO_VERSION')) {
 		return;
 	}
-	$is_vi = function_exists('furniva_is_vi') ? furniva_is_vi() : true;
+	$is_vi = function_exists('despace_is_vi') ? despace_is_vi() : true;
 	$seasonal = function_exists('despace_get_active_seasonal_config') ? despace_get_active_seasonal_config() : null;
 	$desc = '';
 
@@ -91,7 +92,7 @@ add_action('wp_head', function () {
 		}
 	} elseif (function_exists('is_product_taxonomy') && is_product_taxonomy()) {
 		$term = get_queried_object();
-		$tname = ($term && ! empty($term->name)) ? furniva_term_label($term->name, $term->taxonomy ?? 'product_cat') : '';
+		$tname = ($term && ! empty($term->name)) ? despace_term_label($term->name, $term->taxonomy ?? 'product_cat') : '';
 		$desc = $is_vi
 			? sprintf('%s cao cấp tại DeSpace — Thiết kế Bắc Âu tinh tế, chuẩn hoàn thiện vân gỗ và hỗ trợ xem thử 3D/AR trong phòng.', $tname ?: 'Nội thất')
 			: sprintf('Explore DeSpace %s — Scandinavian luxury craftsmanship with interactive 360° 3D viewer and 1:1 AR room placement.', $tname ?: 'furniture');
@@ -433,7 +434,7 @@ function despace_get_3d_product_ids(): array {
 		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
 		   AND (
 		     (pm.meta_key = '_despace_glb_attachment_id' AND CAST(pm.meta_value AS UNSIGNED) > 0)
-		     OR (pm.meta_key IN ('_despace_model_glb', '_axgnud_model_glb', '_despace_glb_url') AND pm.meta_value != '')
+		     OR (pm.meta_key IN ('_despace_model_glb', '_despace_model_glb', '_despace_glb_url') AND pm.meta_value != '')
 		   )"
 	);
 	$ids    = array_values( array_unique( array_filter( array_merge( $ids, array_map( 'absint', (array) $meta_ids ) ) ) ) );
@@ -475,8 +476,8 @@ function despace_get_ar_product_ids(): array {
 		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
 		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
 		   AND (
-		     (pm.meta_key IN ('_despace_usdz_url', '_despace_model_usdz', '_axgnud_model_usdz') AND pm.meta_value != '')
-		     OR (pm.meta_key IN ('_despace_ar_enabled', '_axgnud_ar_enabled') AND pm.meta_value IN ('yes', '1', 'true'))
+		     (pm.meta_key IN ('_despace_usdz_url', '_despace_model_usdz', '_despace_model_usdz') AND pm.meta_value != '')
+		     OR (pm.meta_key IN ('_despace_ar_enabled', '_despace_ar_enabled') AND pm.meta_value IN ('yes', '1', 'true'))
 		   )"
 	);
 	// Intersect with verified 3D IDs so AR never claims a product lacking a 3D asset.
@@ -507,7 +508,7 @@ function despace_get_winter_atelier_product_ids(): array {
 		 FROM {$wpdb->posts} p
 		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
 		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
-		   AND pm.meta_key IN ('_despace_badge', '_axgnud_badge')
+		   AND pm.meta_key IN ('_despace_badge', '_despace_badge')
 		   AND pm.meta_value IN ('Featured', 'Best Seller')
 		 ORDER BY p.ID ASC
 		 LIMIT 12"
@@ -609,7 +610,7 @@ add_action( 'pre_get_posts', function ( $query ) {
 	if ( ! empty( $room_list ) && function_exists( 'despace_resolve_room_values' ) ) {
 		$room_vals = despace_resolve_room_values( $room_list );
 		if ( ! empty( $room_vals ) ) {
-			$meta_query[] = array( 'key' => '_axgnud_room_space', 'value' => $room_vals, 'compare' => 'IN' );
+			$meta_query[] = array( 'key' => '_despace_room_space', 'value' => $room_vals, 'compare' => 'IN' );
 		}
 	}
 
@@ -674,29 +675,29 @@ add_action( 'pre_get_posts', function ( $query ) {
 } );
 
 // ---------------------------------------------------------------- assets
-function furniva_assets() {
+function despace_assets() {
 	$deps = array();
 	if ( file_exists( get_template_directory() . '/style.css' ) ) {
 		wp_enqueue_style( 'astra', get_template_directory_uri() . '/style.css', array(), null );
 		$deps[] = 'astra';
 	}
 	$main_style_path = get_stylesheet_directory() . '/style.css';
-	$main_style_ver  = file_exists( $main_style_path ) ? (string) filemtime( $main_style_path ) : FURNIVA_VER;
-	wp_enqueue_style( 'furniva', get_stylesheet_uri(), $deps, $main_style_ver );
+	$main_style_ver  = file_exists( $main_style_path ) ? (string) filemtime( $main_style_path ) : DESPACE_VER;
+	wp_enqueue_style( 'despace', get_stylesheet_uri(), $deps, $main_style_ver );
 
 	// Trimmed Google Fonts: Newsreader (Editorial Display) + Inter (UI Sans); load Caveat only on Front Page signature.
 	$fonts_url = is_front_page()
 		? 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap'
 		: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap';
-	wp_enqueue_style( 'furniva-fonts', $fonts_url, array(), null );
+	wp_enqueue_style( 'despace-fonts', $fonts_url, array(), null );
 
 	// Animations CSS
 	$animations_css = get_stylesheet_directory() . '/assets/css/animations.css';
 	if (file_exists($animations_css)) {
 		wp_enqueue_style(
-			'furniva-animations',
+			'despace-animations',
 			get_stylesheet_directory_uri() . '/assets/css/animations.css',
-			array('furniva'),
+			array('despace'),
 			filemtime($animations_css)
 		);
 	}
@@ -705,9 +706,9 @@ function furniva_assets() {
 	$perf_css = get_stylesheet_directory() . '/assets/css/performance.css';
 	if (file_exists($perf_css)) {
 		wp_enqueue_style(
-			'furniva-performance',
+			'despace-performance',
 			get_stylesheet_directory_uri() . '/assets/css/performance.css',
-			array('furniva'),
+			array('despace'),
 			filemtime($perf_css)
 		);
 	}
@@ -718,7 +719,7 @@ function furniva_assets() {
 		wp_enqueue_style(
 			'despace-skeleton',
 			get_stylesheet_directory_uri() . '/assets/css/skeleton.css',
-			array( 'furniva' ),
+			array( 'despace' ),
 			filemtime( $skeleton_css )
 		);
 	}
@@ -727,9 +728,9 @@ function furniva_assets() {
 	$a11y_css = get_stylesheet_directory() . '/assets/css/accessibility.css';
 	if (file_exists($a11y_css)) {
 		wp_enqueue_style(
-			'furniva-a11y',
+			'despace-a11y',
 			get_stylesheet_directory_uri() . '/assets/css/accessibility.css',
-			array('furniva'),
+			array('despace'),
 			filemtime($a11y_css)
 		);
 	}
@@ -738,9 +739,9 @@ function furniva_assets() {
 		$homepage_css = get_stylesheet_directory() . '/assets/css/homepage-clone.css';
 		if (file_exists($homepage_css)) {
 			wp_enqueue_style(
-				'furniva-homepage-clone',
+				'despace-homepage-clone',
 				get_stylesheet_directory_uri() . '/assets/css/homepage-clone.css',
-				array('furniva'),
+				array('despace'),
 				(string) filemtime($homepage_css) . '-' . (string) filesize($homepage_css)
 			);
 		}
@@ -748,9 +749,9 @@ function furniva_assets() {
 		$bento_css = get_stylesheet_directory() . '/assets/css/bento-edit.css';
 		if (file_exists($bento_css)) {
 			wp_enqueue_style(
-				'furniva-bento-edit',
+				'despace-bento-edit',
 				get_stylesheet_directory_uri() . '/assets/css/bento-edit.css',
-				array('furniva'),
+				array('despace'),
 				(string) filemtime($bento_css) . '-' . (string) filesize($bento_css)
 			);
 		}
@@ -758,7 +759,7 @@ function furniva_assets() {
 		$bento_js = get_stylesheet_directory() . '/assets/js/bento-edit.js';
 		if (file_exists($bento_js)) {
 			wp_enqueue_script(
-				'furniva-bento-edit-js',
+				'despace-bento-edit-js',
 				get_stylesheet_directory_uri() . '/assets/js/bento-edit.js',
 				array(),
 				(string) filemtime($bento_js),
@@ -772,9 +773,9 @@ function furniva_assets() {
 		$single_css = get_stylesheet_directory() . '/assets/css/single-product.css';
 		if (file_exists($single_css)) {
 			wp_enqueue_style(
-				'furniva-single-product',
+				'despace-single-product',
 				get_stylesheet_directory_uri() . '/assets/css/single-product.css',
-				array('furniva'),
+				array('despace'),
 				filemtime($single_css)
 			);
 		}
@@ -785,9 +786,9 @@ function furniva_assets() {
 		$wishlist_cart_css = get_stylesheet_directory() . '/assets/css/wishlist-cart.css';
 		if (file_exists($wishlist_cart_css)) {
 			wp_enqueue_style(
-				'furniva-wishlist-cart',
+				'despace-wishlist-cart',
 				get_stylesheet_directory_uri() . '/assets/css/wishlist-cart.css',
-				array('furniva'),
+				array('despace'),
 				filemtime($wishlist_cart_css)
 			);
 		}
@@ -798,9 +799,9 @@ function furniva_assets() {
 		$my_account_css = get_stylesheet_directory() . '/assets/css/my-account.css';
 		if (file_exists($my_account_css)) {
 			wp_enqueue_style(
-				'furniva-my-account',
+				'despace-my-account',
 				get_stylesheet_directory_uri() . '/assets/css/my-account.css',
-				array('furniva'),
+				array('despace'),
 				filemtime($my_account_css)
 			);
 		}
@@ -820,15 +821,15 @@ function furniva_assets() {
 		|| is_page_template('page-cart.php');
 	if ($is_wc_modern_page) {
 		$wc_modern_css  = get_stylesheet_directory() . '/assets/css/woocommerce-modern.css';
-		$wc_modern_deps = array('furniva', 'furniva-a11y');
-		if (wp_style_is('furniva-single-product', 'enqueued')) {
-			$wc_modern_deps[] = 'furniva-single-product';
+		$wc_modern_deps = array('despace', 'despace-a11y');
+		if (wp_style_is('despace-single-product', 'enqueued')) {
+			$wc_modern_deps[] = 'despace-single-product';
 		}
-		if (wp_style_is('furniva-wishlist-cart', 'enqueued')) {
-			$wc_modern_deps[] = 'furniva-wishlist-cart';
+		if (wp_style_is('despace-wishlist-cart', 'enqueued')) {
+			$wc_modern_deps[] = 'despace-wishlist-cart';
 		}
-		if (wp_style_is('furniva-my-account', 'enqueued')) {
-			$wc_modern_deps[] = 'furniva-my-account';
+		if (wp_style_is('despace-my-account', 'enqueued')) {
+			$wc_modern_deps[] = 'despace-my-account';
 		}
 		if (file_exists($wc_modern_css)) {
 			wp_enqueue_style(
@@ -857,7 +858,7 @@ function furniva_assets() {
 	// Global Modern Mascot Chatbot UI
 	$chatbot_css = get_stylesheet_directory() . '/assets/css/chatbot-modern.css';
 	if (file_exists($chatbot_css)) {
-		$chat_deps = array('furniva');
+		$chat_deps = array('despace');
 		if (wp_style_is('despace-noel-theme', 'enqueued') || wp_style_is('despace-noel-theme', 'registered')) {
 			$chat_deps[] = 'despace-noel-theme';
 		}
@@ -874,9 +875,9 @@ function furniva_assets() {
 		$ar_css = get_stylesheet_directory() . '/assets/css/ar-visualizer.css';
 		if (file_exists($ar_css)) {
 			wp_enqueue_style(
-				'furniva-ar-visualizer',
+				'despace-ar-visualizer',
 				get_stylesheet_directory_uri() . '/assets/css/ar-visualizer.css',
-				array('furniva'),
+				array('despace'),
 				filemtime($ar_css)
 			);
 		}
@@ -887,9 +888,9 @@ function furniva_assets() {
 		$ar_integration_css = get_stylesheet_directory() . '/assets/css/ar-integration.css';
 		if (file_exists($ar_integration_css)) {
 			wp_enqueue_style(
-				'furniva-ar-integration',
+				'despace-ar-integration',
 				get_stylesheet_directory_uri() . '/assets/css/ar-integration.css',
-				array('furniva'),
+				array('despace'),
 				filemtime($ar_integration_css)
 			);
 		}
@@ -912,9 +913,9 @@ function furniva_assets() {
 	$ax_room_css    = get_stylesheet_directory() . '/assets/css/ax-room-visualizer.css';
 	if ( $load_3d_studio && file_exists( $ax_room_css ) ) {
 		wp_enqueue_style(
-			'furniva-ax-room-visualizer',
+			'despace-ax-room-visualizer',
 			get_stylesheet_directory_uri() . '/assets/css/ax-room-visualizer.css',
-			array( 'furniva' ),
+			array( 'despace' ),
 			filemtime( $ax_room_css )
 		);
 	}
@@ -929,8 +930,6 @@ function furniva_assets() {
 			filemtime( $ax_room_js ),
 			true
 		);
-		wp_register_script( 'furniva-ax-room-visualizer', false, array( 'despace-ax-room-visualizer' ) );
-		wp_enqueue_script( 'furniva-ax-room-visualizer' );
 	}
 
 	// Dequeue redundant / legacy styles & heavy product-only scripts on non-product pages
@@ -979,13 +978,13 @@ function furniva_assets() {
 	}
 
 	$main_js_path = get_stylesheet_directory() . '/assets/js/main.js';
-	wp_enqueue_script( 'furniva', get_stylesheet_directory_uri() . '/assets/js/main.js', $main_deps, file_exists( $main_js_path ) ? (string) filemtime( $main_js_path ) : FURNIVA_VER, true );
+	wp_enqueue_script( 'despace', get_stylesheet_directory_uri() . '/assets/js/main.js', $main_deps, file_exists( $main_js_path ) ? (string) filemtime( $main_js_path ) : DESPACE_VER, true );
 
 	// Animations JS (runs after DOM ready)
 	$animations_js = get_stylesheet_directory() . '/assets/js/animations.js';
 	if (file_exists($animations_js)) {
 		wp_enqueue_script(
-			'furniva-animations',
+			'despace-animations',
 			get_stylesheet_directory_uri() . '/assets/js/animations.js',
 			array(),
 			filemtime($animations_js),
@@ -997,7 +996,7 @@ function furniva_assets() {
 	$perf_js = get_stylesheet_directory() . '/assets/js/performance.js';
 	if (file_exists($perf_js)) {
 		wp_enqueue_script(
-			'furniva-performance',
+			'despace-performance',
 			get_stylesheet_directory_uri() . '/assets/js/performance.js',
 			array(),
 			filemtime($perf_js),
@@ -1009,7 +1008,7 @@ function furniva_assets() {
 	$a11y_js = get_stylesheet_directory() . '/assets/js/accessibility.js';
 	if (file_exists($a11y_js)) {
 		wp_enqueue_script(
-			'furniva-a11y',
+			'despace-a11y',
 			get_stylesheet_directory_uri() . '/assets/js/accessibility.js',
 			array(),
 			filemtime($a11y_js),
@@ -1019,9 +1018,7 @@ function furniva_assets() {
 
 	$assistant_js_path = get_stylesheet_directory() . '/assets/js/store-assistant.js';
 	$assistant_js_ver  = file_exists( $assistant_js_path ) ? (string) filemtime( $assistant_js_path ) : DESPACE_VER;
-	wp_enqueue_script( 'despace-shopping-assistant', get_stylesheet_directory_uri() . '/assets/js/store-assistant.js', array( 'furniva' ), $assistant_js_ver, true );
-	wp_register_script( 'axgnud-shopping-assistant', false, array( 'despace-shopping-assistant' ), $assistant_js_ver, true );
-	wp_enqueue_script( 'axgnud-shopping-assistant' );
+	wp_enqueue_script( 'despace-shopping-assistant', get_stylesheet_directory_uri() . '/assets/js/store-assistant.js', array( 'despace' ), $assistant_js_ver, true );
 
 	// 2-Tier Vietnam Cascading Address Selector (Province -> Ward/Commune/Special Zone)
 	if ( ( function_exists( 'is_checkout' ) && is_checkout() ) || ( function_exists( 'is_account_page' ) && is_account_page() ) ) {
@@ -1030,7 +1027,7 @@ function furniva_assets() {
 			wp_enqueue_script(
 				'despace-vn-checkout-regions',
 				get_stylesheet_directory_uri() . '/assets/js/vn-checkout-regions.js',
-				array( 'jquery', 'furniva' ),
+				array( 'jquery', 'despace' ),
 				filemtime( $vn_regions_js ),
 				true
 			);
@@ -1052,7 +1049,7 @@ function furniva_assets() {
 		'cartUrl'              => despace_safe_wc_page_url( 'cart', '/gio-hang/' ),
 		'shopUrl'              => despace_safe_wc_page_url( 'shop', '/cua-hang/' ),
 		'language'             => despace_current_language(),
-		'nonce'                => wp_create_nonce( 'furniva_filter' ),
+		'nonce'                => wp_create_nonce( 'despace_filter' ),
 		'contactNonce'         => wp_create_nonce( 'despace_contact_nonce' ),
 		'baseCat'              => $base_cat,
 		'isLoggedIn'           => is_user_logged_in(),
@@ -1074,51 +1071,51 @@ function furniva_assets() {
 			'resetFilters'      => despace_t('Reset All Filters', 'Đặt lại bộ lọc'),
 			'priceLabel'        => despace_t('Price', 'Giá'),
 			'priceFrom'         => despace_t('From', 'Từ'),
-			'priceTo'           => furniva_t('to', 'đến'),
-			'inStock'           => furniva_t('In stock', 'Còn hàng'),
-			'outOfStock'        => furniva_t('Out of stock', 'Hết hàng'),
-			'selected'          => furniva_t('Selected', 'Đã chọn'),
-			'save'              => furniva_t('Save', 'Tiết kiệm'),
+			'priceTo'           => despace_t('to', 'đến'),
+			'inStock'           => despace_t('In stock', 'Còn hàng'),
+			'outOfStock'        => despace_t('Out of stock', 'Hết hàng'),
+			'selected'          => despace_t('Selected', 'Đã chọn'),
+			'save'              => despace_t('Save', 'Tiết kiệm'),
 			'filterGroups'      => array(
-				'category'       => furniva_t('Category', 'Danh mục'),
-				'brand'          => furniva_t('Brand', 'Thương hiệu'),
-				'color'          => furniva_t('Color', 'Màu sắc'),
-				'size'           => furniva_t('Size', 'Kích thước'),
-				'size_bucket'    => furniva_t('Size', 'Kích thước'),
-				'material'       => furniva_t('Material', 'Chất liệu'),
-				'material_group' => furniva_t('Material', 'Chất liệu'),
-				'room'           => furniva_t('Room', 'Không gian'),
-				'badge'          => furniva_t('Promotion', 'Ưu đãi'),
-				'availability'   => furniva_t('Availability', 'Tình trạng'),
-				'has_3d'         => furniva_t('3D View', 'Mô hình 3D'),
-				'has_ar'         => furniva_t('AR Room', 'Đặt phòng AR'),
-				'collection'     => furniva_t('Collection', 'Bộ sưu tập'),
-				'price'          => furniva_t('Price', 'Giá'),
-				'search'         => furniva_t('Search', 'Tìm kiếm'),
+				'category'       => despace_t('Category', 'Danh mục'),
+				'brand'          => despace_t('Brand', 'Thương hiệu'),
+				'color'          => despace_t('Color', 'Màu sắc'),
+				'size'           => despace_t('Size', 'Kích thước'),
+				'size_bucket'    => despace_t('Size', 'Kích thước'),
+				'material'       => despace_t('Material', 'Chất liệu'),
+				'material_group' => despace_t('Material', 'Chất liệu'),
+				'room'           => despace_t('Room', 'Không gian'),
+				'badge'          => despace_t('Promotion', 'Ưu đãi'),
+				'availability'   => despace_t('Availability', 'Tình trạng'),
+				'has_3d'         => despace_t('3D View', 'Mô hình 3D'),
+				'has_ar'         => despace_t('AR Room', 'Đặt phòng AR'),
+				'collection'     => despace_t('Collection', 'Bộ sưu tập'),
+				'price'          => despace_t('Price', 'Giá'),
+				'search'         => despace_t('Search', 'Tìm kiếm'),
 			),
 			'qvStrings'         => array(
-				'addToCart'  => furniva_t('Add to Cart', 'Thêm vào giỏ hàng'),
-				'adding'     => furniva_t('Adding…', 'Đang thêm…'),
-				'added'      => furniva_t('Added to cart ✓', 'Đã thêm vào giỏ ✓'),
-				'outOfStock' => furniva_t('Out of stock', 'Hết hàng'),
-				'color'      => furniva_t('Color & Finish', 'Màu sắc & Vân gỗ'),
-				'material'   => furniva_t('Material', 'Chất liệu'),
-				'dimensions' => furniva_t('Dimensions', 'Kích thước'),
-				'room'       => furniva_t('Space', 'Không gian'),
-				'reviews'    => furniva_t('reviews', 'đánh giá'),
-				'loadError'  => furniva_t('Could not load product details.', 'Không thể tải thông tin sản phẩm.'),
+				'addToCart'  => despace_t('Add to Cart', 'Thêm vào giỏ hàng'),
+				'adding'     => despace_t('Adding…', 'Đang thêm…'),
+				'added'      => despace_t('Added to cart ✓', 'Đã thêm vào giỏ ✓'),
+				'outOfStock' => despace_t('Out of stock', 'Hết hàng'),
+				'color'      => despace_t('Color & Finish', 'Màu sắc & Vân gỗ'),
+				'material'   => despace_t('Material', 'Chất liệu'),
+				'dimensions' => despace_t('Dimensions', 'Kích thước'),
+				'room'       => despace_t('Space', 'Không gian'),
+				'reviews'    => despace_t('reviews', 'đánh giá'),
+				'loadError'  => despace_t('Could not load product details.', 'Không thể tải thông tin sản phẩm.'),
 			),
-			'searchLabel'       => furniva_t('Search', 'Tìm kiếm'),
-			'has3dLabel'        => furniva_t('3D/AR Available', 'Xem được 3D/AR'),
-			'onSaleLabel'       => furniva_t('Special Offers', 'Đang khuyến mãi'),
-			'priceRange'        => furniva_t('%1$s – %2$s', '%1$s – %2$s'),
-			'itemRemoved'       => furniva_t('Item removed from cart.', 'Đã xóa sản phẩm khỏi giỏ hàng.'),
-			'addedToCart'       => furniva_t('Added {product} to your cart! 🛍️', 'Đã thêm {product} vào giỏ hàng! 🛍️'),
-			'genericItem'       => furniva_t('item', 'sản phẩm'),
-			'copiedCode'        => furniva_t('Copied {code} to clipboard! ✂️', 'Đã sao chép mã {code}! ✂️'),
-			'useCode'           => furniva_t('Use code {code} at checkout!', 'Dùng mã {code} khi thanh toán!'),
-			'productLinkCopied' => furniva_t('Product link copied to clipboard! 🔗', 'Đã sao chép liên kết sản phẩm! 🔗'),
-			'linkLabel'         => furniva_t('Link: ', 'Liên kết: '),
+			'searchLabel'       => despace_t('Search', 'Tìm kiếm'),
+			'has3dLabel'        => despace_t('3D/AR Available', 'Xem được 3D/AR'),
+			'onSaleLabel'       => despace_t('Special Offers', 'Đang khuyến mãi'),
+			'priceRange'        => despace_t('%1$s – %2$s', '%1$s – %2$s'),
+			'itemRemoved'       => despace_t('Item removed from cart.', 'Đã xóa sản phẩm khỏi giỏ hàng.'),
+			'addedToCart'       => despace_t('Added {product} to your cart! 🛍️', 'Đã thêm {product} vào giỏ hàng! 🛍️'),
+			'genericItem'       => despace_t('item', 'sản phẩm'),
+			'copiedCode'        => despace_t('Copied {code} to clipboard! ✂️', 'Đã sao chép mã {code}! ✂️'),
+			'useCode'           => despace_t('Use code {code} at checkout!', 'Dùng mã {code} khi thanh toán!'),
+			'productLinkCopied' => despace_t('Product link copied to clipboard! 🔗', 'Đã sao chép liên kết sản phẩm! 🔗'),
+			'linkLabel'         => despace_t('Link: ', 'Liên kết: '),
 			'searchPlaceholder' => despace_t('Search products…', 'Tìm kiếm sản phẩm…'),
 			'searchButton'      => despace_t('Search', 'Tìm kiếm'),
 			'loadingMore'       => despace_t('Loading…', 'Đang tải…'),
@@ -1142,27 +1139,26 @@ function furniva_assets() {
 			? '$'
 			: (function_exists('get_woocommerce_currency_symbol') ? html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8') : '₫'),
 		'policyUrls' => array(
-			'shipping' => furniva_url('/chinh-sach-giao-hang/'),
-			'returns'  => furniva_url('/chinh-sach-doi-tra-bao-hanh/'),
-			'privacy'  => furniva_url('/chinh-sach-bao-mat/'),
-			'terms'    => furniva_url('/dieu-khoan-mua-ban/'),
+			'shipping' => despace_url('/chinh-sach-giao-hang/'),
+			'returns'  => despace_url('/chinh-sach-doi-tra-bao-hanh/'),
+			'privacy'  => despace_url('/chinh-sach-bao-mat/'),
+			'terms'    => despace_url('/dieu-khoan-mua-ban/'),
 		),
 		'policyStrings' => array(
-			'heading'    => furniva_t('Additional Customer Rights & Policies:', 'Chính sách bổ trợ & Quyền lợi khách hàng DeSpace:'),
-			'shipping'   => furniva_t('Shipping & Installation Policy', 'Chính sách giao hàng & lắp đặt'),
-			'returns'    => furniva_t('Returns & Warranty Policy', 'Chính sách đổi trả & bảo hành'),
-			'privacy'    => furniva_t('Privacy Policy', 'Chính sách bảo mật'),
-			'terms'      => furniva_t('Terms of Sale', 'Điều khoản mua bán'),
-			'disclaimer' => furniva_t('Educational project simulation for DeSpace luxury furniture.', 'Nội dung quy chuẩn phục vụ đồ án học tập/thực nghiệm DeSpace.'),
+			'heading'    => despace_t('Additional Customer Rights & Policies:', 'Chính sách bổ trợ & Quyền lợi khách hàng DeSpace:'),
+			'shipping'   => despace_t('Shipping & Installation Policy', 'Chính sách giao hàng & lắp đặt'),
+			'returns'    => despace_t('Returns & Warranty Policy', 'Chính sách đổi trả & bảo hành'),
+			'privacy'    => despace_t('Privacy Policy', 'Chính sách bảo mật'),
+			'terms'      => despace_t('Terms of Sale', 'Điều khoản mua bán'),
+			'disclaimer' => despace_t('Educational project simulation for DeSpace luxury furniture.', 'Nội dung quy chuẩn phục vụ đồ án học tập/thực nghiệm DeSpace.'),
 		),
 		'wishlistReady' => despace_is_wishlist_backend_ready(),
-		'wishlistNonce' => wp_create_nonce('furniva_wishlist'),
+		'wishlistNonce' => wp_create_nonce('despace_wishlist'),
 		'priceBounds'   => function_exists('despace_get_price_range_data') ? despace_get_price_range_data() : array('min' => 0, 'max' => 5000000),
 	);
-	wp_localize_script('furniva', 'furnivaData', $despace_js_data);
-	wp_localize_script('furniva', 'despaceData', $despace_js_data);
+	wp_localize_script('despace', 'despaceData', $despace_js_data);
 }
-add_action('wp_enqueue_scripts', 'furniva_assets');
+add_action('wp_enqueue_scripts', 'despace_assets');
 
 // Load Google <model-viewer> as ESM module & defer non-critical frontend theme scripts
 add_filter( 'script_loader_tag', function( $tag, $handle, $src ) {
@@ -1170,10 +1166,10 @@ add_filter( 'script_loader_tag', function( $tag, $handle, $src ) {
 		return '<script type="module" src="' . esc_url( $src ) . '"></script>' . "\n";
 	}
 	$defer_handles = array(
-		'furniva-animations',
-		'furniva-performance',
-		'furniva-a11y',
-		'furniva-bento-edit-js',
+		'despace-animations',
+		'despace-performance',
+		'despace-a11y',
+		'despace-bento-edit-js',
 		'despace-shopping-assistant',
 		'despace-skeleton',
 	);
@@ -1184,7 +1180,7 @@ add_filter( 'script_loader_tag', function( $tag, $handle, $src ) {
 }, 10, 3 );
 
 add_filter('script_loader_tag', function ($tag, $handle, $src) {
-	if ('furniva-ax-3d-visualizer' === $handle) {
+	if ('despace-ax-3d-visualizer' === $handle) {
 		return '<script type="module" src="' . esc_url($src) . '"></script>' . "\n";
 	}
 	return $tag;
@@ -1200,7 +1196,7 @@ add_action( 'init', function() {
 	remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
 } );
 
-function furniva_dequeue_unneeded_styles() {
+function despace_dequeue_unneeded_styles() {
 	// Dequeue (do not deregister) legacy styles so plugin dependency graphs (e.g. yith-wcwl-main) remain valid in WP 6.9+.
 	wp_dequeue_style( 'woocommerce_prettyPhoto_css' );
 	wp_dequeue_style( 'jquery-selectBox' );
@@ -1229,16 +1225,16 @@ function furniva_dequeue_unneeded_styles() {
 		}
 	}
 }
-add_action('wp_enqueue_scripts', 'furniva_dequeue_unneeded_styles', 999);
+add_action('wp_enqueue_scripts', 'despace_dequeue_unneeded_styles', 999);
 
 add_filter('woocommerce_catalog_orderby', function ($options) {
 	$labels = array(
-		'menu_order' => furniva_t('Default sorting', 'Sắp xếp mặc định'),
-		'popularity' => furniva_t('Sort by popularity', 'Sắp xếp theo độ phổ biến'),
-		'rating'     => furniva_t('Sort by average rating', 'Sắp xếp theo đánh giá'),
-		'date'       => furniva_t('Sort by latest', 'Sắp xếp theo mới nhất'),
-		'price'      => furniva_t('Sort by price: low to high', 'Giá: thấp đến cao'),
-		'price-desc' => furniva_t('Sort by price: high to low', 'Giá: cao đến thấp'),
+		'menu_order' => despace_t('Default sorting', 'Sắp xếp mặc định'),
+		'popularity' => despace_t('Sort by popularity', 'Sắp xếp theo độ phổ biến'),
+		'rating'     => despace_t('Sort by average rating', 'Sắp xếp theo đánh giá'),
+		'date'       => despace_t('Sort by latest', 'Sắp xếp theo mới nhất'),
+		'price'      => despace_t('Sort by price: low to high', 'Giá: thấp đến cao'),
+		'price-desc' => despace_t('Sort by price: high to low', 'Giá: cao đến thấp'),
 	);
 	foreach ($labels as $key => $label) {
 		if (isset($options[$key])) {
@@ -1249,21 +1245,21 @@ add_filter('woocommerce_catalog_orderby', function ($options) {
 });
 
 add_filter('woocommerce_breadcrumb_defaults', function ($defaults) {
-	$defaults['home'] = furniva_t('Home', 'Trang chủ');
+	$defaults['home'] = despace_t('Home', 'Trang chủ');
 	return $defaults;
 });
 
 // Astra ships its own header/footer markup helpers that conflict with ours
-function furniva_remove_astra_markup()
+function despace_remove_astra_markup()
 {
 	remove_action('astra_header', 'astra_header_markup');
 	remove_action('astra_footer', 'astra_footer_markup');
 }
-add_action('wp', 'furniva_remove_astra_markup');
+add_action('wp', 'despace_remove_astra_markup');
 
 // Keep content wrappers predictable on WooCommerce pages
 add_filter('body_class', function ($classes) {
-	$classes[] = 'furniva';
+	$classes[] = 'despace';
 	return $classes;
 });
 
@@ -1300,23 +1296,13 @@ function despace_svg($name)
 	return isset($icons[$name]) ? $icons[$name] : '';
 }
 
-function furniva_svg($name)
-{
-	return despace_svg($name);
-}
-
 function despace_wc_active()
 {
 	return class_exists('WooCommerce');
 }
 
-function furniva_wc_active()
-{
-	return despace_wc_active();
-}
-
 // ---------------------------------------------------------------- Auto-clean ghost cart totals
-function furniva_prevent_ghost_cart_totals($cart)
+function despace_prevent_ghost_cart_totals($cart)
 {
 	if (! $cart) {
 		return;
@@ -1338,24 +1324,24 @@ function furniva_prevent_ghost_cart_totals($cart)
 		}
 	}
 }
-add_action('woocommerce_cart_loaded_from_session', 'furniva_prevent_ghost_cart_totals', 20);
+add_action('woocommerce_cart_loaded_from_session', 'despace_prevent_ghost_cart_totals', 20);
 
 // ---------------------------------------------------------------- cart fragment (AJAX cart count)
-function furniva_cart_fragment($fragments)
+function despace_cart_fragment($fragments)
 {
 	ob_start();
-	furniva_cart_icon_html();
+	despace_cart_icon_html();
 	$fragments['.f-cart-js'] = ob_get_clean();
-	$count = (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+	$count = (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
 	$display = ($count > 0) ? '' : 'style="display:none;"';
 	$fragments['span.f-cart-bnav-count'] = '<span class="f-bnav-badge f-cart-bnav-count" ' . $display . '>' . esc_html($count) . '</span>';
 	return $fragments;
 }
-add_filter('woocommerce_add_to_cart_fragments', 'furniva_cart_fragment');
+add_filter('woocommerce_add_to_cart_fragments', 'despace_cart_fragment');
 
-function furniva_cart_icon_html()
+function despace_cart_icon_html()
 {
-	if (! furniva_wc_active() || ! WC()->cart) {
+	if (! despace_wc_active() || ! WC()->cart) {
 		return;
 	}
 	$count = WC()->cart->get_cart_contents_count();
@@ -1364,17 +1350,17 @@ function furniva_cart_icon_html()
 	}
 	$total = WC()->cart->get_cart_total();
 ?>
-	<a class="f-cart-btn f-cart-js" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria-label="<?php echo esc_attr(furniva_t('Cart', 'Giỏ hàng')); ?>">
-		<span class="f-icon-btn"><?php echo furniva_svg('cart'); ?><span class="f-badge"><?php echo esc_html($count); ?></span></span>
+	<a class="f-cart-btn f-cart-js" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria-label="<?php echo esc_attr(despace_t('Cart', 'Giỏ hàng')); ?>">
+		<span class="f-icon-btn"><?php echo despace_svg('cart'); ?><span class="f-badge"><?php echo esc_html($count); ?></span></span>
 		<span class="f-cart-total"><?php echo wp_kses_post($total); ?></span>
 	</a>
 <?php
 }
 
 // ---------------------------------------------------------------- AJAX shop filter
-function furniva_ajax_filter()
+function despace_ajax_filter()
 {
-	check_ajax_referer('furniva_filter', 'nonce');
+	check_ajax_referer('despace_filter', 'nonce');
 
 	$paged = max(1, absint($_POST['paged'] ?? 1));
 	$per_page = 12;
@@ -1408,12 +1394,12 @@ function furniva_ajax_filter()
 		}
 	}
 
-	// Room space (_axgnud_room_space real postmeta)
+	// Room space (_despace_room_space real postmeta)
 	$rooms = array_filter(array_map('sanitize_text_field', (array) ($_POST['room'] ?? array())));
 	if (! empty($rooms) && function_exists('despace_resolve_room_values')) {
 		$room_vals = despace_resolve_room_values($rooms);
 		if (! empty($room_vals)) {
-			$meta_query[] = array('key' => '_axgnud_room_space', 'value' => $room_vals, 'compare' => 'IN');
+			$meta_query[] = array('key' => '_despace_room_space', 'value' => $room_vals, 'compare' => 'IN');
 		}
 	}
 
@@ -1597,9 +1583,9 @@ function furniva_ajax_filter()
 	} else {
 		echo '<div class="f-no-results">' .
 			'<div class="f-no-results-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></div>' .
-			'<h3 class="f-no-results-title">' . esc_html(furniva_t('No matching objects found', 'Không tìm thấy sản phẩm phù hợp')) . '</h3>' .
-			'<p class="f-no-results-desc">' . esc_html(furniva_t('We couldn’t find any items matching your selected criteria. Try adjusting or clearing your filters.', 'Không có sản phẩm nào khớp với tiêu chí bạn chọn. Hãy điều chỉnh hoặc xóa bộ lọc.')) . '</p>' .
-			'<button type="button" class="f-btn f-btn--primary f-no-results-reset" id="furniva-no-results-reset">' . esc_html(furniva_t('Reset All Filters', 'Đặt lại bộ lọc')) . '</button>' .
+			'<h3 class="f-no-results-title">' . esc_html(despace_t('No matching objects found', 'Không tìm thấy sản phẩm phù hợp')) . '</h3>' .
+			'<p class="f-no-results-desc">' . esc_html(despace_t('We couldn’t find any items matching your selected criteria. Try adjusting or clearing your filters.', 'Không có sản phẩm nào khớp với tiêu chí bạn chọn. Hãy điều chỉnh hoặc xóa bộ lọc.')) . '</p>' .
+			'<button type="button" class="f-btn f-btn--primary f-no-results-reset" id="despace-no-results-reset">' . esc_html(despace_t('Reset All Filters', 'Đặt lại bộ lọc')) . '</button>' .
 			'</div>';
 	}
 	$grid = ob_get_clean();
@@ -1607,30 +1593,28 @@ function furniva_ajax_filter()
 	wp_send_json_success(array(
 		'grid'  => $grid,
 		'found' => $total,
-		'text'  => sprintf(furniva_t('%d products', '%d sản phẩm'), $total),
-		'range' => $total ? ('en' === substr(furniva_current_language(), 0, 2) ? sprintf('Showing %d–%d of %d', $from, $to, $total) : sprintf('Hiển thị %d–%d / %d', $from, $to, $total)) : '',
+		'text'  => sprintf(despace_t('%d products', '%d sản phẩm'), $total),
+		'range' => $total ? ('en' === substr(despace_current_language(), 0, 2) ? sprintf('Showing %d–%d of %d', $from, $to, $total) : sprintf('Hiển thị %d–%d / %d', $from, $to, $total)) : '',
 		'more'  => $to < $total,
 		'next'  => $to < $total ? $paged + 1 : null,
 	));
 }
-add_action('wp_ajax_furniva_filter', 'furniva_ajax_filter');
-add_action('wp_ajax_nopriv_furniva_filter', 'furniva_ajax_filter');
-add_action('wp_ajax_despace_filter', 'furniva_ajax_filter');
-add_action('wp_ajax_nopriv_despace_filter', 'furniva_ajax_filter');
+add_action('wp_ajax_despace_filter', 'despace_ajax_filter');
+add_action('wp_ajax_nopriv_despace_filter', 'despace_ajax_filter');
 add_filter('loop_shop_per_page', function () {
 	return 12;
 }, 20);
 
 // ---------------------------------------------------------------- AJAX Buy Now
-function furniva_ajax_buy_now() {
-	check_ajax_referer( 'furniva_filter', 'nonce' );
+function despace_ajax_buy_now() {
+	check_ajax_referer( 'despace_filter', 'nonce' );
 	$data         = wp_unslash( $_POST );
 	$product_id   = absint( $data['add-to-cart'] ?? 0 );
 	$variation_id = absint( $data['variation_id'] ?? 0 );
 	$qty          = wc_stock_amount( $data['quantity'] ?? 1 );
 
 	if ( ! $product_id || ! wc_get_product( $variation_id ?: $product_id ) ) {
-		wp_send_json_error( furniva_t( 'Product not found.', 'Không tìm thấy sản phẩm.' ) );
+		wp_send_json_error( despace_t( 'Product not found.', 'Không tìm thấy sản phẩm.' ) );
 	}
 
 	if ( ! is_user_logged_in() && 'yes' !== get_option( 'woocommerce_enable_guest_checkout', 'yes' ) ) {
@@ -1644,7 +1628,7 @@ function furniva_ajax_buy_now() {
 		wp_send_json_error( array(
 			'require_login' => true,
 			'redirect'      => $login_url,
-			'message'       => furniva_t( 'Please sign in to proceed with your order.', 'Quý khách vui lòng đăng nhập để tiến hành mua hàng.' ),
+			'message'       => despace_t( 'Please sign in to proceed with your order.', 'Quý khách vui lòng đăng nhập để tiến hành mua hàng.' ),
 		) );
 	}
 
@@ -1657,62 +1641,62 @@ function furniva_ajax_buy_now() {
 
 	$passed = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $qty, $variation_id, $attributes );
 	if ( ! $passed ) {
-		wp_send_json_error( furniva_t( 'Please choose product options first.', 'Vui lòng chọn các tùy chọn sản phẩm trước.' ) );
+		wp_send_json_error( despace_t( 'Please choose product options first.', 'Vui lòng chọn các tùy chọn sản phẩm trước.' ) );
 	}
 
 	if ( ! function_exists( 'WC' ) ) {
-		wp_send_json_error( furniva_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) );
+		wp_send_json_error( despace_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) );
 	}
 	if ( is_null( WC()->cart ) && function_exists( 'wc_load_cart' ) ) {
 		wc_load_cart();
 	}
 	if ( is_null( WC()->cart ) ) {
-		wp_send_json_error( furniva_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) );
+		wp_send_json_error( despace_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) );
 	}
 
 	$added = WC()->cart->add_to_cart( $product_id, max( 1, $qty ), $variation_id, $attributes );
 	if ( ! $added ) {
-		wp_send_json_error( furniva_t( 'Could not add the product to the cart.', 'Không thể thêm sản phẩm vào giỏ hàng.' ) );
+		wp_send_json_error( despace_t( 'Could not add the product to the cart.', 'Không thể thêm sản phẩm vào giỏ hàng.' ) );
 	}
 	WC()->cart->calculate_totals();
 	wp_send_json_success(array('redirect' => wc_get_checkout_url()));
 }
-add_action('wp_ajax_furniva_buy_now', 'furniva_ajax_buy_now');
-add_action('wp_ajax_nopriv_furniva_buy_now', 'furniva_ajax_buy_now');
-add_action('wp_ajax_despace_buy_now', 'furniva_ajax_buy_now');
-add_action('wp_ajax_nopriv_despace_buy_now', 'furniva_ajax_buy_now');
+add_action('wp_ajax_despace_buy_now', 'despace_ajax_buy_now');
+add_action('wp_ajax_nopriv_despace_buy_now', 'despace_ajax_buy_now');
+add_action('wp_ajax_despace_buy_now', 'despace_ajax_buy_now');
+add_action('wp_ajax_nopriv_despace_buy_now', 'despace_ajax_buy_now');
 
 // ---------------------------------------------------------------- AJAX cart state (sync header with block cart)
-function furniva_ajax_cart_state()
+function despace_ajax_cart_state()
 {
-	check_ajax_referer('furniva_filter', 'nonce');
+	check_ajax_referer('despace_filter', 'nonce');
 	ob_start();
-	furniva_cart_icon_html();
+	despace_cart_icon_html();
 	wp_send_json_success(array('html' => ob_get_clean()));
 }
-add_action('wp_ajax_furniva_cart_state', 'furniva_ajax_cart_state');
-add_action('wp_ajax_nopriv_furniva_cart_state', 'furniva_ajax_cart_state');
-add_action('wp_ajax_despace_cart_state', 'furniva_ajax_cart_state');
-add_action('wp_ajax_nopriv_despace_cart_state', 'furniva_ajax_cart_state');
+add_action('wp_ajax_despace_cart_state', 'despace_ajax_cart_state');
+add_action('wp_ajax_nopriv_despace_cart_state', 'despace_ajax_cart_state');
+add_action('wp_ajax_despace_cart_state', 'despace_ajax_cart_state');
+add_action('wp_ajax_nopriv_despace_cart_state', 'despace_ajax_cart_state');
 
 // ---------------------------------------------------------------- single product: Buy Now
-function furniva_buy_now_button()
+function despace_buy_now_button()
 {
-	echo '<button type="button" class="f-buy-now" id="furniva-buy-now">' . esc_html(furniva_t('Buy Now', 'Mua ngay')) . '</button>';
+	echo '<button type="button" class="f-buy-now" id="despace-buy-now">' . esc_html(despace_t('Buy Now', 'Mua ngay')) . '</button>';
 }
-add_action('woocommerce_after_add_to_cart_button', 'furniva_buy_now_button');
+add_action('woocommerce_after_add_to_cart_button', 'despace_buy_now_button');
 
 // quantity stepper buttons markup
-function furniva_qty_buttons()
+function despace_qty_buttons()
 {
-	echo '<div class="f-stepper"><button type="button" class="f-qty-minus" aria-label="' . esc_attr(furniva_t('Decrease quantity', 'Giảm số lượng')) . '">−</button>';
+	echo '<div class="f-stepper"><button type="button" class="f-qty-minus" aria-label="' . esc_attr(despace_t('Decrease quantity', 'Giảm số lượng')) . '">−</button>';
 }
-function furniva_qty_buttons_after()
+function despace_qty_buttons_after()
 {
-	echo '<button type="button" class="f-qty-plus" aria-label="' . esc_attr(furniva_t('Increase quantity', 'Tăng số lượng')) . '">+</button></div>';
+	echo '<button type="button" class="f-qty-plus" aria-label="' . esc_attr(despace_t('Increase quantity', 'Tăng số lượng')) . '">+</button></div>';
 }
-add_action('woocommerce_before_add_to_cart_quantity', 'furniva_qty_buttons');
-add_action('woocommerce_after_add_to_cart_quantity', 'furniva_qty_buttons_after');
+add_action('woocommerce_before_add_to_cart_quantity', 'despace_qty_buttons');
+add_action('woocommerce_after_add_to_cart_quantity', 'despace_qty_buttons_after');
 
 // hide default quantity input styling conflicts
 add_filter('woocommerce_quantity_input_classes', function ($classes) {
@@ -1731,8 +1715,8 @@ add_filter('pre_option_woocommerce_currency_pos', function () {
 
 // Translate WooCommerce "Shipment" package label cleanly for Vietnamese storefront
 add_filter( 'woocommerce_shipping_package_name', function ( $name, $i, $package ) {
-	if ( function_exists( 'furniva_t' ) ) {
-		return furniva_t( 'Shipping', 'Vận chuyển' );
+	if ( function_exists( 'despace_t' ) ) {
+		return despace_t( 'Shipping', 'Vận chuyển' );
 	}
 	return $name;
 }, 20, 3 );
@@ -1744,11 +1728,11 @@ add_filter( 'woocommerce_shipping_package_name', function ( $name, $i, $package 
  */
 function despace_render_commerce_stepper( int $active_step = 1 ): void {
 	$steps = array(
-		1 => furniva_t( 'Shopping Cart', 'Giỏ hàng' ),
-		2 => furniva_t( 'Checkout', 'Thanh toán' ),
-		3 => furniva_t( 'Order Complete', 'Hoàn tất' ),
+		1 => despace_t( 'Shopping Cart', 'Giỏ hàng' ),
+		2 => despace_t( 'Checkout', 'Thanh toán' ),
+		3 => despace_t( 'Order Complete', 'Hoàn tất' ),
 	);
-	echo '<nav class="ds-commerce-stepper" aria-label="' . esc_attr( furniva_t( 'Checkout progress', 'Tiến trình đặt hàng' ) ) . '">';
+	echo '<nav class="ds-commerce-stepper" aria-label="' . esc_attr( despace_t( 'Checkout progress', 'Tiến trình đặt hàng' ) ) . '">';
 	foreach ( $steps as $num => $label ) {
 		$cls = ( $num < $active_step ) ? 'is-done' : ( $num === $active_step ? 'is-active' : '' );
 		echo '<div class="ds-commerce-step ' . esc_attr( $cls ) . '"' . ( $num === $active_step ? ' aria-current="step"' : '' ) . '>';
@@ -1783,18 +1767,18 @@ add_action( 'woocommerce_before_cart', function () {
 		return;
 	}
 	?>
-	<div class="ds-cart-voucher-ribbon" role="region" aria-label="<?php echo esc_attr( furniva_t( 'Active store vouchers', 'Mã ưu đãi đang hoạt động' ) ); ?>">
+	<div class="ds-cart-voucher-ribbon" role="region" aria-label="<?php echo esc_attr( despace_t( 'Active store vouchers', 'Mã ưu đãi đang hoạt động' ) ); ?>">
 		<div class="ds-cart-voucher-ribbon__lead">
 			<span class="ds-cart-voucher-ribbon__icon" aria-hidden="true">
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
 			</span>
-			<span><?php echo esc_html( furniva_t( 'Active store vouchers — click to apply:', 'Mã ưu đãi đang áp dụng — chạm để nhập nhanh:' ) ); ?></span>
+			<span><?php echo esc_html( despace_t( 'Active store vouchers — click to apply:', 'Mã ưu đãi đang áp dụng — chạm để nhập nhanh:' ) ); ?></span>
 		</div>
 		<div class="ds-cart-voucher-chips">
 			<?php foreach ( $verified_coupons as $vc ) : ?>
 				<button type="button" class="ds-cart-voucher-chip" data-quick-coupon="<?php echo esc_attr( $vc['code'] ); ?>">
 					<code><?php echo esc_html( $vc['code'] ); ?></code>
-					<small><?php echo esc_html( furniva_is_vi() ? $vc['label_vi'] : $vc['label_en'] ); ?></small>
+					<small><?php echo esc_html( despace_is_vi() ? $vc['label_vi'] : $vc['label_en'] ); ?></small>
 				</button>
 			<?php endforeach; ?>
 		</div>
@@ -1828,11 +1812,11 @@ add_action( 'woocommerce_after_cart_totals', function () {
 	<div class="ds-cart-trust-strip">
 		<div class="ds-cart-trust-pill">
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-			<span><?php echo esc_html( furniva_t( 'Secure Checkout', 'Thanh toán bảo mật' ) ); ?></span>
+			<span><?php echo esc_html( despace_t( 'Secure Checkout', 'Thanh toán bảo mật' ) ); ?></span>
 		</div>
 		<div class="ds-cart-trust-pill">
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-			<span><?php echo esc_html( furniva_t( 'White-Glove Inspection', 'Đồng kiểm khi nhận hàng' ) ); ?></span>
+			<span><?php echo esc_html( despace_t( 'White-Glove Inspection', 'Đồng kiểm khi nhận hàng' ) ); ?></span>
 		</div>
 	</div>
 	<?php
@@ -1851,7 +1835,7 @@ add_action( 'woocommerce_before_thankyou', function () {
 }, 5 );
 
 // Add "New" badge to genuinely new products (limit to top 3 newest)
-function furniva_is_new_product($product_id)
+function despace_is_new_product($product_id)
 {
 	static $new_ids = null;
 	if (null === $new_ids) {
@@ -1869,10 +1853,10 @@ function furniva_is_new_product($product_id)
 }
 
 // ---------------------------------------------------------------- Mini-Cart Drawer
-function furniva_render_cart_drawer_html()
+function despace_render_cart_drawer_html()
 {
-	if (! furniva_wc_active() || ! WC()->cart) {
-		return '<div class="f-drawer-empty"><span class="f-drawer-empty-icon">🛋️</span><h4>' . esc_html(furniva_t('Your cart is empty', 'Giỏ hàng đang trống')) . '</h4></div>';
+	if (! despace_wc_active() || ! WC()->cart) {
+		return '<div class="f-drawer-empty"><span class="f-drawer-empty-icon">🛋️</span><h4>' . esc_html(despace_t('Your cart is empty', 'Giỏ hàng đang trống')) . '</h4></div>';
 	}
 
 	$cart       = WC()->cart;
@@ -1886,9 +1870,9 @@ function furniva_render_cart_drawer_html()
 	ob_start();
 ?>
 	<div class="f-drawer-header">
-		<h3><?php echo esc_html(furniva_t('Your Cart', 'Giỏ hàng của bạn')); ?> <span class="f-drawer-count">(<?php echo esc_html($item_count); ?>)</span></h3>
-		<button type="button" class="f-drawer-close" id="furniva-drawer-close" aria-label="<?php echo esc_attr(furniva_t('Close cart', 'Đóng giỏ hàng')); ?>">
-			<?php echo furniva_svg('close'); ?>
+		<h3><?php echo esc_html(despace_t('Your Cart', 'Giỏ hàng của bạn')); ?> <span class="f-drawer-count">(<?php echo esc_html($item_count); ?>)</span></h3>
+		<button type="button" class="f-drawer-close" id="despace-drawer-close" aria-label="<?php echo esc_attr(despace_t('Close cart', 'Đóng giỏ hàng')); ?>">
+			<?php echo despace_svg('close'); ?>
 		</button>
 	</div>
 
@@ -1897,9 +1881,9 @@ function furniva_render_cart_drawer_html()
 		<div class="f-drawer-freeship">
 			<div class="f-freeship-msg">
 				<?php if ( $diff > 0 ) : ?>
-					<?php echo esc_html( furniva_t( 'Add', 'Mua thêm' ) ); ?> <strong><?php echo wp_kses_post( wc_price( $diff ) ); ?></strong> <?php echo esc_html( furniva_t( 'more for', 'để được' ) ); ?> <strong><?php echo esc_html( furniva_t( 'FREE Shipping!', 'MIỄN PHÍ VẬN CHUYỂN!' ) ); ?></strong>
+					<?php echo esc_html( despace_t( 'Add', 'Mua thêm' ) ); ?> <strong><?php echo wp_kses_post( wc_price( $diff ) ); ?></strong> <?php echo esc_html( despace_t( 'more for', 'để được' ) ); ?> <strong><?php echo esc_html( despace_t( 'FREE Shipping!', 'MIỄN PHÍ VẬN CHUYỂN!' ) ); ?></strong>
 				<?php else : ?>
-					<span style="color:var(--f-green)">🎉 <?php echo esc_html(furniva_t('You qualify for', 'Bạn được hưởng')); ?> <strong><?php echo esc_html(furniva_t('FREE Shipping!', 'MIỄN PHÍ VẬN CHUYỂN!')); ?></strong></span>
+					<span style="color:var(--f-green)">🎉 <?php echo esc_html(despace_t('You qualify for', 'Bạn được hưởng')); ?> <strong><?php echo esc_html(despace_t('FREE Shipping!', 'MIỄN PHÍ VẬN CHUYỂN!')); ?></strong></span>
 				<?php endif; ?>
 			</div>
 			<div class="f-freeship-bar">
@@ -1942,12 +1926,12 @@ function furniva_render_cart_drawer_html()
 						</div>
 						<div class="f-drawer-item-actions">
 							<div class="f-drawer-stepper">
-								<button type="button" class="f-drawer-minus" data-key="<?php echo esc_attr($cart_item_key); ?>" aria-label="<?php echo esc_attr(furniva_t('Decrease quantity', 'Giảm số lượng')); ?>">−</button>
+								<button type="button" class="f-drawer-minus" data-key="<?php echo esc_attr($cart_item_key); ?>" aria-label="<?php echo esc_attr(despace_t('Decrease quantity', 'Giảm số lượng')); ?>">−</button>
 								<span class="f-drawer-qty"><?php echo esc_html($quantity); ?></span>
-								<button type="button" class="f-drawer-plus" data-key="<?php echo esc_attr($cart_item_key); ?>" aria-label="<?php echo esc_attr(furniva_t('Increase quantity', 'Tăng số lượng')); ?>">+</button>
+								<button type="button" class="f-drawer-plus" data-key="<?php echo esc_attr($cart_item_key); ?>" aria-label="<?php echo esc_attr(despace_t('Increase quantity', 'Tăng số lượng')); ?>">+</button>
 							</div>
-							<button type="button" class="f-drawer-remove" data-key="<?php echo esc_attr($cart_item_key); ?>" aria-label="<?php echo esc_attr(furniva_t('Remove item', 'Xóa sản phẩm')); ?>" title="<?php echo esc_attr(furniva_t('Remove', 'Xóa')); ?>">
-								<?php echo furniva_svg('trash'); ?>
+							<button type="button" class="f-drawer-remove" data-key="<?php echo esc_attr($cart_item_key); ?>" aria-label="<?php echo esc_attr(despace_t('Remove item', 'Xóa sản phẩm')); ?>" title="<?php echo esc_attr(despace_t('Remove', 'Xóa')); ?>">
+								<?php echo despace_svg('trash'); ?>
 							</button>
 						</div>
 					</div>
@@ -1958,22 +1942,22 @@ function furniva_render_cart_drawer_html()
 		<!-- Drawer Footer -->
 		<div class="f-drawer-footer">
 			<div class="f-drawer-subtotal">
-				<span><?php echo esc_html(furniva_t('Subtotal', 'Tạm tính')); ?></span>
+				<span><?php echo esc_html(despace_t('Subtotal', 'Tạm tính')); ?></span>
 				<strong class="f-drawer-subtotal-val"><?php echo wp_kses_post($cart->get_cart_subtotal()); ?></strong>
 			</div>
-			<div class="f-drawer-note"><?php echo esc_html(furniva_t('Taxes and shipping calculated at checkout.', 'Thuế và phí vận chuyển được tính khi thanh toán.')); ?></div>
+			<div class="f-drawer-note"><?php echo esc_html(despace_t('Taxes and shipping calculated at checkout.', 'Thuế và phí vận chuyển được tính khi thanh toán.')); ?></div>
 			<div class="f-drawer-btns">
-				<a href="<?php echo esc_url(wc_get_cart_url()); ?>" class="f-btn f-btn--ghost"><?php echo esc_html(furniva_t('View Cart', 'Xem giỏ hàng')); ?></a>
-				<a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="f-btn f-btn--primary"><?php echo esc_html(furniva_t('Checkout', 'Thanh toán')); ?> →</a>
+				<a href="<?php echo esc_url(wc_get_cart_url()); ?>" class="f-btn f-btn--ghost"><?php echo esc_html(despace_t('View Cart', 'Xem giỏ hàng')); ?></a>
+				<a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="f-btn f-btn--primary"><?php echo esc_html(despace_t('Checkout', 'Thanh toán')); ?> →</a>
 			</div>
 		</div>
 	<?php else : ?>
 		<div class="f-drawer-empty">
 			<span class="f-drawer-empty-icon">🛋️</span>
-			<h4><?php echo esc_html(furniva_t('Your cart is empty', 'Giỏ hàng đang trống')); ?></h4>
-			<p><?php echo esc_html(furniva_t('Looks like you haven’t added anything to your cart yet.', 'Có vẻ như bạn chưa thêm sản phẩm nào vào giỏ hàng.')); ?></p>
-			<a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" class="f-btn f-btn--accent" id="furniva-drawer-shop-btn">
-				<?php echo esc_html(furniva_t('Explore products', 'Khám phá sản phẩm')); ?> →
+			<h4><?php echo esc_html(despace_t('Your cart is empty', 'Giỏ hàng đang trống')); ?></h4>
+			<p><?php echo esc_html(despace_t('Looks like you haven’t added anything to your cart yet.', 'Có vẻ như bạn chưa thêm sản phẩm nào vào giỏ hàng.')); ?></p>
+			<a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" class="f-btn f-btn--accent" id="despace-drawer-shop-btn">
+				<?php echo esc_html(despace_t('Explore products', 'Khám phá sản phẩm')); ?> →
 			</a>
 		</div>
 	<?php endif; ?>
@@ -1981,27 +1965,27 @@ function furniva_render_cart_drawer_html()
 	return ob_get_clean();
 }
 
-function furniva_ajax_get_cart_drawer()
+function despace_ajax_get_cart_drawer()
 {
-	check_ajax_referer('furniva_filter', 'nonce');
-	$count = (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+	check_ajax_referer('despace_filter', 'nonce');
+	$count = (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
 	if ($count === 0 && WC()->cart && ((float) WC()->cart->get_total('edit') > 0 || (float) WC()->cart->get_subtotal() > 0)) {
 		WC()->cart->empty_cart(false);
 	}
 	wp_send_json_success(array(
-		'html'  => furniva_render_cart_drawer_html(),
+		'html'  => despace_render_cart_drawer_html(),
 		'count' => $count,
-		'total' => (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_total() : wc_price(0),
+		'total' => (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_total() : wc_price(0),
 	));
 }
-add_action('wp_ajax_furniva_get_cart_drawer', 'furniva_ajax_get_cart_drawer');
-add_action('wp_ajax_nopriv_furniva_get_cart_drawer', 'furniva_ajax_get_cart_drawer');
-add_action('wp_ajax_despace_get_cart_drawer', 'furniva_ajax_get_cart_drawer');
-add_action('wp_ajax_nopriv_despace_get_cart_drawer', 'furniva_ajax_get_cart_drawer');
+add_action('wp_ajax_despace_get_cart_drawer', 'despace_ajax_get_cart_drawer');
+add_action('wp_ajax_nopriv_despace_get_cart_drawer', 'despace_ajax_get_cart_drawer');
+add_action('wp_ajax_despace_get_cart_drawer', 'despace_ajax_get_cart_drawer');
+add_action('wp_ajax_nopriv_despace_get_cart_drawer', 'despace_ajax_get_cart_drawer');
 
-function furniva_ajax_update_drawer_qty()
+function despace_ajax_update_drawer_qty()
 {
-	check_ajax_referer('furniva_filter', 'nonce');
+	check_ajax_referer('despace_filter', 'nonce');
 	$key = sanitize_text_field($_POST['cart_key'] ?? '');
 	$qty = isset($_POST['quantity']) ? max(0, (int) $_POST['quantity']) : 0;
 
@@ -2016,21 +2000,21 @@ function furniva_ajax_update_drawer_qty()
 			WC()->cart->empty_cart(false);
 		}
 	}
-	$count = (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+	$count = (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
 	wp_send_json_success(array(
-		'html'  => furniva_render_cart_drawer_html(),
+		'html'  => despace_render_cart_drawer_html(),
 		'count' => $count,
-		'total' => (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_total() : wc_price(0),
+		'total' => (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_total() : wc_price(0),
 	));
 }
-add_action('wp_ajax_furniva_update_drawer_qty', 'furniva_ajax_update_drawer_qty');
-add_action('wp_ajax_nopriv_furniva_update_drawer_qty', 'furniva_ajax_update_drawer_qty');
-add_action('wp_ajax_despace_update_drawer_qty', 'furniva_ajax_update_drawer_qty');
-add_action('wp_ajax_nopriv_despace_update_drawer_qty', 'furniva_ajax_update_drawer_qty');
+add_action('wp_ajax_despace_update_drawer_qty', 'despace_ajax_update_drawer_qty');
+add_action('wp_ajax_nopriv_despace_update_drawer_qty', 'despace_ajax_update_drawer_qty');
+add_action('wp_ajax_despace_update_drawer_qty', 'despace_ajax_update_drawer_qty');
+add_action('wp_ajax_nopriv_despace_update_drawer_qty', 'despace_ajax_update_drawer_qty');
 
-function furniva_ajax_remove_drawer_item()
+function despace_ajax_remove_drawer_item()
 {
-	check_ajax_referer('furniva_filter', 'nonce');
+	check_ajax_referer('despace_filter', 'nonce');
 	$key = sanitize_text_field($_POST['cart_key'] ?? '');
 	if ($key && WC()->cart) {
 		WC()->cart->remove_cart_item($key);
@@ -2039,20 +2023,20 @@ function furniva_ajax_remove_drawer_item()
 			WC()->cart->empty_cart(false);
 		}
 	}
-	$count = (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+	$count = (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
 	wp_send_json_success(array(
-		'html'  => furniva_render_cart_drawer_html(),
+		'html'  => despace_render_cart_drawer_html(),
 		'count' => $count,
-		'total' => (furniva_wc_active() && WC()->cart) ? WC()->cart->get_cart_total() : wc_price(0),
+		'total' => (despace_wc_active() && WC()->cart) ? WC()->cart->get_cart_total() : wc_price(0),
 	));
 }
-add_action('wp_ajax_furniva_remove_drawer_item', 'furniva_ajax_remove_drawer_item');
-add_action('wp_ajax_nopriv_furniva_remove_drawer_item', 'furniva_ajax_remove_drawer_item');
-add_action('wp_ajax_despace_remove_drawer_item', 'furniva_ajax_remove_drawer_item');
-add_action('wp_ajax_nopriv_despace_remove_drawer_item', 'furniva_ajax_remove_drawer_item');
+add_action('wp_ajax_despace_remove_drawer_item', 'despace_ajax_remove_drawer_item');
+add_action('wp_ajax_nopriv_despace_remove_drawer_item', 'despace_ajax_remove_drawer_item');
+add_action('wp_ajax_despace_remove_drawer_item', 'despace_ajax_remove_drawer_item');
+add_action('wp_ajax_nopriv_despace_remove_drawer_item', 'despace_ajax_remove_drawer_item');
 
 // ---------------------------------------------------------------- SEO: Schema.org JSON-LD
-function furniva_product_schema_jsonld()
+function despace_product_schema_jsonld()
 {
 	if (! is_singular('product')) {
 		return;
@@ -2093,10 +2077,10 @@ function furniva_product_schema_jsonld()
 
 	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ) . '</script>' . "\n";
 }
-add_action('wp_head', 'furniva_product_schema_jsonld');
+add_action('wp_head', 'despace_product_schema_jsonld');
 
 // ---------------------------------------------------------------- Sticky Add to Cart Bar
-function furniva_sticky_single_bar()
+function despace_sticky_single_bar()
 {
 	if (! is_singular('product')) {
 		return;
@@ -2108,7 +2092,7 @@ function furniva_sticky_single_bar()
 	$img_url = wp_get_attachment_image_url($product->get_image_id(), 'woocommerce_thumbnail')
 		?: wp_get_attachment_image_url($product->get_image_id(), 'full');
 ?>
-	<div class="f-sticky-bar" id="furniva-sticky-bar" aria-label="<?php echo esc_attr(furniva_t('Quick add to cart', 'Mua nhanh')); ?>">
+	<div class="f-sticky-bar" id="despace-sticky-bar" aria-label="<?php echo esc_attr(despace_t('Quick add to cart', 'Mua nhanh')); ?>">
 		<div class="f-sticky-bar-inner">
 			<div class="f-sticky-bar-left">
 				<?php if ($img_url) : ?>
@@ -2124,11 +2108,11 @@ function furniva_sticky_single_bar()
 			<div class="f-sticky-bar-right">
 				<?php if ($product->is_in_stock()) : ?>
 					<button type="button" class="f-btn f-btn--primary f-sticky-add-btn" data-product_id="<?php echo esc_attr($product->get_id()); ?>">
-						<?php echo furniva_svg('cart'); ?> <span><?php echo esc_html(furniva_t('Add to Cart', 'Thêm vào giỏ')); ?></span>
+						<?php echo despace_svg('cart'); ?> <span><?php echo esc_html(despace_t('Add to Cart', 'Thêm vào giỏ')); ?></span>
 					</button>
 				<?php else : ?>
 					<button type="button" class="f-btn f-btn--disabled" disabled>
-						<?php echo esc_html(furniva_t('Out of stock', 'Hết hàng')); ?>
+						<?php echo esc_html(despace_t('Out of stock', 'Hết hàng')); ?>
 					</button>
 				<?php endif; ?>
 			</div>
@@ -2136,30 +2120,30 @@ function furniva_sticky_single_bar()
 	</div>
 <?php
 }
-add_action('wp_footer', 'furniva_sticky_single_bar');
+add_action('wp_footer', 'despace_sticky_single_bar');
 
 // ---------------------------------------------------------------- Wishlist & Cart AJAX Handlers
-function furniva_verify_cart_or_filter_nonce() {
+function despace_verify_cart_or_filter_nonce() {
 	$sec = isset( $_POST['security'] ) ? sanitize_text_field( wp_unslash( $_POST['security'] ) ) : '';
 	$non = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-	if ( $sec && ( wp_verify_nonce( $sec, 'furniva_cart' ) || wp_verify_nonce( $sec, 'furniva_wishlist' ) || wp_verify_nonce( $sec, 'furniva_filter' ) ) ) {
+	if ( $sec && ( wp_verify_nonce( $sec, 'despace_cart' ) || wp_verify_nonce( $sec, 'despace_wishlist' ) || wp_verify_nonce( $sec, 'despace_filter' ) ) ) {
 		return true;
 	}
-	if ( $non && ( wp_verify_nonce( $non, 'furniva_filter' ) || wp_verify_nonce( $non, 'furniva_cart' ) || wp_verify_nonce( $non, 'furniva_wishlist' ) ) ) {
+	if ( $non && ( wp_verify_nonce( $non, 'despace_filter' ) || wp_verify_nonce( $non, 'despace_cart' ) || wp_verify_nonce( $non, 'despace_wishlist' ) ) ) {
 		return true;
 	}
 	return false;
 }
 
-function furniva_ajax_update_cart_qty() {
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
+function despace_ajax_update_cart_qty() {
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
+		wp_send_json_error( array( 'message' => despace_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
 	}
 	$cart_key = sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ?? $_POST['cart_key'] ?? '' ) );
 	$quantity = max( 0, intval( $_POST['quantity'] ?? $_POST['qty'] ?? 1 ) );
 
 	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) );
+		wp_send_json_error( array( 'message' => despace_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) );
 	}
 
 	if ( ! empty( $cart_key ) && isset( WC()->cart->get_cart()[ $cart_key ] ) ) {
@@ -2187,19 +2171,19 @@ function furniva_ajax_update_cart_qty() {
 		'is_free'        => ( $remaining <= 0.00 ),
 	) );
 }
-add_action('wp_ajax_furniva_cart_update_qty', 'furniva_ajax_update_cart_qty');
-add_action('wp_ajax_nopriv_furniva_cart_update_qty', 'furniva_ajax_update_cart_qty');
-add_action('wp_ajax_despace_cart_update_qty', 'furniva_ajax_update_cart_qty');
-add_action('wp_ajax_nopriv_despace_cart_update_qty', 'furniva_ajax_update_cart_qty');
+add_action('wp_ajax_despace_cart_update_qty', 'despace_ajax_update_cart_qty');
+add_action('wp_ajax_nopriv_despace_cart_update_qty', 'despace_ajax_update_cart_qty');
+add_action('wp_ajax_despace_cart_update_qty', 'despace_ajax_update_cart_qty');
+add_action('wp_ajax_nopriv_despace_cart_update_qty', 'despace_ajax_update_cart_qty');
 
-function furniva_ajax_remove_cart_item() {
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
+function despace_ajax_remove_cart_item() {
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
+		wp_send_json_error( array( 'message' => despace_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
 	}
 	$cart_key = sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ?? $_POST['cart_key'] ?? '' ) );
 
 	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) );
+		wp_send_json_error( array( 'message' => despace_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) );
 	}
 
 	if ( ! empty( $cart_key ) && isset( WC()->cart->get_cart()[ $cart_key ] ) ) {
@@ -2223,17 +2207,17 @@ function furniva_ajax_remove_cart_item() {
 		'is_free'        => ( $remaining <= 0.00 ),
 	) );
 }
-add_action('wp_ajax_furniva_cart_remove_item', 'furniva_ajax_remove_cart_item');
-add_action('wp_ajax_nopriv_furniva_cart_remove_item', 'furniva_ajax_remove_cart_item');
-add_action('wp_ajax_despace_cart_remove_item', 'furniva_ajax_remove_cart_item');
-add_action('wp_ajax_nopriv_despace_cart_remove_item', 'furniva_ajax_remove_cart_item');
+add_action('wp_ajax_despace_cart_remove_item', 'despace_ajax_remove_cart_item');
+add_action('wp_ajax_nopriv_despace_cart_remove_item', 'despace_ajax_remove_cart_item');
+add_action('wp_ajax_despace_cart_remove_item', 'despace_ajax_remove_cart_item');
+add_action('wp_ajax_nopriv_despace_cart_remove_item', 'despace_ajax_remove_cart_item');
 
-function furniva_ajax_remove_cart_items() {
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
+function despace_ajax_remove_cart_items() {
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
+		wp_send_json_error( array( 'message' => despace_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
 	}
 	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) );
+		wp_send_json_error( array( 'message' => despace_t( 'Cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) );
 	}
 
 	$raw_keys = isset( $_POST['cart_keys'] ) ? (array) wp_unslash( $_POST['cart_keys'] ) : array();
@@ -2266,30 +2250,30 @@ function furniva_ajax_remove_cart_items() {
 		'is_free'        => ( $remaining <= 0.00 ),
 	) );
 }
-add_action( 'wp_ajax_furniva_cart_remove_items', 'furniva_ajax_remove_cart_items' );
-add_action( 'wp_ajax_nopriv_furniva_cart_remove_items', 'furniva_ajax_remove_cart_items' );
+add_action( 'wp_ajax_despace_cart_remove_items', 'despace_ajax_remove_cart_items' );
+add_action( 'wp_ajax_nopriv_despace_cart_remove_items', 'despace_ajax_remove_cart_items' );
 
-function furniva_ajax_wishlist_add_to_cart() {
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
+function despace_ajax_wishlist_add_to_cart() {
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
+		wp_send_json_error( array( 'message' => despace_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
 	}
 	if ( ! is_user_logged_in() && 'yes' !== get_option( 'woocommerce_enable_guest_checkout', 'yes' ) ) {
 		wp_send_json_error( array(
 			'require_login' => true,
 			'redirect'      => add_query_arg( 'action', 'login', despace_safe_wc_page_url( 'myaccount', '/tai-khoan/' ) ),
-			'message'       => furniva_t( 'Please sign in to add wishlist items to your cart.', 'Quý khách vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.' ),
+			'message'       => despace_t( 'Please sign in to add wishlist items to your cart.', 'Quý khách vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.' ),
 		), 401 );
 	}
 
 	$product_id = intval( $_POST['product_id'] ?? 0 );
 	if ( ! $product_id ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Invalid product.', 'Sản phẩm không hợp lệ.' ) ) );
+		wp_send_json_error( array( 'message' => despace_t( 'Invalid product.', 'Sản phẩm không hợp lệ.' ) ) );
 	}
 
 	$passed = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, 1 );
 	if ( ! $passed ) {
 		wp_send_json_error( array(
-			'message' => furniva_t( 'Please sign in or check product availability before adding to cart.', 'Vui lòng đăng nhập hoặc kiểm tra tình trạng sản phẩm trước khi thêm vào giỏ.' ),
+			'message' => despace_t( 'Please sign in or check product availability before adding to cart.', 'Vui lòng đăng nhập hoặc kiểm tra tình trạng sản phẩm trước khi thêm vào giỏ.' ),
 		), 400 );
 	}
 
@@ -2319,25 +2303,25 @@ function furniva_ajax_wishlist_add_to_cart() {
 
 	if ( ! $added ) {
 		wp_send_json_error( array(
-			'message' => furniva_t( 'Could not add this product to your cart.', 'Không thể thêm sản phẩm này vào giỏ hàng.' ),
+			'message' => despace_t( 'Could not add this product to your cart.', 'Không thể thêm sản phẩm này vào giỏ hàng.' ),
 		), 400 );
 	}
 
 	wp_send_json_success(array(
 		'cart_count' => $cart_count,
 		'cart_total' => ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_total() : wc_price( 0 ),
-		'message'    => furniva_t('Added to your cart successfully!', 'Đã thêm vào giỏ hàng thành công!'),
+		'message'    => despace_t('Added to your cart successfully!', 'Đã thêm vào giỏ hàng thành công!'),
 	));
 }
-add_action('wp_ajax_furniva_wishlist_add_to_cart', 'furniva_ajax_wishlist_add_to_cart');
-add_action('wp_ajax_nopriv_furniva_wishlist_add_to_cart', 'furniva_ajax_wishlist_add_to_cart');
-add_action('wp_ajax_despace_wishlist_add_to_cart', 'furniva_ajax_wishlist_add_to_cart');
-add_action('wp_ajax_nopriv_despace_wishlist_add_to_cart', 'furniva_ajax_wishlist_add_to_cart');
+add_action('wp_ajax_despace_wishlist_add_to_cart', 'despace_ajax_wishlist_add_to_cart');
+add_action('wp_ajax_nopriv_despace_wishlist_add_to_cart', 'despace_ajax_wishlist_add_to_cart');
+add_action('wp_ajax_despace_wishlist_add_to_cart', 'despace_ajax_wishlist_add_to_cart');
+add_action('wp_ajax_nopriv_despace_wishlist_add_to_cart', 'despace_ajax_wishlist_add_to_cart');
 
-function furniva_ajax_wishlist_remove()
+function despace_ajax_wishlist_remove()
 {
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
+		wp_send_json_error( array( 'message' => despace_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
 	}
 	$product_id = intval($_POST['product_id'] ?? 0);
 	if ($product_id) {
@@ -2363,18 +2347,18 @@ function furniva_ajax_wishlist_remove()
 	}
 	wp_send_json_success(array(
 		'count'   => $count,
-		'message' => furniva_t('Item removed from wishlist.', 'Đã xóa sản phẩm khỏi danh sách yêu thích.'),
+		'message' => despace_t('Item removed from wishlist.', 'Đã xóa sản phẩm khỏi danh sách yêu thích.'),
 	));
 }
-add_action('wp_ajax_furniva_wishlist_remove', 'furniva_ajax_wishlist_remove');
-add_action('wp_ajax_nopriv_furniva_wishlist_remove', 'furniva_ajax_wishlist_remove');
-add_action('wp_ajax_despace_wishlist_remove', 'furniva_ajax_wishlist_remove');
-add_action('wp_ajax_nopriv_despace_wishlist_remove', 'furniva_ajax_wishlist_remove');
+add_action('wp_ajax_despace_wishlist_remove', 'despace_ajax_wishlist_remove');
+add_action('wp_ajax_nopriv_despace_wishlist_remove', 'despace_ajax_wishlist_remove');
+add_action('wp_ajax_despace_wishlist_remove', 'despace_ajax_wishlist_remove');
+add_action('wp_ajax_nopriv_despace_wishlist_remove', 'despace_ajax_wishlist_remove');
 
-function furniva_ajax_wishlist_clear()
+function despace_ajax_wishlist_clear()
 {
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
+		wp_send_json_error( array( 'message' => despace_t( 'Session expired. Please reload and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang.' ) ), 403 );
 	}
 	if (class_exists('YITH_WCWL_Wishlist_Factory')) {
 		$wishlist = YITH_WCWL_Wishlist_Factory::get_current_wishlist();
@@ -2405,13 +2389,13 @@ function furniva_ajax_wishlist_clear()
 	}
 	wp_send_json_success(array(
 		'count'   => 0,
-		'message' => furniva_t('Wishlist cleared.', 'Đã xóa tất cả sản phẩm yêu thích.'),
+		'message' => despace_t('Wishlist cleared.', 'Đã xóa tất cả sản phẩm yêu thích.'),
 	));
 }
-add_action('wp_ajax_furniva_wishlist_clear', 'furniva_ajax_wishlist_clear');
-add_action('wp_ajax_nopriv_furniva_wishlist_clear', 'furniva_ajax_wishlist_clear');
-add_action('wp_ajax_despace_wishlist_clear', 'furniva_ajax_wishlist_clear');
-add_action('wp_ajax_nopriv_despace_wishlist_clear', 'furniva_ajax_wishlist_clear');
+add_action('wp_ajax_despace_wishlist_clear', 'despace_ajax_wishlist_clear');
+add_action('wp_ajax_nopriv_despace_wishlist_clear', 'despace_ajax_wishlist_clear');
+add_action('wp_ajax_despace_wishlist_clear', 'despace_ajax_wishlist_clear');
+add_action('wp_ajax_nopriv_despace_wishlist_clear', 'despace_ajax_wishlist_clear');
 
 function despace_is_wishlist_backend_ready() {
 	return function_exists( 'yith_wcwl_wishlists' ) || function_exists( 'YITH_WCWL' );
@@ -2436,11 +2420,11 @@ function despace_is_product_in_wishlist( $product_id ) {
 	return false;
 }
 
-function furniva_ajax_wishlist_toggle() {
+function despace_ajax_wishlist_toggle() {
 	if ( ! despace_is_wishlist_backend_ready() ) {
 		wp_send_json_error( array(
 			'code'    => 'wishlist_backend_unavailable',
-			'message' => furniva_t(
+			'message' => despace_t(
 				'Wishlist is temporarily unavailable because the YITH WooCommerce Wishlist plugin is not installed.',
 				'Tính năng yêu thích hiện chưa sẵn sàng do hệ thống chưa cài đặt plugin YITH WooCommerce Wishlist.'
 			),
@@ -2451,14 +2435,14 @@ function furniva_ajax_wishlist_toggle() {
 		wp_send_json_error( array(
 			'require_login' => true,
 			'redirect'      => add_query_arg( 'action', 'login', despace_safe_wc_page_url( 'myaccount', '/tai-khoan/' ) ),
-			'message'       => furniva_t( 'Please sign in to save items to your wishlist.', 'Quý khách vui lòng đăng nhập để lưu sản phẩm vào danh sách yêu thích.' ),
+			'message'       => despace_t( 'Please sign in to save items to your wishlist.', 'Quý khách vui lòng đăng nhập để lưu sản phẩm vào danh sách yêu thích.' ),
 		), 401 );
 	}
 
-	if ( ! furniva_verify_cart_or_filter_nonce() ) {
+	if ( ! despace_verify_cart_or_filter_nonce() ) {
 		wp_send_json_error( array(
 			'code'    => 'invalid_nonce',
-			'message' => furniva_t( 'Session expired. Please reload the page and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.' ),
+			'message' => despace_t( 'Session expired. Please reload the page and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.' ),
 		), 403 );
 	}
 
@@ -2466,7 +2450,7 @@ function furniva_ajax_wishlist_toggle() {
 	if (! $product_id || (function_exists('wc_get_product') && ! wc_get_product($product_id))) {
 		wp_send_json_error(array(
 			'code'    => 'invalid_product',
-			'message' => furniva_t('Invalid product.', 'Sản phẩm không hợp lệ.'),
+			'message' => despace_t('Invalid product.', 'Sản phẩm không hợp lệ.'),
 		), 400);
 	}
 
@@ -2514,17 +2498,17 @@ function furniva_ajax_wishlist_toggle() {
 	wp_send_json_success(array(
 		'added'       => $is_in_wishlist,
 		'count'       => $count,
-		'message'     => $is_in_wishlist ? furniva_t('Added to your wishlist ♥', 'Đã thêm vào danh sách yêu thích ♥') : furniva_t('Removed from wishlist', 'Đã xóa khỏi danh sách yêu thích'),
-		'button_text' => $is_in_wishlist ? furniva_t('Saved to wishlist ♥', 'Đã lưu yêu thích ♥') : furniva_t('Add to wishlist', 'Thêm yêu thích'),
-		'aria_label'  => $is_in_wishlist ? furniva_t('Remove from wishlist', 'Bỏ khỏi danh sách yêu thích') : furniva_t('Add to wishlist', 'Thêm vào danh sách yêu thích'),
+		'message'     => $is_in_wishlist ? despace_t('Added to your wishlist ♥', 'Đã thêm vào danh sách yêu thích ♥') : despace_t('Removed from wishlist', 'Đã xóa khỏi danh sách yêu thích'),
+		'button_text' => $is_in_wishlist ? despace_t('Saved to wishlist ♥', 'Đã lưu yêu thích ♥') : despace_t('Add to wishlist', 'Thêm yêu thích'),
+		'aria_label'  => $is_in_wishlist ? despace_t('Remove from wishlist', 'Bỏ khỏi danh sách yêu thích') : despace_t('Add to wishlist', 'Thêm vào danh sách yêu thích'),
 	));
 }
-add_action('wp_ajax_furniva_wishlist_toggle', 'furniva_ajax_wishlist_toggle');
-add_action('wp_ajax_nopriv_furniva_wishlist_toggle', 'furniva_ajax_wishlist_toggle');
-add_action('wp_ajax_despace_wishlist_toggle', 'furniva_ajax_wishlist_toggle');
-add_action('wp_ajax_nopriv_despace_wishlist_toggle', 'furniva_ajax_wishlist_toggle');
+add_action('wp_ajax_despace_wishlist_toggle', 'despace_ajax_wishlist_toggle');
+add_action('wp_ajax_nopriv_despace_wishlist_toggle', 'despace_ajax_wishlist_toggle');
+add_action('wp_ajax_despace_wishlist_toggle', 'despace_ajax_wishlist_toggle');
+add_action('wp_ajax_nopriv_despace_wishlist_toggle', 'despace_ajax_wishlist_toggle');
 
-function furniva_ajax_get_wishlist_count()
+function despace_ajax_get_wishlist_count()
 {
 	$count = 0;
 	if (function_exists('yith_wcwl_count_all_products')) {
@@ -2536,15 +2520,15 @@ function furniva_ajax_get_wishlist_count()
 	}
 	wp_send_json_success(array('count' => $count));
 }
-add_action('wp_ajax_furniva_get_wishlist_count', 'furniva_ajax_get_wishlist_count');
-add_action('wp_ajax_nopriv_furniva_get_wishlist_count', 'furniva_ajax_get_wishlist_count');
-add_action('wp_ajax_despace_get_wishlist_count', 'furniva_ajax_get_wishlist_count');
-add_action('wp_ajax_nopriv_despace_get_wishlist_count', 'furniva_ajax_get_wishlist_count');
+add_action('wp_ajax_despace_get_wishlist_count', 'despace_ajax_get_wishlist_count');
+add_action('wp_ajax_nopriv_despace_get_wishlist_count', 'despace_ajax_get_wishlist_count');
+add_action('wp_ajax_despace_get_wishlist_count', 'despace_ajax_get_wishlist_count');
+add_action('wp_ajax_nopriv_despace_get_wishlist_count', 'despace_ajax_get_wishlist_count');
 
 /**
  * Prevent YITH WooCommerce Wishlist 4.19.0 React bundle from firing guaranteed-401
  * REST requests (/wp-json/yith/wishlist/v1/lists/) on every page load for logged-out guests.
- * Theme product cards use .f-card-wishlist-btn + furniva_wishlist_toggle (which requires login).
+ * Theme product cards use .f-card-wishlist-btn + despace_wishlist_toggle (which requires login).
  */
 add_action('wp_enqueue_scripts', function () {
 	if (! is_user_logged_in()) {
@@ -2578,10 +2562,6 @@ function despace_luxury_account_menu_items($items)
 	}
 	return $custom_items;
 }
-function axgnud_luxury_account_menu_items($items)
-{
-	return despace_luxury_account_menu_items($items);
-}
 add_filter('woocommerce_account_menu_items', 'despace_luxury_account_menu_items', 99);
 
 function despace_account_endpoint_url($url, $endpoint, $value, $permalink)
@@ -2591,10 +2571,6 @@ function despace_account_endpoint_url($url, $endpoint, $value, $permalink)
 	}
 	return $url;
 }
-function axgnud_account_endpoint_url($url, $endpoint, $value, $permalink)
-{
-	return despace_account_endpoint_url($url, $endpoint, $value, $permalink);
-}
 add_filter('woocommerce_get_endpoint_url', 'despace_account_endpoint_url', 10, 4);
 
 // ---------------------------------------------------------------- Editorial Shop Filter Helpers & Quick View AJAX
@@ -2603,12 +2579,12 @@ add_filter('woocommerce_get_endpoint_url', 'despace_account_endpoint_url', 10, 4
  */
 add_filter( 'woocommerce_catalog_orderby', function () {
 	return array(
-		'menu_order' => furniva_t( 'Sort: Featured', 'Sắp xếp: Nổi bật' ),
-		'date'       => furniva_t( 'Newest', 'Mới nhất' ),
-		'popularity' => furniva_t( 'Best Selling', 'Bán chạy' ),
-		'price'      => furniva_t( 'Price: Low to High', 'Giá thấp đến cao' ),
-		'price-desc' => furniva_t( 'Price: High to Low', 'Giá cao đến thấp' ),
-		'rating'     => furniva_t( 'Top Rated', 'Đánh giá cao nhất' ),
+		'menu_order' => despace_t( 'Sort: Featured', 'Sắp xếp: Nổi bật' ),
+		'date'       => despace_t( 'Newest', 'Mới nhất' ),
+		'popularity' => despace_t( 'Best Selling', 'Bán chạy' ),
+		'price'      => despace_t( 'Price: Low to High', 'Giá thấp đến cao' ),
+		'price-desc' => despace_t( 'Price: High to Low', 'Giá cao đến thấp' ),
+		'rating'     => despace_t( 'Top Rated', 'Đánh giá cao nhất' ),
 	);
 }, 30 );
 
@@ -2631,23 +2607,23 @@ function despace_get_material_groups(): array {
 
 	$defs = array(
 		'moisture-resistant' => array(
-			'label'    => furniva_t( 'Moisture-Resistant Wood', 'Gỗ công nghiệp chống ẩm' ),
+			'label'    => despace_t( 'Moisture-Resistant Wood', 'Gỗ công nghiệp chống ẩm' ),
 			'patterns' => array( 'chong-am', 'khang-am', 'loi-xanh', 'cao-cap', 'ty-trong-cao', 'chiu-luc' ),
 		),
 		'melamine'           => array(
-			'label'    => furniva_t( 'Melamine Coated MFC', 'Phủ Melamine chống trầy' ),
+			'label'    => despace_t( 'Melamine Coated MFC', 'Phủ Melamine chống trầy' ),
 			'patterns' => array( 'melamine' ),
 		),
 		'laminate'           => array(
-			'label'    => furniva_t( 'Matte Laminate', 'Phủ Laminate mờ' ),
+			'label'    => despace_t( 'Matte Laminate', 'Phủ Laminate mờ' ),
 			'patterns' => array( 'laminate' ),
 		),
 		'wood-grain'         => array(
-			'label'    => furniva_t( 'Oak / Walnut Wood Grain', 'Vân gỗ Sồi / Óc chó / Wenge' ),
+			'label'    => despace_t( 'Oak / Walnut Wood Grain', 'Vân gỗ Sồi / Óc chó / Wenge' ),
 			'patterns' => array( 'van-soi', 'van-go', 'van-oc-cho', 'oc-cho', 'wenge', 'anh-dao', 'sonoma' ),
 		),
 		'glass-metal'        => array(
-			'label'    => furniva_t( 'Tempered Glass & Steel', 'Kính cường lực & Kim loại' ),
+			'label'    => despace_t( 'Tempered Glass & Steel', 'Kính cường lực & Kim loại' ),
 			'patterns' => array( 'kinh', 'guong', 'thep', 'inox', 'sat', 'hop-kim' ),
 		),
 	);
@@ -2704,7 +2680,7 @@ function despace_resolve_material_group_term_ids( array $group_slugs ): array {
 }
 
 /**
- * Real room spaces from _axgnud_room_space postmeta.
+ * Real room spaces from _despace_room_space postmeta.
  *
  * @return array<int, array{slug:string,raw:string,label:string,count:int}>
  */
@@ -2719,7 +2695,7 @@ function despace_get_room_space_counts(): array {
 		 FROM {$wpdb->posts} p
 		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
 		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
-		   AND pm.meta_key = '_axgnud_room_space' AND pm.meta_value != ''
+		   AND pm.meta_key = '_despace_room_space' AND pm.meta_value != ''
 		 GROUP BY pm.meta_value
 		 ORDER BY cnt DESC"
 	);
@@ -2741,7 +2717,7 @@ function despace_get_room_space_counts(): array {
 		$out[] = array(
 			'slug'  => $slug,
 			'raw'   => $raw,
-			'label' => furniva_t( $raw, $labels_vi[ $slug ] ?? $raw ),
+			'label' => despace_t( $raw, $labels_vi[ $slug ] ?? $raw ),
 			'count' => $cnt,
 		);
 	}
@@ -2796,13 +2772,13 @@ function despace_get_size_bucket_counts(): array {
 	}
 	$out = array();
 	if ( $c_small > 0 ) {
-		$out[] = array( 'slug' => 'compact', 'label' => furniva_t( 'Compact (< 80 cm)', 'Tiêu chuẩn (< 80 cm)' ), 'count' => $c_small );
+		$out[] = array( 'slug' => 'compact', 'label' => despace_t( 'Compact (< 80 cm)', 'Tiêu chuẩn (< 80 cm)' ), 'count' => $c_small );
 	}
 	if ( $c_med > 0 ) {
-		$out[] = array( 'slug' => 'medium', 'label' => furniva_t( 'Medium (80 – 100 cm)', 'Vừa (80 – 100 cm)' ), 'count' => $c_med );
+		$out[] = array( 'slug' => 'medium', 'label' => despace_t( 'Medium (80 – 100 cm)', 'Vừa (80 – 100 cm)' ), 'count' => $c_med );
 	}
 	if ( $c_large > 0 ) {
-		$out[] = array( 'slug' => 'large', 'label' => furniva_t( 'Large (> 100 cm)', 'Lớn (> 100 cm)' ), 'count' => $c_large );
+		$out[] = array( 'slug' => 'large', 'label' => despace_t( 'Large (> 100 cm)', 'Lớn (> 100 cm)' ), 'count' => $c_large );
 	}
 	$cached = $out;
 	return $cached;
@@ -2823,7 +2799,7 @@ function despace_build_size_bucket_meta_query( array $buckets ): array {
 }
 
 /**
- * Real badge counts (_despace_badge / _axgnud_badge).
+ * Real badge counts (_despace_badge / _despace_badge).
  *
  * @return array<string, int>
  */
@@ -2838,7 +2814,7 @@ function despace_get_badge_counts(): array {
 		 FROM {$wpdb->posts} p
 		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
 		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
-		   AND pm.meta_key IN ('_despace_badge', '_axgnud_badge') AND pm.meta_value != ''
+		   AND pm.meta_key IN ('_despace_badge', '_despace_badge') AND pm.meta_value != ''
 		 GROUP BY pm.meta_value"
 	);
 	$counts = array( 'new' => 0, 'bestseller' => 0, 'featured' => 0 );
@@ -2879,7 +2855,7 @@ function despace_get_product_ids_by_badges( array $badges ): array {
 		 FROM {$wpdb->posts} p
 		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
 		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
-		   AND pm.meta_key IN ('_despace_badge', '_axgnud_badge')
+		   AND pm.meta_key IN ('_despace_badge', '_despace_badge')
 		   AND pm.meta_value IN ({$ph})",
 		...$vals
 	);
@@ -2890,14 +2866,14 @@ function despace_get_product_ids_by_badges( array $badges ): array {
  * Native DeSpace Editorial Quick View AJAX endpoint (100% live WooCommerce product data).
  */
 function despace_ajax_quick_view() {
-	check_ajax_referer( 'furniva_filter', 'nonce' );
+	check_ajax_referer( 'despace_filter', 'nonce' );
 	$product_id = absint( $_POST['product_id'] ?? $_GET['product_id'] ?? 0 );
 	if ( $product_id <= 0 || ! function_exists( 'wc_get_product' ) ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Product not found.', 'Không tìm thấy sản phẩm.' ) ), 404 );
+		wp_send_json_error( array( 'message' => despace_t( 'Product not found.', 'Không tìm thấy sản phẩm.' ) ), 404 );
 	}
 	$product = wc_get_product( $product_id );
 	if ( ! $product || 'publish' !== $product->get_status() ) {
-		wp_send_json_error( array( 'message' => furniva_t( 'Product unavailable.', 'Sản phẩm không khả dụng.' ) ), 404 );
+		wp_send_json_error( array( 'message' => despace_t( 'Product unavailable.', 'Sản phẩm không khả dụng.' ) ), 404 );
 	}
 
 	// Gallery images (real attachments only)
@@ -2934,7 +2910,7 @@ function despace_ajax_quick_view() {
 	}
 
 	$cats     = get_the_terms( $product_id, 'product_cat' );
-	$cat_name = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? furniva_term_label( $cats[0]->name, 'product_cat' ) : '';
+	$cat_name = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? despace_term_label( $cats[0]->name, 'product_cat' ) : '';
 
 	$regular = (float) $product->get_regular_price();
 	$sale    = (float) $product->get_sale_price();
@@ -2946,14 +2922,14 @@ function despace_ajax_quick_view() {
 	$raw_dims  = $product->get_dimensions( false );
 	$dim_str   = '';
 	if ( ! empty( $raw_dims['length'] ) && ! empty( $raw_dims['width'] ) && ! empty( $raw_dims['height'] ) ) {
-		$dim_str = furniva_t(
+		$dim_str = despace_t(
 			sprintf( 'W %s × D %s × H %s cm', $raw_dims['length'], $raw_dims['width'], $raw_dims['height'] ),
 			sprintf( 'R %s × S %s × C %s cm', $raw_dims['length'], $raw_dims['width'], $raw_dims['height'] )
 		);
 	}
-	$room_raw  = (string) get_post_meta( $product_id, '_axgnud_room_space', true );
+	$room_raw  = (string) get_post_meta( $product_id, '_despace_room_space', true );
 	$room_vi   = array( 'Living Room' => 'Phòng khách', 'Bedroom' => 'Phòng ngủ', 'Study Room' => 'Phòng làm việc' );
-	$room_lbl  = '' !== $room_raw ? furniva_t( $room_raw, $room_vi[ $room_raw ] ?? $room_raw ) : '';
+	$room_lbl  = '' !== $room_raw ? despace_t( $room_raw, $room_vi[ $room_raw ] ?? $room_raw ) : '';
 
 	$info_3d   = function_exists( 'ax_get_product_3d_info' ) ? ax_get_product_3d_info( $product_id ) : array();
 	$short_raw = wp_strip_all_tags( $product->get_short_description() ?: $product->get_description() );
@@ -2961,11 +2937,11 @@ function despace_ajax_quick_view() {
 
 	$badge_txt = '';
 	if ( ! $product->is_in_stock() ) {
-		$badge_txt = furniva_t( 'OUT OF STOCK', 'HẾT HÀNG' );
+		$badge_txt = despace_t( 'OUT OF STOCK', 'HẾT HÀNG' );
 	} elseif ( $percent > 0 ) {
 		$badge_txt = 'SALE -' . $percent . '%';
 	} else {
-		$cb = get_post_meta( $product_id, '_despace_badge', true ) ?: get_post_meta( $product_id, '_axgnud_badge', true );
+		$cb = get_post_meta( $product_id, '_despace_badge', true ) ?: get_post_meta( $product_id, '_despace_badge', true );
 		if ( ! empty( $cb ) ) {
 			$badge_txt = strtoupper( (string) $cb );
 		}
@@ -2976,7 +2952,7 @@ function despace_ajax_quick_view() {
 		'name'            => $product->get_name(),
 		'sku'             => $product->get_sku(),
 		'category'        => $cat_name,
-		'permalink'       => furniva_url( get_permalink( $product_id ) ),
+		'permalink'       => despace_url( get_permalink( $product_id ) ),
 		'images'          => $images,
 		'badge'           => $badge_txt,
 		'rating'          => (float) $product->get_average_rating(),

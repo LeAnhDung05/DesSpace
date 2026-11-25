@@ -11,13 +11,13 @@ get_header();
 		$blog_page_id = (int) get_option( 'page_for_posts' );
 		$raw_words    = preg_split( '/\s+/u', trim( wp_strip_all_tags( get_post_field( 'post_content', get_the_ID() ) ) ) );
 		$read_mins    = max( 2, (int) ceil( ( is_array( $raw_words ) ? count( $raw_words ) : 240 ) / 180 ) );
-		$read_text    = sprintf( furniva_t( '%d min read', '%d phút đọc' ), $read_mins );
+		$read_text    = sprintf( despace_t( '%d min read', '%d phút đọc' ), $read_mins );
 		?>
 		<div class="f-page-head f-article-breadcrumb-head">
 			<div class="f-wrap">
-				<nav class="f-breadcrumbs" aria-label="<?php echo esc_attr( furniva_t( 'Breadcrumb', 'Điều hướng' ) ); ?>">
-					<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( furniva_t( 'Home', 'Trang chủ' ) ); ?></a><span class="sep">/</span>
-					<a href="<?php echo esc_url( $blog_page_id ? get_permalink( $blog_page_id ) : home_url( '/blog/' ) ); ?>"><?php echo esc_html( furniva_t( 'The Journal', 'Tạp chí' ) ); ?></a><span class="sep">/</span>
+				<nav class="f-breadcrumbs" aria-label="<?php echo esc_attr( despace_t( 'Breadcrumb', 'Điều hướng' ) ); ?>">
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( despace_t( 'Home', 'Trang chủ' ) ); ?></a><span class="sep">/</span>
+					<a href="<?php echo esc_url( $blog_page_id ? get_permalink( $blog_page_id ) : home_url( '/blog/' ) ); ?>"><?php echo esc_html( despace_t( 'The Journal', 'Tạp chí' ) ); ?></a><span class="sep">/</span>
 					<span><?php the_title(); ?></span>
 				</nav>
 			</div>
@@ -26,10 +26,10 @@ get_header();
 			<header class="f-single-head">
 			<div class="f-post-meta">
 				<?php $cats = get_the_category(); ?>
-				<?php if ( $cats ) : ?><span class="f-post-cat"><?php echo esc_html( furniva_term_label( $cats[0]->name, 'category' ) ); ?></span><?php endif; ?>
+				<?php if ( $cats ) : ?><span class="f-post-cat"><?php echo esc_html( despace_term_label( $cats[0]->name, 'category' ) ); ?></span><?php endif; ?>
 				<span><?php echo esc_html( get_the_date() ); ?></span>
 				<span><?php echo esc_html( $read_text ); ?></span>
-				<span><?php echo esc_html( furniva_t( 'by Studio DeSpace', 'bởi Studio DeSpace' ) ); ?></span>
+				<span><?php echo esc_html( despace_t( 'by Studio DeSpace', 'bởi Studio DeSpace' ) ); ?></span>
 			</div>
 			<h1><?php the_title(); ?></h1>
 			</header>
@@ -38,14 +38,14 @@ get_header();
 			<?php endif; ?>
 			<div class="entry-content f-article-content">
 				<?php the_content(); ?>
-				<aside class="f-article-cta" aria-label="<?php echo esc_attr( furniva_t( 'Try 3D & AR in your home', 'Thử nghiệm 3D & AR trong nhà bạn' ) ); ?>">
+				<aside class="f-article-cta" aria-label="<?php echo esc_attr( despace_t( 'Try 3D & AR in your home', 'Thử nghiệm 3D & AR trong nhà bạn' ) ); ?>">
 					<div>
-						<span class="f-kicker"><?php echo esc_html( furniva_t( 'DeSpace Interactive Studio', 'Trải nghiệm thực tế DeSpace' ) ); ?></span>
-						<h3><?php echo esc_html( furniva_t( 'See every piece in interactive 3D or place it in your room at 1:1 scale.', 'Xem từng mẫu tủ kệ ở chế độ 3D đóng/mở cánh hoặc đặt thử AR tỷ lệ 1:1 ngay trong phòng.' ) ); ?></h3>
+						<span class="f-kicker"><?php echo esc_html( despace_t( 'DeSpace Interactive Studio', 'Trải nghiệm thực tế DeSpace' ) ); ?></span>
+						<h3><?php echo esc_html( despace_t( 'See every piece in interactive 3D or place it in your room at 1:1 scale.', 'Xem từng mẫu tủ kệ ở chế độ 3D đóng/mở cánh hoặc đặt thử AR tỷ lệ 1:1 ngay trong phòng.' ) ); ?></h3>
 					</div>
 					<div class="f-article-cta-actions">
-						<a class="f-btn f-btn--primary" href="<?php echo esc_url( home_url( '/cua-hang/' ) ); ?>"><?php echo esc_html( furniva_t( 'Browse 3D Collection', 'Xem Bộ sưu tập 3D' ) ); ?></a>
-						<a class="f-btn f-btn--outline" href="<?php echo esc_url( home_url( '/ar-room-visualizer/' ) ); ?>"><?php echo esc_html( furniva_t( 'Open AR Visualizer', 'Mở AR Room Visualizer' ) ); ?></a>
+						<a class="f-btn f-btn--primary" href="<?php echo esc_url( home_url( '/cua-hang/' ) ); ?>"><?php echo esc_html( despace_t( 'Browse 3D Collection', 'Xem Bộ sưu tập 3D' ) ); ?></a>
+						<a class="f-btn f-btn--outline" href="<?php echo esc_url( home_url( '/ar-room-visualizer/' ) ); ?>"><?php echo esc_html( despace_t( 'Open AR Visualizer', 'Mở AR Room Visualizer' ) ); ?></a>
 					</div>
 				</aside>
 			</div>
@@ -76,12 +76,12 @@ get_header();
 			) );
 			?>
 			<div class="f-related-posts">
-				<h3><?php echo esc_html( furniva_t( 'Related articles', 'Bài viết liên quan' ) ); ?></h3>
+				<h3><?php echo esc_html( despace_t( 'Related articles', 'Bài viết liên quan' ) ); ?></h3>
 				<div class="f-blog-grid">
 					<?php while ( $related->have_posts() ) : $related->the_post(); ?>
 						<a class="f-blog-card" href="<?php the_permalink(); ?>">
 							<div class="f-blog-img"><?php the_post_thumbnail( 'medium_large' ); ?></div>
-							<div class="f-blog-meta"><span><?php echo esc_html( get_the_date() ); ?></span> · <span><?php echo esc_html( furniva_t( 'Studio DeSpace', 'Studio DeSpace' ) ); ?></span></div>
+							<div class="f-blog-meta"><span><?php echo esc_html( get_the_date() ); ?></span> · <span><?php echo esc_html( despace_t( 'Studio DeSpace', 'Studio DeSpace' ) ); ?></span></div>
 							<h3><?php the_title(); ?></h3>
 						</a>
 					<?php endwhile; wp_reset_postdata(); ?>

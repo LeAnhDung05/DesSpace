@@ -32,7 +32,7 @@ function despace_validate_registration_fields( $username, $email, $validation_er
 	if ( '' === $first_name ) {
 		$validation_errors->add(
 			'billing_first_name_error',
-			esc_html( furniva_t( 'Please enter your first name.', 'Vui lòng nhập Tên của bạn.' ) )
+			esc_html( despace_t( 'Please enter your first name.', 'Vui lòng nhập Tên của bạn.' ) )
 		);
 	}
 
@@ -41,7 +41,7 @@ function despace_validate_registration_fields( $username, $email, $validation_er
 	if ( '' === $last_name ) {
 		$validation_errors->add(
 			'billing_last_name_error',
-			esc_html( furniva_t( 'Please enter your last name.', 'Vui lòng nhập Họ và tên đệm của bạn.' ) )
+			esc_html( despace_t( 'Please enter your last name.', 'Vui lòng nhập Họ và tên đệm của bạn.' ) )
 		);
 	}
 
@@ -51,7 +51,7 @@ function despace_validate_registration_fields( $username, $email, $validation_er
 	if ( empty( $clean_phone ) || strlen( $clean_phone ) < 9 || strlen( $clean_phone ) > 12 ) {
 		$validation_errors->add(
 			'billing_phone_error',
-			esc_html( furniva_t( 'Please enter a valid phone number (9-11 digits).', 'Vui lòng nhập số điện thoại hợp lệ (9 - 11 chữ số).' ) )
+			esc_html( despace_t( 'Please enter a valid phone number (9-11 digits).', 'Vui lòng nhập số điện thoại hợp lệ (9 - 11 chữ số).' ) )
 		);
 	}
 
@@ -63,17 +63,17 @@ function despace_validate_registration_fields( $username, $email, $validation_er
 		if ( empty( $password ) ) {
 			$validation_errors->add(
 				'password_empty_error',
-				esc_html( furniva_t( 'Please enter a password.', 'Vui lòng nhập mật khẩu tài khoản.' ) )
+				esc_html( despace_t( 'Please enter a password.', 'Vui lòng nhập mật khẩu tài khoản.' ) )
 			);
 		} elseif ( strlen( $password ) < 8 ) {
 			$validation_errors->add(
 				'password_short_error',
-				esc_html( furniva_t( 'Password must be at least 8 characters long.', 'Mật khẩu phải có tối thiểu 8 ký tự.' ) )
+				esc_html( despace_t( 'Password must be at least 8 characters long.', 'Mật khẩu phải có tối thiểu 8 ký tự.' ) )
 			);
 		} elseif ( $password !== $password_confirm ) {
 			$validation_errors->add(
 				'password_mismatch_error',
-				esc_html( furniva_t( 'Passwords do not match. Please re-enter.', 'Mật khẩu xác nhận không trùng khớp. Vui lòng kiểm tra lại.' ) )
+				esc_html( despace_t( 'Passwords do not match. Please re-enter.', 'Mật khẩu xác nhận không trùng khớp. Vui lòng kiểm tra lại.' ) )
 			);
 		}
 	}
@@ -82,7 +82,7 @@ function despace_validate_registration_fields( $username, $email, $validation_er
 	if ( empty( $_POST['terms_agree'] ) ) {
 		$validation_errors->add(
 			'terms_agree_error',
-			esc_html( furniva_t( 'Please agree to the DeSpace Privilege Club Terms and Privacy Policy to complete registration.', 'Quý khách vui lòng đồng ý với Điều khoản dịch vụ & Chính sách quyền riêng tư để hoàn tất đăng ký.' ) )
+			esc_html( despace_t( 'Please agree to the DeSpace Privilege Club Terms and Privacy Policy to complete registration.', 'Quý khách vui lòng đồng ý với Điều khoản dịch vụ & Chính sách quyền riêng tư để hoàn tất đăng ký.' ) )
 		);
 	}
 
@@ -133,9 +133,9 @@ function despace_save_registration_fields( $customer_id ) {
 
 	// Set initial membership level & audit info
 	update_user_meta( $customer_id, 'despace_membership_tier', 'Silver Privilege' );
-	update_user_meta( $customer_id, 'axgnud_membership_tier', 'Silver Privilege' );
+	update_user_meta( $customer_id, 'despace_membership_tier', 'Silver Privilege' );
 	update_user_meta( $customer_id, 'despace_registered_via', 'web_luxury_register' );
-	update_user_meta( $customer_id, 'axgnud_registered_via', 'web_luxury_register' );
+	update_user_meta( $customer_id, 'despace_registered_via', 'web_luxury_register' );
 }
 add_action( 'woocommerce_created_customer', 'despace_save_registration_fields', 10, 1 );
 
@@ -151,9 +151,9 @@ function despace_localize_wc_privacy_policy_text( $text, $type = 'checkout' ) {
 	if ( 'registration' !== $type ) {
 		return $text;
 	}
-	$privacy_url = esc_url( furniva_url( '/chinh-sach-bao-mat/' ) );
+	$privacy_url = esc_url( despace_url( '/chinh-sach-bao-mat/' ) );
 	return sprintf(
-		furniva_t(
+		despace_t(
 			'Your personal data is used to manage your DeSpace account and orders in accordance with our <a href="%s" class="woocommerce-privacy-policy-link" target="_blank" rel="noopener">Privacy Policy</a>.',
 			'Dữ liệu cá nhân của bạn được sử dụng để quản lý tài khoản và đơn hàng tại DeSpace theo <a href="%s" class="woocommerce-privacy-policy-link" target="_blank" rel="noopener">Chính sách bảo mật</a>.'
 		),
@@ -176,7 +176,7 @@ function despace_require_login_for_checkout() {
 	}
 	if ( function_exists( 'is_checkout' ) && is_checkout() && ! is_user_logged_in() && ! is_order_received_page() ) {
 		wc_add_notice(
-			furniva_t(
+			despace_t(
 				'Please sign in or create a DeSpace account to complete your purchase and track order & warranty support (project simulation).',
 				'Quý khách vui lòng đăng nhập hoặc đăng ký tài khoản DeSpace để hoàn tất thanh toán và theo dõi đơn hàng, hỗ trợ bảo hành (mô phỏng đồ án).'
 			),
@@ -213,7 +213,7 @@ function despace_require_login_for_add_to_cart( $passed, $product_id, $quantity 
 		$register_url = add_query_arg( 'action', 'register', wc_get_page_permalink( 'myaccount' ) );
 
 		$notice = sprintf(
-			furniva_t(
+			despace_t(
 				'Please <a href="%1$s" style="text-decoration:underline;font-weight:600;">Sign In</a> or <a href="%2$s" style="text-decoration:underline;font-weight:600;">Register an Account</a> to add items to your cart.',
 				'Quý khách vui lòng <a href="%1$s" style="text-decoration:underline;font-weight:600;">Đăng Nhập</a> hoặc <a href="%2$s" style="text-decoration:underline;font-weight:600;">Đăng Ký Hội Viên</a> để thêm sản phẩm vào giỏ hàng.'
 			),
@@ -262,31 +262,31 @@ function despace_render_auth_modal() {
 	<div class="ax-auth-gate-modal" id="axAuthGateModal" aria-hidden="true" role="dialog" aria-labelledby="axAuthGateTitle">
 		<div class="ax-auth-gate-backdrop" id="axAuthGateBackdrop"></div>
 		<div class="ax-auth-gate-dialog">
-			<button type="button" class="ax-auth-gate-close" id="axAuthGateClose" aria-label="<?php echo esc_attr( furniva_t( 'Close', 'Đóng' ) ); ?>">&times;</button>
+			<button type="button" class="ax-auth-gate-close" id="axAuthGateClose" aria-label="<?php echo esc_attr( despace_t( 'Close', 'Đóng' ) ); ?>">&times;</button>
 			
 			<div class="ax-auth-gate-eyebrow">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-				<span><?php echo esc_html( furniva_t( 'DeSpace PRIVILEGE CLUB', 'CÂU LẠC BỘ ĐẶC QUYỀN DeSpace' ) ); ?></span>
+				<span><?php echo esc_html( despace_t( 'DeSpace PRIVILEGE CLUB', 'CÂU LẠC BỘ ĐẶC QUYỀN DeSpace' ) ); ?></span>
 			</div>
 			
-			<h3 class="ax-auth-gate-title" id="axAuthGateTitle"><?php echo esc_html( furniva_t( 'Sign In to Unlock Full Features', 'Vui Lòng Đăng Nhập Để Tiếp Tục' ) ); ?></h3>
+			<h3 class="ax-auth-gate-title" id="axAuthGateTitle"><?php echo esc_html( despace_t( 'Sign In to Unlock Full Features', 'Vui Lòng Đăng Nhập Để Tiếp Tục' ) ); ?></h3>
 			
 			<p class="ax-auth-gate-desc" id="axAuthGateDesc">
-				<?php echo esc_html( furniva_t( 'To add items to your cart, save favorites, or proceed to checkout, please sign in or register an DeSpace account.', 'Để thêm sản phẩm vào giỏ hàng, lưu danh sách yêu thích và tiến hành thanh toán, quý khách vui lòng đăng nhập hoặc gia nhập hội viên DeSpace.' ) ); ?>
+				<?php echo esc_html( despace_t( 'To add items to your cart, save favorites, or proceed to checkout, please sign in or register an DeSpace account.', 'Để thêm sản phẩm vào giỏ hàng, lưu danh sách yêu thích và tiến hành thanh toán, quý khách vui lòng đăng nhập hoặc gia nhập hội viên DeSpace.' ) ); ?>
 			</p>
 
 			<div class="ax-auth-gate-perk">
-				<span class="ax-auth-gate-badge">✦ <?php echo esc_html( furniva_t( 'VIP WELCOME GIFT', 'ĐẶC QUYỀN HỘI VIÊN' ) ); ?></span>
-				<p><?php echo esc_html( furniva_t( 'Sign up now to apply active store code DESPACE10 (10% off) and track your orders (project simulation).', 'Đăng ký ngay để sử dụng mã ưu đãi DESPACE10 (giảm 10%) và theo dõi đơn hàng của bạn (mô phỏng đồ án).' ) ); ?></p>
+				<span class="ax-auth-gate-badge">✦ <?php echo esc_html( despace_t( 'VIP WELCOME GIFT', 'ĐẶC QUYỀN HỘI VIÊN' ) ); ?></span>
+				<p><?php echo esc_html( despace_t( 'Sign up now to apply active store code DESPACE10 (10% off) and track your orders (project simulation).', 'Đăng ký ngay để sử dụng mã ưu đãi DESPACE10 (giảm 10%) và theo dõi đơn hàng của bạn (mô phỏng đồ án).' ) ); ?></p>
 			</div>
 
 			<div class="ax-auth-gate-actions">
 				<a href="<?php echo esc_url( $login_url ); ?>" class="ax-auth-gate-btn ax-auth-gate-btn--primary" id="axAuthGateLoginLink">
-					<span><?php echo esc_html( furniva_t( 'Sign In to Account', 'ĐĂNG NHẬP VÀO TÀI KHOẢN' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Sign In to Account', 'ĐĂNG NHẬP VÀO TÀI KHOẢN' ) ); ?></span>
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
 				</a>
 				<a href="<?php echo esc_url( $register_url ); ?>" class="ax-auth-gate-btn ax-auth-gate-btn--secondary" id="axAuthGateRegisterLink">
-					<span><?php echo esc_html( furniva_t( 'Create Account (10% Off)', 'GIA NHẬP HỘI VIÊN (GIẢM 10%)' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Create Account (10% Off)', 'GIA NHẬP HỘI VIÊN (GIẢM 10%)' ) ); ?></span>
 				</a>
 			</div>
 		</div>
@@ -295,10 +295,3 @@ function despace_render_auth_modal() {
 }
 add_action( 'wp_footer', 'despace_render_auth_modal', 99 );
 
-// Backward compatibility aliases
-function axgnud_validate_registration_fields( $username, $email, $validation_errors ) { return despace_validate_registration_fields( $username, $email, $validation_errors ); }
-function axgnud_save_registration_fields( $customer_id ) { return despace_save_registration_fields( $customer_id ); }
-function axgnud_require_login_for_checkout() { return despace_require_login_for_checkout(); }
-function axgnud_require_login_for_add_to_cart( $passed, $product_id, $quantity ) { return despace_require_login_for_add_to_cart( $passed, $product_id, $quantity ); }
-function axgnud_preserve_auth_redirect( $redirect, $user = null ) { return despace_preserve_auth_redirect( $redirect, $user ); }
-function axgnud_render_auth_modal() { return despace_render_auth_modal(); }

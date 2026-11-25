@@ -90,7 +90,7 @@ class SeasonalModule {
 			wp_enqueue_style(
 				'despace-noel',
 				$theme_uri . '/assets/css/despace-noel.css',
-				array( 'furniva' ),
+				array( 'despace' ),
 				(string) filemtime( $css_path )
 			);
 		}
@@ -104,7 +104,7 @@ class SeasonalModule {
 				true
 			);
 
-			$is_vi      = function_exists( 'furniva_is_vi' ) ? (bool) furniva_is_vi() : true;
+			$is_vi      = function_exists( 'despace_is_vi' ) ? (bool) despace_is_vi() : true;
 			$promo_code = trim( (string) ( $settings['promo_code'] ?? '' ) );
 			if ( function_exists( 'despace_get_verified_coupon' ) ) {
 				$verified_c = despace_get_verified_coupon( $promo_code );

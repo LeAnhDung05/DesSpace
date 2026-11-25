@@ -37,7 +37,7 @@
 	};
 
 	const showHolidayToast = (msg) => {
-		const toast = document.getElementById("furniva-toast");
+		const toast = document.getElementById("despace-toast");
 		if (toast) {
 			toast.textContent = msg;
 			toast.classList.add("show");

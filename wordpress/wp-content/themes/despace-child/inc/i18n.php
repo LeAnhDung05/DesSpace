@@ -36,29 +36,17 @@ function despace_current_language() {
 	return $settings['default-language'] ?? 'vi';
 }
 
-function furniva_current_language() {
-	return despace_current_language();
-}
 
 function despace_is_vi() {
 	return ! in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true );
 }
 
-function furniva_is_vi() {
-	return despace_is_vi();
-}
-
 function despace_t( $english, $vietnamese ) {
-	$text = in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ? $english : $vietnamese;
-	return str_ireplace( array( 'furniva', 'funival', 'axgnud' ), 'DeSpace', $text );
-}
-
-function furniva_t( $english, $vietnamese ) {
-	return despace_t( $english, $vietnamese );
+	return in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ? $english : $vietnamese;
 }
 
 /** Keep translated titles available when templates render WordPress objects directly. */
-function furniva_english_titles() {
+function despace_english_titles() {
 	return array(
 		5 => 'Shop', 6 => 'Cart', 7 => 'Checkout', 8 => 'My account', 208 => 'Home', 209 => 'Blog',
 		210 => 'About us', 211 => 'Contact', 212 => 'Shipping & Returns', 213 => 'FAQs', 247 => 'Wishlist',
@@ -116,11 +104,11 @@ function furniva_english_titles() {
 	);
 }
 
-function furniva_translate_object_title( $title, $post_id ) {
+function despace_translate_object_title( $title, $post_id ) {
 	if ( is_admin() && ! wp_doing_ajax() ) {
 		return $title;
 	}
-	if ( ! in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
+	if ( ! in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
 		return $title;
 	}
 	if ( 'product' === get_post_type( $post_id ) ) {
@@ -129,18 +117,18 @@ function furniva_translate_object_title( $title, $post_id ) {
 			return $en_name;
 		}
 	}
-	$english_titles = furniva_english_titles();
+	$english_titles = despace_english_titles();
 	return isset( $english_titles[ $post_id ] ) ? $english_titles[ $post_id ] : $title;
 }
-add_filter( 'the_title', 'furniva_translate_object_title', 99, 2 );
+add_filter( 'the_title', 'despace_translate_object_title', 99, 2 );
 
-function furniva_translate_document_title_parts( $parts ) {
+function despace_translate_document_title_parts( $parts ) {
 	if ( is_front_page() ) {
 		$parts['title']   = 'DeSpace';
-		$parts['tagline'] = furniva_t( 'Modern furniture for modern living', 'Nội thất hiện đại cho nhịp sống hiện đại' );
+		$parts['tagline'] = despace_t( 'Modern furniture for modern living', 'Nội thất hiện đại cho nhịp sống hiện đại' );
 		return $parts;
 	}
-	if ( ! in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
+	if ( ! in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
 		return $parts;
 	}
 	$post_id       = is_home() ? (int) get_option( 'page_for_posts' ) : get_queried_object_id();
@@ -151,31 +139,31 @@ function furniva_translate_document_title_parts( $parts ) {
 			return $parts;
 		}
 	}
-	$english_titles = furniva_english_titles();
+	$english_titles = despace_english_titles();
 	if ( isset( $english_titles[ $post_id ] ) ) {
 		$parts['title'] = $english_titles[ $post_id ];
 	}
 	return $parts;
 }
-add_filter( 'document_title_parts', 'furniva_translate_document_title_parts', 99 );
+add_filter( 'document_title_parts', 'despace_translate_document_title_parts', 99 );
 
-function furniva_translate_product_title( $title, $product ) {
+function despace_translate_product_title( $title, $product ) {
 	if ( $product instanceof WC_Product ) {
-		if ( in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
+		if ( in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
 			$en_name = get_post_meta( $product->get_id(), '_name_en', true );
 			if ( ! empty( $en_name ) ) {
 				return $en_name;
 			}
 		}
-		return furniva_translate_object_title( $title, $product->get_id() );
+		return despace_translate_object_title( $title, $product->get_id() );
 	}
 	return $title;
 }
-add_filter( 'woocommerce_product_get_name', 'furniva_translate_product_title', 99, 2 );
+add_filter( 'woocommerce_product_get_name', 'despace_translate_product_title', 99, 2 );
 
 /** Translate product text returned by WooCommerce Store API blocks (cart/checkout). */
-function furniva_translate_product_html( $content ) {
-	if ( ! is_string( $content ) || '' === $content || ! in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) || ! class_exists( 'TRP_Translate_Press' ) ) {
+function despace_translate_product_html( $content ) {
+	if ( ! is_string( $content ) || '' === $content || ! in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) || ! class_exists( 'TRP_Translate_Press' ) ) {
 		return $content;
 	}
 	preg_match_all( '/>([^<>]+)</u', $content, $matches );
@@ -209,22 +197,22 @@ function furniva_translate_product_html( $content ) {
 	}, $content );
 }
 add_filter( 'woocommerce_product_get_short_description', function( $desc, $product = null ) {
-	if ( in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) && $product instanceof WC_Product ) {
+	if ( in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) && $product instanceof WC_Product ) {
 		$en_desc = get_post_meta( $product->get_id(), '_short_description_en', true );
 		if ( ! empty( $en_desc ) ) return $en_desc;
 	}
-	return furniva_translate_product_html( $desc );
+	return despace_translate_product_html( $desc );
 }, 99, 2 );
 
 add_filter( 'woocommerce_product_get_description', function( $desc, $product = null ) {
-	if ( in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) && $product instanceof WC_Product ) {
+	if ( in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) && $product instanceof WC_Product ) {
 		$en_desc = get_post_meta( $product->get_id(), '_description_en', true );
 		if ( ! empty( $en_desc ) ) return $en_desc;
 	}
-	return furniva_translate_product_html( $desc );
+	return despace_translate_product_html( $desc );
 }, 99, 2 );
 
-function furniva_translate_shipping_title( $title, $method = null ) {
+function despace_translate_shipping_title( $title, $method = null ) {
 	$labels = array(
 		'Standard Shipping'    => array( 'Standard Shipping', 'Giao hàng tiêu chuẩn' ),
 		'Giao hàng tiêu chuẩn' => array( 'Standard Shipping', 'Giao hàng tiêu chuẩn' ),
@@ -240,28 +228,28 @@ function furniva_translate_shipping_title( $title, $method = null ) {
 		if ( '' !== $suffix && 0 !== strpos( $suffix, ':' ) ) {
 			continue;
 		}
-		return furniva_t( $pair[0], $pair[1] ) . $suffix;
+		return despace_t( $pair[0], $pair[1] ) . $suffix;
 	}
 	return $title;
 }
-add_filter( 'woocommerce_shipping_method_title', 'furniva_translate_shipping_title', 99, 2 );
-add_filter( 'woocommerce_shipping_rate_label', 'furniva_translate_shipping_title', 99, 2 );
+add_filter( 'woocommerce_shipping_method_title', 'despace_translate_shipping_title', 99, 2 );
+add_filter( 'woocommerce_shipping_rate_label', 'despace_translate_shipping_title', 99, 2 );
 
-function furniva_translate_payment_title( $title, $gateway_id ) {
+function despace_translate_payment_title( $title, $gateway_id ) {
 	$labels = array(
 		'bacs' => array( 'Bank Transfer (BACS)', 'Chuyển khoản ngân hàng' ),
 		'cod'  => array( 'Cash on Delivery', 'Thanh toán khi nhận hàng' ),
 	);
 	if ( isset( $labels[ $gateway_id ] ) && $title === $labels[ $gateway_id ][0] ) {
-		return furniva_t( $labels[ $gateway_id ][0], $labels[ $gateway_id ][1] );
+		return despace_t( $labels[ $gateway_id ][0], $labels[ $gateway_id ][1] );
 	}
 	return $title;
 }
-add_filter( 'woocommerce_gateway_title', 'furniva_translate_payment_title', 99, 2 );
+add_filter( 'woocommerce_gateway_title', 'despace_translate_payment_title', 99, 2 );
 
 /** Translate the settings consumed directly by WooCommerce Checkout Blocks. */
-function furniva_translate_payment_settings( $settings, $gateway_id ) {
-	if ( ! is_array( $settings ) || in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
+function despace_translate_payment_settings( $settings, $gateway_id ) {
+	if ( ! is_array( $settings ) || in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
 		return $settings;
 	}
 	$translations = array(
@@ -289,22 +277,22 @@ function furniva_translate_payment_settings( $settings, $gateway_id ) {
 	return $settings;
 }
 add_filter( 'option_woocommerce_bacs_settings', static function ( $settings ) {
-	return furniva_translate_payment_settings( $settings, 'bacs' );
+	return despace_translate_payment_settings( $settings, 'bacs' );
 } );
 add_filter( 'option_woocommerce_cod_settings', static function ( $settings ) {
-	return furniva_translate_payment_settings( $settings, 'cod' );
+	return despace_translate_payment_settings( $settings, 'cod' );
 } );
 
-function furniva_translate_payment_description( $description, $gateway_id ) {
+function despace_translate_payment_description( $description, $gateway_id ) {
 	$bank_transfer_description = 'Make your payment directly into our bank account. Your order will be shipped once funds have cleared.';
 	if ( 'bacs' === $gateway_id && $bank_transfer_description === wp_strip_all_tags( $description ) ) {
-		return furniva_t( $bank_transfer_description, 'Chuyển khoản trực tiếp vào tài khoản ngân hàng của chúng tôi. Đơn hàng sẽ được gửi sau khi thanh toán được xác nhận.' );
+		return despace_t( $bank_transfer_description, 'Chuyển khoản trực tiếp vào tài khoản ngân hàng của chúng tôi. Đơn hàng sẽ được gửi sau khi thanh toán được xác nhận.' );
 	}
 	return $description;
 }
-add_filter( 'woocommerce_gateway_description', 'furniva_translate_payment_description', 99, 2 );
+add_filter( 'woocommerce_gateway_description', 'despace_translate_payment_description', 99, 2 );
 
-function furniva_translate_menu_item_title( $title ) {
+function despace_translate_menu_item_title( $title ) {
 	$translations = array(
 		'Trang chủ' => 'Home', 'Cửa hàng' => 'Shop', 'Tạp chí' => 'Blog', 'Giới thiệu' => 'About',
 		'Liên hệ' => 'Contact', 'Giao hàng & Đổi trả' => 'Shipping & Returns', 'Giải đáp' => 'FAQs',
@@ -319,20 +307,20 @@ function furniva_translate_menu_item_title( $title ) {
 	);
 	$plain_title = html_entity_decode( wp_strip_all_tags( $title ), ENT_QUOTES, get_bloginfo( 'charset' ) );
 	if ( isset( $translations[ $plain_title ] ) ) {
-		return furniva_t( $translations[ $plain_title ], $plain_title );
+		return despace_t( $translations[ $plain_title ], $plain_title );
 	}
 	return $title;
 }
-add_filter( 'nav_menu_item_title', 'furniva_translate_menu_item_title', 99, 1 );
+add_filter( 'nav_menu_item_title', 'despace_translate_menu_item_title', 99, 1 );
 
 add_filter( 'woocommerce_page_title', function( $title ) {
-	if ( in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
-		return furniva_term_label( $title, 'product_cat' );
+	if ( in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
+		return despace_term_label( $title, 'product_cat' );
 	}
 	return $title;
 }, 99 );
 
-function furniva_translate_attribute_label( $label, $name ) {
+function despace_translate_attribute_label( $label, $name ) {
 	$labels = array(
 		'pa_brand' => array( 'Brand', 'Thương hiệu' ), 'brand' => array( 'Brand', 'Thương hiệu' ),
 		'pa_color' => array( 'Color', 'Màu sắc' ), 'color' => array( 'Color', 'Màu sắc' ),
@@ -341,11 +329,11 @@ function furniva_translate_attribute_label( $label, $name ) {
 	$key = strtolower( (string) $name );
 	if ( isset( $labels[ $key ] ) || isset( $labels[ strtolower( (string) $label ) ] ) ) {
 		$pair = $labels[ $key ] ?? $labels[ strtolower( (string) $label ) ];
-		return furniva_t( $pair[0], $pair[1] );
+		return despace_t( $pair[0], $pair[1] );
 	}
 	return $label;
 }
-add_filter( 'woocommerce_attribute_label', 'furniva_translate_attribute_label', 99, 2 );
+add_filter( 'woocommerce_attribute_label', 'despace_translate_attribute_label', 99, 2 );
 
 function despace_term_label( $name, $taxonomy = '' ) {
 	$name = html_entity_decode( (string) $name, ENT_QUOTES, get_bloginfo( 'charset' ) );
@@ -396,7 +384,7 @@ function despace_term_label( $name, $taxonomy = '' ) {
 		),
 		'pa_size' => array( '2 chỗ' => '2-Seat', '3 chỗ' => '3-Seat', 'King' => 'King', 'Queen' => 'Queen' ),
 	);
-	if ( in_array( furniva_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
+	if ( in_array( despace_current_language(), array( 'en', 'en_US', 'en_GB' ), true ) ) {
 		return $translations[ $taxonomy ][ $name ] ?? $name;
 	} else {
 		$vi_map = array(
@@ -424,13 +412,9 @@ function despace_term_label( $name, $taxonomy = '' ) {
 	return $name;
 }
 
-function furniva_term_label( $name, $taxonomy = '' ) {
-	return despace_term_label( $name, $taxonomy );
-}
-
-function furniva_translate_plugin_label( $translation, $text, $domain ) {
+function despace_translate_plugin_label( $translation, $text, $domain ) {
 	if ( 'ajax-search-for-woocommerce' === $domain && 'Products search' === $text ) {
-		return furniva_t( 'Products search', 'Tìm kiếm sản phẩm' );
+		return despace_t( 'Products search', 'Tìm kiếm sản phẩm' );
 	}
 	if ( 'yith-woocommerce-wishlist' === $domain ) {
 		$labels = array(
@@ -442,19 +426,19 @@ function furniva_translate_plugin_label( $translation, $text, $domain ) {
 			'No products added to the wishlist' => array( 'No products added to the wishlist', 'Chưa có sản phẩm trong danh sách yêu thích' ),
 		);
 		if ( isset( $labels[ $text ] ) ) {
-			return furniva_t( $labels[ $text ][0], $labels[ $text ][1] );
+			return despace_t( $labels[ $text ][0], $labels[ $text ][1] );
 		}
 	}
 	if ( in_array( $domain, array( 'woocommerce', 'woocommerce-blocks' ), true ) && 'Delivery' === $text ) {
-		return furniva_t( 'Delivery', 'Vận chuyển' );
+		return despace_t( 'Delivery', 'Vận chuyển' );
 	}
 	return $translation;
 }
-add_filter( 'gettext', 'furniva_translate_plugin_label', 20, 3 );
+add_filter( 'gettext', 'despace_translate_plugin_label', 20, 3 );
 
 /** Correct a mistranslated WooCommerce Blocks label in the official Vietnamese script catalog. */
-function furniva_translate_woocommerce_script_catalog( $translations, $file, $handle, $domain ) {
-	if ( ! is_string( $translations ) || ! in_array( furniva_current_language(), array( 'vi', 'vi_VN' ), true ) || ! in_array( $domain, array( 'woocommerce', 'woocommerce-blocks' ), true ) ) {
+function despace_translate_woocommerce_script_catalog( $translations, $file, $handle, $domain ) {
+	if ( ! is_string( $translations ) || ! in_array( despace_current_language(), array( 'vi', 'vi_VN' ), true ) || ! in_array( $domain, array( 'woocommerce', 'woocommerce-blocks' ), true ) ) {
 		return $translations;
 	}
 	$catalog = json_decode( $translations, true );
@@ -464,9 +448,9 @@ function furniva_translate_woocommerce_script_catalog( $translations, $file, $ha
 	$catalog['locale_data']['messages']['Delivery'][0] = 'Vận chuyển';
 	return wp_json_encode( $catalog, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 }
-add_filter( 'load_script_translations', 'furniva_translate_woocommerce_script_catalog', 99, 4 );
+add_filter( 'load_script_translations', 'despace_translate_woocommerce_script_catalog', 99, 4 );
 
-function furniva_translate_wishlist_option( $value ) {
+function despace_translate_wishlist_option( $value ) {
 	if ( is_admin() ) {
 		return $value;
 	}
@@ -479,15 +463,15 @@ function furniva_translate_wishlist_option( $value ) {
 		'The product is already in your wishlist!' => array( 'The product is already in your wishlist!', 'Sản phẩm đã có trong danh sách yêu thích.' ),
 	);
 	if ( isset( $labels[ $value ] ) ) {
-		return furniva_t( $labels[ $value ][0], $labels[ $value ][1] );
+		return despace_t( $labels[ $value ][0], $labels[ $value ][1] );
 	}
 	return $value;
 }
 foreach ( array( 'wishlist_title', 'add_to_wishlist_text', 'product_added_text', 'remove_from_wishlist_text', 'browse_wishlist_text', 'already_in_wishlist_text' ) as $wishlist_option ) {
-	add_filter( 'option_yith_wcwl_' . $wishlist_option, 'furniva_translate_wishlist_option' );
+	add_filter( 'option_yith_wcwl_' . $wishlist_option, 'despace_translate_wishlist_option' );
 }
 
-function furniva_product_terms_html( $product_id, $taxonomy ) {
+function despace_product_terms_html( $product_id, $taxonomy ) {
 	$terms = get_the_terms( $product_id, $taxonomy );
 	if ( empty( $terms ) || is_wp_error( $terms ) ) {
 		return '';
@@ -496,13 +480,13 @@ function furniva_product_terms_html( $product_id, $taxonomy ) {
 	foreach ( $terms as $term ) {
 		$url = get_term_link( $term );
 		if ( ! is_wp_error( $url ) ) {
-			$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( furniva_term_label( $term->name, $taxonomy ) ) . '</a>';
+			$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( despace_term_label( $term->name, $taxonomy ) ) . '</a>';
 		}
 	}
 	return implode( ', ', $links );
 }
 
-function furniva_post_excerpt( $post_id, $words = 26 ) {
+function despace_post_excerpt( $post_id, $words = 26 ) {
 	$summaries = array(
 		230 => array(
 			'A lounge chair is one of the most used seats at home. Measure seat height, floor space and walking clearance before choosing a silhouette and finish.',
@@ -530,7 +514,7 @@ function furniva_post_excerpt( $post_id, $words = 26 ) {
 		),
 	);
 	if ( isset( $summaries[ $post_id ] ) ) {
-		return wp_trim_words( furniva_t( $summaries[ $post_id ][0], $summaries[ $post_id ][1] ), $words );
+		return wp_trim_words( despace_t( $summaries[ $post_id ][0], $summaries[ $post_id ][1] ), $words );
 	}
 	return wp_trim_words( get_the_excerpt( $post_id ), $words );
 }
@@ -645,10 +629,6 @@ function despace_language_switcher_html() {
 	return ob_get_clean();
 }
 
-function furniva_language_switcher_html() {
-	return despace_language_switcher_html();
-}
-
 /**
  * Bilingual sale price HTML & clean screen-reader labels (zero English leakage on VI, zero double-escaped entities).
  */
@@ -680,8 +660,8 @@ function despace_is_english_mode() {
 			return true;
 		}
 	}
-	if ( function_exists( 'furniva_current_language' ) ) {
-		$lang = furniva_current_language();
+	if ( function_exists( 'despace_current_language' ) ) {
+		$lang = despace_current_language();
 		if ( in_array( $lang, array( 'en', 'en_US', 'en_GB' ), true ) ) {
 			return true;
 		}
@@ -749,7 +729,7 @@ add_filter( 'redirect_canonical', function( $redirect_url, $requested_url ) {
  * @param string $path Path or full URL.
  * @return string Localized URL.
  */
-function furniva_url( $path = '/' ) {
+function despace_url( $path = '/' ) {
 	$url = ( 0 === strpos( $path, 'http://' ) || 0 === strpos( $path, 'https://' ) )
 		? $path
 		: home_url( '/' . ltrim( $path, '/' ) );
@@ -769,10 +749,6 @@ function furniva_url( $path = '/' ) {
 	}
 
 	return $url;
-}
-
-function despace_url( $path = '/' ) {
-	return furniva_url( $path );
 }
 
 

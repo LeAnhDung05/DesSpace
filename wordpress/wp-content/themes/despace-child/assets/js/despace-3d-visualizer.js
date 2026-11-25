@@ -16,8 +16,7 @@ if (typeof navigator !== 'undefined' && !navigator.xr) {
 }
 
 function getVendorBaseUrl() {
-  var base = (window.furnivaData && window.furnivaData.vendorUrl)
-    || (window.despaceData && window.despaceData.vendorUrl)
+  var base = (window.despaceData && window.despaceData.vendorUrl)
     || '/wp-content/themes/despace-child/assets/vendor/';
   return base.endsWith('/') ? base : (base + '/');
 }

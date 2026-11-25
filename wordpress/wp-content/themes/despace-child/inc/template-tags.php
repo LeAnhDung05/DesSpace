@@ -5,7 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* ---------------------------------------------------------------- Mega menu walker
- * Any depth-0 item carrying the class `furniva-mega` gets a category mega panel.
+ * Any depth-0 item carrying the class `despace-mega` gets a category mega panel.
  */
 class DeSpace_Mega_Walker extends Walker_Nav_Menu {
 
@@ -26,14 +26,14 @@ class DeSpace_Mega_Walker extends Walker_Nav_Menu {
 			'exclude'    => $default_cat_id ? array( $default_cat_id ) : array(),
 		) );
 		if ( ! is_wp_error( $cats ) && $cats ) {
-			$panel .= '<h4>' . esc_html( furniva_t( 'Product Categories', 'Danh mục sản phẩm' ) ) . '</h4><ul>';
+			$panel .= '<h4>' . esc_html( despace_t( 'Product Categories', 'Danh mục sản phẩm' ) ) . '</h4><ul>';
 			foreach ( $cats as $c ) {
 				$panel .= sprintf(
 				'<li><a href="%s">%s <span class="f-count">%d %s</span></a></li>',
 				esc_url( get_term_link( $c ) ),
-					esc_html( furniva_term_label( $c->name, 'product_cat' ) ),
+					esc_html( despace_term_label( $c->name, 'product_cat' ) ),
 				(int) $c->count,
-				esc_html( furniva_t( 'products', 'sản phẩm' ) )
+				esc_html( despace_t( 'products', 'sản phẩm' ) )
 				);
 			}
 			$panel .= '</ul>';
@@ -43,18 +43,18 @@ class DeSpace_Mega_Walker extends Walker_Nav_Menu {
 			$featured_cat = $cats[0];
 		}
 		$thumb_id  = $featured_cat ? get_term_meta( $featured_cat->term_id, 'thumbnail_id', true ) : 0;
-		$panel    .= '<a class="f-mega-card" href="' . esc_url( furniva_url( get_permalink( wc_get_page_id( 'shop' ) ) ) ) . '">';
+		$panel    .= '<a class="f-mega-card" href="' . esc_url( despace_url( get_permalink( wc_get_page_id( 'shop' ) ) ) ) . '">';
 		if ( $thumb_id ) {
 			$panel .= wp_get_attachment_image( $thumb_id, 'medium' );
 		}
-		$panel .= '<span>' . esc_html( furniva_t( 'Shop all', 'Xem tất cả' ) ) . ' →</span></a></div>';
+		$panel .= '<span>' . esc_html( despace_t( 'Shop all', 'Xem tất cả' ) ) . ' →</span></a></div>';
 		return $panel;
 	}
 
 	public function start_el( &$output, $item, $depth = 0, $args = null, $id = 0 ) {
 		$classes   = empty( $item->classes ) ? array() : (array) $item->classes;
 		$classes[] = 'menu-item-' . $item->ID;
-		$is_mega   = 0 === $depth && in_array( 'furniva-mega', $classes, true );
+		$is_mega   = 0 === $depth && in_array( 'despace-mega', $classes, true );
 		if ( $is_mega ) {
 			$classes[] = 'menu-item-has-children';
 		}
@@ -72,7 +72,7 @@ class DeSpace_Mega_Walker extends Walker_Nav_Menu {
 }
 
 /* ---------------------------------------------------------------- Quick view button (YITH QV) */
-add_action( 'furniva_card_quick_view', function ( $id ) {
+add_action( 'despace_card_quick_view', function ( $id ) {
 	if ( ! class_exists( 'YITH_WCQV_Frontend' ) ) {
 		return;
 	}
@@ -81,7 +81,7 @@ add_action( 'furniva_card_quick_view', function ( $id ) {
 		'<button type="button" class="f-card-action yith-wcqv-button" data-product_id="%d" title="%s">%s</button>',
 		esc_attr( $id ),
 		esc_attr( $label ),
-		furniva_svg( 'eye' )
+		despace_svg( 'eye' )
 	);
 }, 10, 1 );
 
@@ -89,12 +89,9 @@ add_action( 'furniva_card_quick_view', function ( $id ) {
 function despace_section_head( $kicker, $title, $link_url = '', $link_text = '' ) {
 	echo '<div class="f-section-head"><div><span class="f-kicker">' . esc_html( $kicker ) . '</span><h2>' . esc_html( $title ) . '</h2></div>';
 	if ( $link_url ) {
-		echo '<a class="f-link" href="' . esc_url( $link_url ) . '">' . esc_html( $link_text ?: furniva_t( 'View all', 'Xem tất cả' ) ) . '</a>';
+		echo '<a class="f-link" href="' . esc_url( $link_url ) . '">' . esc_html( $link_text ?: despace_t( 'View all', 'Xem tất cả' ) ) . '</a>';
 	}
 	echo '</div>';
-}
-function furniva_section_head( $kicker, $title, $link_url = '', $link_text = '' ) {
-	return despace_section_head( $kicker, $title, $link_url, $link_text );
 }
 
 /* ---------------------------------------------------------------- Page hero (blog/about/contact) */
@@ -110,16 +107,11 @@ function despace_page_head( $title, $crumb_extra = '' ) {
 	</div>
 	<?php
 }
-function furniva_page_head( $title, $crumb_extra = '' ) {
-	return despace_page_head( $title, $crumb_extra );
-}
 
 /* ---------------------------------------------------------------- Shop filter sidebar (Scandinavian Editorial Luxury) */
 function despace_filter_sidebar() {
 	if ( ! function_exists( 'despace_wc_active' ) || ! despace_wc_active() ) {
-		if ( function_exists( 'furniva_wc_active' ) && ! furniva_wc_active() ) {
-			return;
-		}
+		return;
 	}
 
 	$default_cat_id = (int) get_option( 'default_product_cat', 0 );
@@ -155,7 +147,7 @@ function despace_filter_sidebar() {
 	$is_en           = function_exists( 'despace_is_english_mode' ) && despace_is_english_mode();
 	$exchange_rate   = 25000;
 	$currency_symbol = $is_en ? '$' : ( function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : '₫' );
-	$form_action     = function_exists( 'wc_get_page_permalink' ) ? furniva_url( wc_get_page_permalink( 'shop' ) ) : furniva_url( '/cua-hang/' );
+	$form_action     = function_exists( 'wc_get_page_permalink' ) ? despace_url( wc_get_page_permalink( 'shop' ) ) : despace_url( '/cua-hang/' );
 
 	$has_3d_count = function_exists( 'despace_get_3d_product_ids' ) ? count( despace_get_3d_product_ids() ) : 0;
 	$has_ar_count = function_exists( 'despace_get_ar_product_ids' ) ? count( despace_get_ar_product_ids() ) : 0;
@@ -176,28 +168,28 @@ function despace_filter_sidebar() {
 	$input_min_val  = '' !== $req_min ? ( $is_en ? (int) round( $req_min / $exchange_rate ) : $req_min ) : '';
 	$input_max_val  = '' !== $req_max ? ( $is_en ? (int) round( $req_max / $exchange_rate ) : $req_max ) : '';
 	?>
-	<aside class="f-filters ds-filter-sidebar" id="furniva-filters" aria-label="<?php echo esc_attr( furniva_t( 'Product filters', 'Bộ lọc sản phẩm' ) ); ?>">
+	<aside class="f-filters ds-filter-sidebar" id="despace-filters" aria-label="<?php echo esc_attr( despace_t( 'Product filters', 'Bộ lọc sản phẩm' ) ); ?>">
 		<div class="f-filters-header ds-filters-header">
 			<div class="f-filters-head-left ds-filters-head-title">
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-				<h3 class="f-filters-title"><?php echo esc_html( furniva_t( 'Product Filters', 'Bộ lọc sản phẩm' ) ); ?></h3>
+				<h3 class="f-filters-title"><?php echo esc_html( despace_t( 'Product Filters', 'Bộ lọc sản phẩm' ) ); ?></h3>
 			</div>
 			<div class="ds-filters-head-actions">
-				<button type="button" class="f-filter-reset-link" id="furniva-filter-clear-top"><?php echo esc_html( furniva_t( 'Reset', 'Đặt lại' ) ); ?></button>
-				<button type="button" class="f-filter-close-drawer" id="furniva-filter-close" aria-label="<?php echo esc_attr( furniva_t( 'Close filters', 'Đóng bộ lọc' ) ); ?>">✕</button>
+				<button type="button" class="f-filter-reset-link" id="despace-filter-clear-top"><?php echo esc_html( despace_t( 'Reset', 'Đặt lại' ) ); ?></button>
+				<button type="button" class="f-filter-close-drawer" id="despace-filter-close" aria-label="<?php echo esc_attr( despace_t( 'Close filters', 'Đóng bộ lọc' ) ); ?>">✕</button>
 			</div>
 		</div>
 
-		<form id="furniva-filter-form" method="get" action="<?php echo esc_url( $form_action ); ?>">
+		<form id="despace-filter-form" method="get" action="<?php echo esc_url( $form_action ); ?>">
 			<!-- Filter A: Danh mục -->
 			<details open class="f-filter-group ds-filter-group" data-filter-name="category">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Category', 'Danh mục' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Category', 'Danh mục' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
 					<?php foreach ( $cat_terms as $t ) :
-						$lbl = str_replace( 'Tủ ngăn kéo & Tủ Sideboard', 'Tủ ngăn kéo & Sideboard', furniva_term_label( $t->name, 'product_cat' ) );
+						$lbl = str_replace( 'Tủ ngăn kéo & Tủ Sideboard', 'Tủ ngăn kéo & Sideboard', despace_term_label( $t->name, 'product_cat' ) );
 					?>
 						<label class="f-filter-check">
 							<input type="checkbox" name="category" value="<?php echo esc_attr( $t->slug ); ?>" data-name="<?php echo esc_attr( $lbl ); ?>" />
@@ -211,7 +203,7 @@ function despace_filter_sidebar() {
 			<!-- Filter B: Khoảng giá (Dynamic Real DB Range Slider + VND Inputs) -->
 			<details open class="f-filter-group ds-filter-group" data-filter-name="price">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Price Range', 'Khoảng giá' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Price Range', 'Khoảng giá' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
@@ -224,17 +216,17 @@ function despace_filter_sidebar() {
 						<div class="ds-dual-range" id="ds-price-dual-range">
 							<div class="ds-dual-range__track"></div>
 							<div class="ds-dual-range__fill" id="ds-price-range-fill"></div>
-							<input type="range" id="f-price-range-min" class="ds-range-input ds-range-input--min" min="<?php echo esc_attr( $price_min_bound ); ?>" max="<?php echo esc_attr( $price_max_bound ); ?>" step="100000" value="<?php echo esc_attr( $slider_min_val ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Minimum price slider', 'Thanh trượt giá tối thiểu' ) ); ?>" />
-							<input type="range" id="f-price-range-max" class="ds-range-input ds-range-input--max" min="<?php echo esc_attr( $price_min_bound ); ?>" max="<?php echo esc_attr( $price_max_bound ); ?>" step="100000" value="<?php echo esc_attr( $slider_max_val ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Maximum price slider', 'Thanh trượt giá tối đa' ) ); ?>" />
+							<input type="range" id="f-price-range-min" class="ds-range-input ds-range-input--min" min="<?php echo esc_attr( $price_min_bound ); ?>" max="<?php echo esc_attr( $price_max_bound ); ?>" step="100000" value="<?php echo esc_attr( $slider_min_val ); ?>" aria-label="<?php echo esc_attr( despace_t( 'Minimum price slider', 'Thanh trượt giá tối thiểu' ) ); ?>" />
+							<input type="range" id="f-price-range-max" class="ds-range-input ds-range-input--max" min="<?php echo esc_attr( $price_min_bound ); ?>" max="<?php echo esc_attr( $price_max_bound ); ?>" step="100000" value="<?php echo esc_attr( $slider_max_val ); ?>" aria-label="<?php echo esc_attr( despace_t( 'Maximum price slider', 'Thanh trượt giá tối đa' ) ); ?>" />
 						</div>
 						<div class="ds-price-inputs">
 							<div class="ds-price-field">
-								<input type="number" name="price_min" id="f-price-min" min="<?php echo esc_attr( $disp_min_bound ); ?>" max="<?php echo esc_attr( $disp_max_bound ); ?>" step="<?php echo $is_en ? '1' : '100000'; ?>" value="<?php echo esc_attr( $input_min_val ); ?>" placeholder="<?php echo esc_attr( $is_en ? $disp_min_bound : number_format( $price_min_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Minimum price', 'Giá tối thiểu' ) ); ?>" />
+								<input type="number" name="price_min" id="f-price-min" min="<?php echo esc_attr( $disp_min_bound ); ?>" max="<?php echo esc_attr( $disp_max_bound ); ?>" step="<?php echo $is_en ? '1' : '100000'; ?>" value="<?php echo esc_attr( $input_min_val ); ?>" placeholder="<?php echo esc_attr( $is_en ? $disp_min_bound : number_format( $price_min_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( despace_t( 'Minimum price', 'Giá tối thiểu' ) ); ?>" />
 								<span class="ds-price-unit"><?php echo esc_html( $currency_symbol ); ?></span>
 							</div>
 							<span class="ds-price-sep">–</span>
 							<div class="ds-price-field">
-								<input type="number" name="price_max" id="f-price-max" min="<?php echo esc_attr( $disp_min_bound ); ?>" max="<?php echo esc_attr( $disp_max_bound ); ?>" step="<?php echo $is_en ? '1' : '100000'; ?>" value="<?php echo esc_attr( $input_max_val ); ?>" placeholder="<?php echo esc_attr( $is_en ? $disp_max_bound : number_format( $price_max_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( furniva_t( 'Maximum price', 'Giá tối đa' ) ); ?>" />
+								<input type="number" name="price_max" id="f-price-max" min="<?php echo esc_attr( $disp_min_bound ); ?>" max="<?php echo esc_attr( $disp_max_bound ); ?>" step="<?php echo $is_en ? '1' : '100000'; ?>" value="<?php echo esc_attr( $input_max_val ); ?>" placeholder="<?php echo esc_attr( $is_en ? $disp_max_bound : number_format( $price_max_bound, 0, ',', '.' ) ); ?>" aria-label="<?php echo esc_attr( despace_t( 'Maximum price', 'Giá tối đa' ) ); ?>" />
 								<span class="ds-price-unit"><?php echo esc_html( $currency_symbol ); ?></span>
 							</div>
 						</div>
@@ -246,7 +238,7 @@ function despace_filter_sidebar() {
 			<?php if ( ! empty( $colors ) ) : ?>
 			<details open class="f-filter-group ds-filter-group" data-filter-name="color">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Color & Wood Grain', 'Màu sắc & Vân gỗ' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Color & Wood Grain', 'Màu sắc & Vân gỗ' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
@@ -254,12 +246,12 @@ function despace_filter_sidebar() {
 						<?php
 						$swatch_limit = 7;
 						foreach ( $colors as $idx => $t ) :
-							$hex = furniva_color_hex( $t->slug );
+							$hex = despace_color_hex( $t->slug );
 							if ( '#a37b58' === $hex && ! empty( $t->name ) ) {
-								$hex = furniva_color_hex( $t->name );
+								$hex = despace_color_hex( $t->name );
 							}
 							$is_light = in_array( strtolower( $hex ), array( '#ffffff', '#fff', '#f8f6f0', '#f5f5f5' ), true ) || false !== stripos( $hex, '#ffffff' );
-							$color_lbl = furniva_term_label( $t->name, 'pa_color' );
+							$color_lbl = despace_term_label( $t->name, 'pa_color' );
 							$is_extra  = $idx >= $swatch_limit;
 						?>
 							<label class="ds-swatch-item <?php echo $is_extra ? 'is-extra-swatch' : ''; ?>" title="<?php echo esc_attr( $color_lbl . ' (' . (int) $t->count . ')' ); ?>" <?php echo $is_extra ? 'hidden' : ''; ?>>
@@ -269,7 +261,7 @@ function despace_filter_sidebar() {
 							</label>
 						<?php endforeach; ?>
 						<?php if ( count( $colors ) > $swatch_limit ) : ?>
-							<button type="button" class="ds-swatch-more-btn" id="ds-swatch-toggle-more" aria-expanded="false" title="<?php echo esc_attr( furniva_t( 'Show all finishes', 'Xem thêm màu vân gỗ' ) ); ?>">+</button>
+							<button type="button" class="ds-swatch-more-btn" id="ds-swatch-toggle-more" aria-expanded="false" title="<?php echo esc_attr( despace_t( 'Show all finishes', 'Xem thêm màu vân gỗ' ) ); ?>">+</button>
 						<?php endif; ?>
 					</div>
 					<div class="ds-swatch-selected-note" id="ds-swatch-selected-note" hidden></div>
@@ -281,7 +273,7 @@ function despace_filter_sidebar() {
 			<?php if ( ! empty( $material_groups ) ) : ?>
 			<details open class="f-filter-group ds-filter-group" data-filter-name="material_group">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Material', 'Chất liệu' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Material', 'Chất liệu' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
@@ -300,7 +292,7 @@ function despace_filter_sidebar() {
 			<?php if ( ! empty( $size_buckets ) ) : ?>
 			<details class="f-filter-group ds-filter-group" data-filter-name="size_bucket">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Dimensions', 'Kích thước' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Dimensions', 'Kích thước' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
@@ -319,7 +311,7 @@ function despace_filter_sidebar() {
 			<?php if ( ! empty( $room_spaces ) ) : ?>
 			<details class="f-filter-group ds-filter-group" data-filter-name="room">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Room Space', 'Không gian phù hợp' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Room Space', 'Không gian phù hợp' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
@@ -337,56 +329,56 @@ function despace_filter_sidebar() {
 			<!-- Filter G: Khuyến mãi & Trải nghiệm 3D / AR -->
 			<details class="f-filter-group ds-filter-group" data-filter-name="promotion">
 				<summary>
-					<span><?php echo esc_html( furniva_t( 'Offers & 3D / AR', 'Khuyến mãi & 3D / AR' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Offers & 3D / AR', 'Khuyến mãi & 3D / AR' ) ); ?></span>
 					<svg class="ds-acc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
 				</summary>
 				<div class="f-filter-body">
 					<?php if ( $onsale_count > 0 ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="availability" value="onsale" data-name="<?php echo esc_attr( furniva_t( 'On Sale', 'Đang giảm giá' ) ); ?>" />
-						<span class="ds-check-label"><?php echo esc_html( furniva_t( 'On Sale', 'Đang giảm giá' ) ); ?></span>
+						<input type="checkbox" name="availability" value="onsale" data-name="<?php echo esc_attr( despace_t( 'On Sale', 'Đang giảm giá' ) ); ?>" />
+						<span class="ds-check-label"><?php echo esc_html( despace_t( 'On Sale', 'Đang giảm giá' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $onsale_count; ?>)</span>
 					</label>
 					<?php endif; ?>
 					<?php if ( ! empty( $badge_counts['new'] ) ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="badge" value="new" data-name="<?php echo esc_attr( furniva_t( 'New Arrivals', 'Sản phẩm mới' ) ); ?>" />
-						<span class="ds-check-label"><?php echo esc_html( furniva_t( 'New Arrivals', 'Sản phẩm mới' ) ); ?></span>
+						<input type="checkbox" name="badge" value="new" data-name="<?php echo esc_attr( despace_t( 'New Arrivals', 'Sản phẩm mới' ) ); ?>" />
+						<span class="ds-check-label"><?php echo esc_html( despace_t( 'New Arrivals', 'Sản phẩm mới' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $badge_counts['new']; ?>)</span>
 					</label>
 					<?php endif; ?>
 					<?php if ( ! empty( $badge_counts['bestseller'] ) ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="badge" value="bestseller" data-name="<?php echo esc_attr( furniva_t( 'Best Sellers', 'Bán chạy' ) ); ?>" />
-						<span class="ds-check-label"><?php echo esc_html( furniva_t( 'Best Sellers', 'Bán chạy' ) ); ?></span>
+						<input type="checkbox" name="badge" value="bestseller" data-name="<?php echo esc_attr( despace_t( 'Best Sellers', 'Bán chạy' ) ); ?>" />
+						<span class="ds-check-label"><?php echo esc_html( despace_t( 'Best Sellers', 'Bán chạy' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $badge_counts['bestseller']; ?>)</span>
 					</label>
 					<?php endif; ?>
 					<?php if ( ! empty( $badge_counts['featured'] ) ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="badge" value="featured" data-name="<?php echo esc_attr( furniva_t( 'Featured', 'Sản phẩm nổi bật' ) ); ?>" />
-						<span class="ds-check-label"><?php echo esc_html( furniva_t( 'Featured', 'Sản phẩm nổi bật' ) ); ?></span>
+						<input type="checkbox" name="badge" value="featured" data-name="<?php echo esc_attr( despace_t( 'Featured', 'Sản phẩm nổi bật' ) ); ?>" />
+						<span class="ds-check-label"><?php echo esc_html( despace_t( 'Featured', 'Sản phẩm nổi bật' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $badge_counts['featured']; ?>)</span>
 					</label>
 					<?php endif; ?>
 					<?php if ( $has_3d_count > 0 ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="has_3d" value="yes" data-name="<?php echo esc_attr( furniva_t( '3D 360° View', 'Mô hình 3D 360°' ) ); ?>" />
-						<span class="ds-check-label"><?php echo esc_html( furniva_t( '3D Model 360°', 'Có mô hình 3D 360°' ) ); ?></span>
+						<input type="checkbox" name="has_3d" value="yes" data-name="<?php echo esc_attr( despace_t( '3D 360° View', 'Mô hình 3D 360°' ) ); ?>" />
+						<span class="ds-check-label"><?php echo esc_html( despace_t( '3D Model 360°', 'Có mô hình 3D 360°' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $has_3d_count; ?>)</span>
 					</label>
 					<?php endif; ?>
 					<?php if ( $has_ar_count > 0 ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="has_ar" value="yes" data-name="<?php echo esc_attr( furniva_t( 'AR Room 1:1', 'Đặt thử AR 1:1' ) ); ?>" />
-						<span class="ds-check-label"><?php echo esc_html( furniva_t( 'AR Room Preview 1:1', 'Hỗ trợ AR đặt phòng' ) ); ?></span>
+						<input type="checkbox" name="has_ar" value="yes" data-name="<?php echo esc_attr( despace_t( 'AR Room 1:1', 'Đặt thử AR 1:1' ) ); ?>" />
+						<span class="ds-check-label"><?php echo esc_html( despace_t( 'AR Room Preview 1:1', 'Hỗ trợ AR đặt phòng' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $has_ar_count; ?>)</span>
 					</label>
 					<?php endif; ?>
 					<?php if ( $seasonal_cfg && $winter_count > 0 ) : ?>
 					<label class="f-filter-check">
-						<input type="checkbox" name="collection" value="winter-atelier" data-name="<?php echo esc_attr( furniva_t( 'Winter Atelier', 'Winter Atelier' ) ); ?>" />
-						<span class="ds-check-label">❄ <?php echo esc_html( furniva_t( 'Winter Atelier Edit', 'Tuyển chọn Winter Atelier' ) ); ?></span>
+						<input type="checkbox" name="collection" value="winter-atelier" data-name="<?php echo esc_attr( despace_t( 'Winter Atelier', 'Winter Atelier' ) ); ?>" />
+						<span class="ds-check-label">❄ <?php echo esc_html( despace_t( 'Winter Atelier Edit', 'Tuyển chọn Winter Atelier' ) ); ?></span>
 						<span class="f-count">(<?php echo (int) $winter_count; ?>)</span>
 					</label>
 					<?php endif; ?>
@@ -394,17 +386,13 @@ function despace_filter_sidebar() {
 			</details>
 
 			<div class="f-filter-foot ds-filter-foot">
-				<button type="submit" class="f-filter-apply" id="furniva-filter-apply"><?php echo esc_html( furniva_t( 'Apply Filters', 'Áp dụng bộ lọc' ) ); ?></button>
-				<button type="button" class="f-filter-clear" id="furniva-filter-clear"><?php echo esc_html( furniva_t( 'Clear All', 'Xóa tất cả' ) ); ?></button>
+				<button type="submit" class="f-filter-apply" id="despace-filter-apply"><?php echo esc_html( despace_t( 'Apply Filters', 'Áp dụng bộ lọc' ) ); ?></button>
+				<button type="button" class="f-filter-clear" id="despace-filter-clear"><?php echo esc_html( despace_t( 'Clear All', 'Xóa tất cả' ) ); ?></button>
 			</div>
 		</form>
 	</aside>
-	<div class="f-filters-backdrop" id="furniva-filters-backdrop"></div>
+	<div class="f-filters-backdrop" id="despace-filters-backdrop"></div>
 	<?php
-}
-
-function furniva_filter_sidebar() {
-	return despace_filter_sidebar();
 }
 
 function despace_color_hex( $name_or_slug ) {
@@ -565,13 +553,9 @@ function despace_color_hex( $name_or_slug ) {
 	return '#a37b58';
 }
 
-function furniva_color_hex( $name_or_slug ) {
-	return despace_color_hex( $name_or_slug );
-}
-
 /* Price range from all published products (cached). */
 function despace_get_price_range_data() {
-	$cache = get_transient( 'despace_price_range' ) ?: get_transient( 'furniva_price_range' );
+	$cache = get_transient( 'despace_price_range' );
 	if ( $cache ) {
 		return $cache;
 	}
@@ -582,15 +566,11 @@ function despace_get_price_range_data() {
 	set_transient( 'despace_price_range', $data, HOUR_IN_SECONDS );
 	return $data;
 }
-function furniva_get_price_range_data() {
-	return despace_get_price_range_data();
-}
 if ( ! function_exists( 'wc_get_price_range_data' ) ) {
 	function wc_get_price_range_data() { return despace_get_price_range_data(); }
 }
 add_action( 'save_post_product', function () {
 	delete_transient( 'despace_price_range' );
-	delete_transient( 'furniva_price_range' );
 } );
 
 /**
@@ -626,19 +606,19 @@ function despace_category_mega_dropdown( $cat_slug ) {
 		return '';
 	}
 
-	$cat_url  = furniva_url( get_term_link( $term ) );
-	$cat_name = furniva_term_label( $term->name, 'product_cat' );
+	$cat_url  = despace_url( get_term_link( $term ) );
+	$cat_name = despace_term_label( $term->name, 'product_cat' );
 
 	ob_start();
 	?>
 	<div class="fv-subnav-mega" role="region" aria-label="<?php echo esc_attr( $cat_name ); ?>">
 		<div class="fv-subnav-mega__head">
 			<div>
-				<span class="fv-subnav-mega__tag">✦ <?php echo esc_html( furniva_t( 'Curated Highlights', 'Sản phẩm đề xuất hot' ) ); ?></span>
+				<span class="fv-subnav-mega__tag">✦ <?php echo esc_html( despace_t( 'Curated Highlights', 'Sản phẩm đề xuất hot' ) ); ?></span>
 				<h4 class="fv-subnav-mega__title"><?php echo esc_html( $cat_name ); ?></h4>
 			</div>
 			<a class="fv-subnav-mega__more" href="<?php echo esc_url( $cat_url ); ?>">
-				<span><?php echo esc_html( furniva_t( 'View collection', 'Xem tất cả' ) ); ?></span>
+				<span><?php echo esc_html( despace_t( 'View collection', 'Xem tất cả' ) ); ?></span>
 				<span aria-hidden="true">→</span>
 			</a>
 		</div>
@@ -648,15 +628,15 @@ function despace_category_mega_dropdown( $cat_slug ) {
 			foreach ( $products as $product ) :
 				$product_id = $product->get_id();
 				$image_url  = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' ) ?: wc_placeholder_img_src();
-				$title      = furniva_translate_product_title( $product->get_name(), $product );
+				$title      = despace_translate_product_title( $product->get_name(), $product );
 				$price_html = $product->get_price_html();
 				$is_badge   = ( 0 === $idx ) && ( $product->is_featured() || $product->get_total_sales() > 0 );
 			?>
-				<a class="fv-mega-product-card" href="<?php echo esc_url( furniva_url( get_permalink( $product_id ) ) ); ?>" data-skeleton-route="pdp">
+				<a class="fv-mega-product-card" href="<?php echo esc_url( despace_url( get_permalink( $product_id ) ) ); ?>" data-skeleton-route="pdp">
 					<div class="fv-mega-product-card__thumb">
 						<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" width="96" height="96" loading="lazy" fetchpriority="low" decoding="async" />
 						<?php if ( $is_badge ) : ?>
-							<span class="fv-mega-product-card__badge"><?php echo esc_html( furniva_t( 'Top Pick', 'Bán chạy' ) ); ?></span>
+							<span class="fv-mega-product-card__badge"><?php echo esc_html( despace_t( 'Top Pick', 'Bán chạy' ) ); ?></span>
 						<?php endif; ?>
 					</div>
 					<div class="fv-mega-product-card__info">
@@ -686,7 +666,4 @@ add_action( 'edited_product_cat', 'despace_flush_mega_dropdown_cache' );
 add_action( 'created_product_cat', 'despace_flush_mega_dropdown_cache' );
 add_action( 'delete_product_cat', 'despace_flush_mega_dropdown_cache' );
 
-function furniva_category_mega_dropdown( $cat_slug ) {
-	return despace_category_mega_dropdown( $cat_slug );
-}
 

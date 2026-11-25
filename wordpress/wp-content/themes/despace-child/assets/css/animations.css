@@ -526,16 +526,16 @@ a:not(.f-btn):not(.f-cta):not(.button):not(.skip-link) {
    6. Toast Notifications Animation
    ============================================================ */
 
-.furniva-toast,
-#furniva-toast,
+.despace-toast,
+#despace-toast,
 .woocommerce-message,
 .woocommerce-error,
 .woocommerce-info {
     animation: fv-slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.furniva-toast.hide,
-#furniva-toast.hide {
+.despace-toast.hide,
+#despace-toast.hide {
     animation: fv-slideOutRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 

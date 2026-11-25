@@ -32,12 +32,12 @@
 
             // Navigation
             '.fv-burger svg': 'Open menu',
-            '#furniva-burger svg': 'Open navigation menu',
+            '#despace-burger svg': 'Open navigation menu',
 
             // Close buttons
             '.f-drawer-close svg': 'Close drawer',
             '.ax-drawer-close svg': 'Close panel',
-            '.furniva-drawer-close svg': 'Close panel',
+            '.despace-drawer-close svg': 'Close panel',
 
             // Search
             '.fv-search-glyph': 'Search',
@@ -315,7 +315,7 @@
                 }
 
                 // Close filter drawer
-                const filter = document.querySelector('#furniva-filters.open, .f-filter-drawer.is-open, .ax-filter-drawer.is-open');
+                const filter = document.querySelector('#despace-filters.open, .f-filter-drawer.is-open, .ax-filter-drawer.is-open');
                 if (filter) {
                     filter.classList.remove('is-open', 'open');
                 }
@@ -344,7 +344,7 @@
         });
 
         // Tab trap across all storefront drawers and modals (skipping disabled/hidden elements)
-        const modalSelector = '.ax-drawer, .f-cart-drawer, .fancybox-modal, #ax-room-visualizer-modal, #axAuthGateModal, #despace-3d-modal, #furniva-filters, #ax-chat-panel';
+        const modalSelector = '.ax-drawer, .f-cart-drawer, .fancybox-modal, #ax-room-visualizer-modal, #axAuthGateModal, #despace-3d-modal, #despace-filters, #ax-chat-panel';
         document.querySelectorAll(modalSelector).forEach(modal => {
             modal.addEventListener('keydown', function(e) {
                 if (e.key !== 'Tab') return;
@@ -384,7 +384,7 @@
     }
 
     // Make announce globally available
-    window.furnivaAnnounce = announce;
+    window.despaceAnnounce = announce;
 
     /* ============================================================
        8. Reduced Motion Detection

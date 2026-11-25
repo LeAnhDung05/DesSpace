@@ -525,13 +525,13 @@ a:not(.f-btn):not(.ax-btn):not(.button):not(.no-underline):not(.skip-link):not(.
 }
 
 .f-toast,
-#furniva-toast,
+#despace-toast,
 .ax-toast {
     animation: f-slideInRight 0.4s ease-out;
 }
 
 .f-toast.hide,
-#furniva-toast.hide,
+#despace-toast.hide,
 .ax-toast.hide {
     animation: f-slideOutRight 0.3s ease-out forwards;
 }

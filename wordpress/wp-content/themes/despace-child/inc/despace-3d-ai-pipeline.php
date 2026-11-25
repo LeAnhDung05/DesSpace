@@ -27,28 +27,28 @@ add_action( 'admin_enqueue_scripts', function( $hook ) {
  */
 add_action( 'add_meta_boxes', function() {
 	add_meta_box(
-		'axgnud_3d_ai_metabox',
+		'despace_3d_ai_metabox',
 		'DeSpace Studio — Quản Lý Mô Hình 3D & Augmented Reality (AR)',
-		'axgnud_render_3d_metabox_html',
+		'despace_render_3d_metabox_html',
 		'product',
 		'normal',
 		'high'
 	);
 } );
 
-function axgnud_render_3d_metabox_html( $post ) {
+function despace_render_3d_metabox_html( $post ) {
 	if ( ! current_user_can( 'edit_products' ) ) {
 		echo '<p>Bạn không có quyền chỉnh sửa thông tin 3D của sản phẩm.</p>';
 		return;
 	}
 
-	wp_nonce_field( 'axgnud_save_3d_meta', 'axgnud_3d_nonce' );
+	wp_nonce_field( 'despace_save_3d_meta', 'despace_3d_nonce' );
 	
-	$glb_url   = get_post_meta( $post->ID, '_axgnud_model_glb', true )
+	$glb_url   = get_post_meta( $post->ID, '_despace_model_glb', true )
 		?: get_post_meta( $post->ID, '_glb_file', true )
 		?: get_post_meta( $post->ID, '_ar_glb_url', true )
 		?: get_post_meta( $post->ID, '_model_3d', true );
-	$usdz_url  = get_post_meta( $post->ID, '_axgnud_model_usdz', true )
+	$usdz_url  = get_post_meta( $post->ID, '_despace_model_usdz', true )
 		?: get_post_meta( $post->ID, '_usdz_file', true )
 		?: get_post_meta( $post->ID, '_ar_usdz_url', true );
 	
@@ -65,7 +65,7 @@ function axgnud_render_3d_metabox_html( $post ) {
 		$ar_enabled = ! empty( $glb_url ) ? 'yes' : 'no';
 	}
 	
-	$model_status = get_post_meta( $post->ID, '_axgnud_3d_status', true ) ?: ( ! empty( $glb_url ) ? 'published' : 'draft' );
+	$model_status = get_post_meta( $post->ID, '_despace_3d_status', true ) ?: ( ! empty( $glb_url ) ? 'published' : 'draft' );
 	
 	$width  = get_post_meta( $post->ID, '_width', true );
 	$depth  = get_post_meta( $post->ID, '_length', true );
@@ -81,10 +81,10 @@ function axgnud_render_3d_metabox_html( $post ) {
 		<table class="form-table" style="margin-top:0;">
 			<!-- GLB File -->
 			<tr>
-				<th style="width:220px;"><label for="axgnud_model_glb"><strong>File 3D Model (.GLB)</strong></label></th>
+				<th style="width:220px;"><label for="despace_model_glb"><strong>File 3D Model (.GLB)</strong></label></th>
 				<td>
-					<input type="text" id="axgnud_model_glb" name="axgnud_model_glb" value="<?php echo esc_attr( $glb_url ); ?>" class="regular-text" style="width:70%;" placeholder="/wp-content/uploads/3d/AXG-METRO-001/model.glb" />
-					<button type="button" class="button" id="axgnud_upload_glb_btn">📁 Chọn / Tải file .GLB</button>
+					<input type="text" id="despace_model_glb" name="despace_model_glb" value="<?php echo esc_attr( $glb_url ); ?>" class="regular-text" style="width:70%;" placeholder="/wp-content/uploads/3d/AXG-METRO-001/model.glb" />
+					<button type="button" class="button" id="despace_upload_glb_btn">📁 Chọn / Tải file .GLB</button>
 					<p class="description" style="margin-top:4px;">
 						Định dạng chuẩn WebGL &amp; Android Scene Viewer / WebXR. Đường dẫn tương đối hoặc URL tuyệt đối.
 					</p>
@@ -93,10 +93,10 @@ function axgnud_render_3d_metabox_html( $post ) {
 
 			<!-- USDZ File -->
 			<tr>
-				<th><label for="axgnud_model_usdz"><strong>File Apple AR (.USDZ)</strong></label></th>
+				<th><label for="despace_model_usdz"><strong>File Apple AR (.USDZ)</strong></label></th>
 				<td>
-					<input type="text" id="axgnud_model_usdz" name="axgnud_model_usdz" value="<?php echo esc_attr( $usdz_url ); ?>" class="regular-text" style="width:70%;" placeholder="/wp-content/uploads/3d/AXG-METRO-001/model.usdz" />
-					<button type="button" class="button" id="axgnud_upload_usdz_btn">📁 Chọn / Tải file .USDZ</button>
+					<input type="text" id="despace_model_usdz" name="despace_model_usdz" value="<?php echo esc_attr( $usdz_url ); ?>" class="regular-text" style="width:70%;" placeholder="/wp-content/uploads/3d/AXG-METRO-001/model.usdz" />
+					<button type="button" class="button" id="despace_upload_usdz_btn">📁 Chọn / Tải file .USDZ</button>
 					<p class="description" style="margin-top:4px;">
 						Định dạng dành riêng cho Apple AR Quick Look trên iPhone / iPad (Safari).
 					</p>
@@ -110,15 +110,15 @@ function axgnud_render_3d_metabox_html( $post ) {
 					<div style="display:flex; gap:16px; align-items:center;">
 						<div>
 							<label style="font-size:12px; color:#69645D;">Chiều Rộng (W):</label><br>
-							<input type="number" step="any" name="axgnud_dim_width" value="<?php echo esc_attr( $width ); ?>" style="width:90px;" placeholder="114" /> cm
+							<input type="number" step="any" name="despace_dim_width" value="<?php echo esc_attr( $width ); ?>" style="width:90px;" placeholder="114" /> cm
 						</div>
 						<div>
 							<label style="font-size:12px; color:#69645D;">Chiều Sâu (D):</label><br>
-							<input type="number" step="any" name="axgnud_dim_depth" value="<?php echo esc_attr( $depth ); ?>" style="width:90px;" placeholder="33" /> cm
+							<input type="number" step="any" name="despace_dim_depth" value="<?php echo esc_attr( $depth ); ?>" style="width:90px;" placeholder="33" /> cm
 						</div>
 						<div>
 							<label style="font-size:12px; color:#69645D;">Chiều Cao (H):</label><br>
-							<input type="number" step="any" name="axgnud_dim_height" value="<?php echo esc_attr( $height ); ?>" style="width:90px;" placeholder="76" /> cm
+							<input type="number" step="any" name="despace_dim_height" value="<?php echo esc_attr( $height ); ?>" style="width:90px;" placeholder="76" /> cm
 						</div>
 					</div>
 					<p class="description" style="margin-top:4px;">
@@ -132,13 +132,13 @@ function axgnud_render_3d_metabox_html( $post ) {
 				<th><strong>Cấu Hình Kích Hoạt</strong></th>
 				<td>
 					<label style="margin-right:24px;">
-						<input type="checkbox" name="axgnud_ar_enabled" value="yes" <?php checked( $ar_enabled, 'yes' ); ?> />
+						<input type="checkbox" name="despace_ar_enabled" value="yes" <?php checked( $ar_enabled, 'yes' ); ?> />
 						<strong>Bật chức năng AR (Xem trong phòng)</strong>
 					</label>
 
 					<label style="margin-left:12px;">
 						<strong>Trạng thái Model:</strong>
-						<select name="axgnud_model_status" style="margin-left:6px;">
+						<select name="despace_model_status" style="margin-left:6px;">
 							<option value="published" <?php selected( $model_status, 'published' ); ?>>✓ Đã xuất bản (Published)</option>
 							<option value="draft" <?php selected( $model_status, 'draft' ); ?>>⏳ Đang hoàn thiện (Draft / Coming Soon)</option>
 							<option value="disabled" <?php selected( $model_status, 'disabled' ); ?>>✕ Tắt hiển thị (Disabled)</option>
@@ -173,23 +173,23 @@ function axgnud_render_3d_metabox_html( $post ) {
 	<script>
 	jQuery(function($){
 		// Upload GLB handler
-		$('#axgnud_upload_glb_btn').on('click', function(e){
+		$('#despace_upload_glb_btn').on('click', function(e){
 			e.preventDefault();
 			var frame = wp.media({ title: 'Chọn hoặc tải lên file 3D Model (.GLB)', multiple: false });
 			frame.on('select', function(){
 				var attachment = frame.state().get('selection').first().toJSON();
-				$('#axgnud_model_glb').val(attachment.url);
+				$('#despace_model_glb').val(attachment.url);
 			});
 			frame.open();
 		});
 
 		// Upload USDZ handler
-		$('#axgnud_upload_usdz_btn').on('click', function(e){
+		$('#despace_upload_usdz_btn').on('click', function(e){
 			e.preventDefault();
 			var frame = wp.media({ title: 'Chọn hoặc tải lên file Apple AR (.USDZ)', multiple: false });
 			frame.on('select', function(){
 				var attachment = frame.state().get('selection').first().toJSON();
-				$('#axgnud_model_usdz').val(attachment.url);
+				$('#despace_model_usdz').val(attachment.url);
 			});
 			frame.open();
 		});
@@ -202,46 +202,46 @@ add_action( 'save_post_product', function( $post_id ) {
 	if ( ! current_user_can( 'edit_products' ) ) {
 		return;
 	}
-	if ( ! isset( $_POST['axgnud_3d_nonce'] ) || ! wp_verify_nonce( $_POST['axgnud_3d_nonce'], 'axgnud_save_3d_meta' ) ) {
+	if ( ! isset( $_POST['despace_3d_nonce'] ) || ! wp_verify_nonce( $_POST['despace_3d_nonce'], 'despace_save_3d_meta' ) ) {
 		return;
 	}
 
-	if ( isset( $_POST['axgnud_model_glb'] ) ) {
-		$glb = sanitize_text_field( wp_unslash( $_POST['axgnud_model_glb'] ) );
+	if ( isset( $_POST['despace_model_glb'] ) ) {
+		$glb = sanitize_text_field( wp_unslash( $_POST['despace_model_glb'] ) );
 		// Discard fake models
 		if ( strpos( $glb, 'GlamVelvetSofa' ) !== false || strpos( $glb, 'SheenChair' ) !== false ) {
 			$glb = '';
 		}
-		update_post_meta( $post_id, '_axgnud_model_glb', $glb );
+		update_post_meta( $post_id, '_despace_model_glb', $glb );
 	}
 
-	if ( isset( $_POST['axgnud_model_usdz'] ) ) {
-		$usdz = sanitize_text_field( wp_unslash( $_POST['axgnud_model_usdz'] ) );
+	if ( isset( $_POST['despace_model_usdz'] ) ) {
+		$usdz = sanitize_text_field( wp_unslash( $_POST['despace_model_usdz'] ) );
 		if ( strpos( $usdz, 'GlamVelvetSofa' ) !== false || strpos( $usdz, 'SheenChair' ) !== false ) {
 			$usdz = '';
 		}
-		update_post_meta( $post_id, '_axgnud_model_usdz', $usdz );
+		update_post_meta( $post_id, '_despace_model_usdz', $usdz );
 	}
 
-	$ar_enabled = isset( $_POST['axgnud_ar_enabled'] ) ? 'yes' : 'no';
+	$ar_enabled = isset( $_POST['despace_ar_enabled'] ) ? 'yes' : 'no';
 	update_post_meta( $post_id, '_ar_enabled', $ar_enabled );
 
-	if ( isset( $_POST['axgnud_model_status'] ) ) {
-		update_post_meta( $post_id, '_axgnud_3d_status', sanitize_text_field( $_POST['axgnud_model_status'] ) );
+	if ( isset( $_POST['despace_model_status'] ) ) {
+		update_post_meta( $post_id, '_despace_3d_status', sanitize_text_field( $_POST['despace_model_status'] ) );
 	}
 
-	if ( isset( $_POST['axgnud_dim_width'] ) && '' !== $_POST['axgnud_dim_width'] ) {
-		update_post_meta( $post_id, '_width', wc_clean( $_POST['axgnud_dim_width'] ) );
+	if ( isset( $_POST['despace_dim_width'] ) && '' !== $_POST['despace_dim_width'] ) {
+		update_post_meta( $post_id, '_width', wc_clean( $_POST['despace_dim_width'] ) );
 	}
-	if ( isset( $_POST['axgnud_dim_depth'] ) && '' !== $_POST['axgnud_dim_depth'] ) {
-		update_post_meta( $post_id, '_length', wc_clean( $_POST['axgnud_dim_depth'] ) );
+	if ( isset( $_POST['despace_dim_depth'] ) && '' !== $_POST['despace_dim_depth'] ) {
+		update_post_meta( $post_id, '_length', wc_clean( $_POST['despace_dim_depth'] ) );
 	}
-	if ( isset( $_POST['axgnud_dim_height'] ) && '' !== $_POST['axgnud_dim_height'] ) {
-		update_post_meta( $post_id, '_height', wc_clean( $_POST['axgnud_dim_height'] ) );
+	if ( isset( $_POST['despace_dim_height'] ) && '' !== $_POST['despace_dim_height'] ) {
+		update_post_meta( $post_id, '_height', wc_clean( $_POST['despace_dim_height'] ) );
 	}
 
-	if ( isset( $_POST['axgnud_fal_api_key'] ) && current_user_can( 'manage_options' ) ) {
-		update_option( 'axgnud_fal_api_key', sanitize_text_field( wp_unslash( $_POST['axgnud_fal_api_key'] ) ) );
+	if ( isset( $_POST['despace_fal_api_key'] ) && current_user_can( 'manage_options' ) ) {
+		update_option( 'despace_fal_api_key', sanitize_text_field( wp_unslash( $_POST['despace_fal_api_key'] ) ) );
 	}
 } );
 
@@ -256,19 +256,19 @@ add_action( 'admin_menu', function() {
 		'DeSpace 3D AI Settings',
 		'DeSpace 3D AI',
 		'manage_options',
-		'axgnud-3d-ai-settings',
-		'axgnud_3d_ai_settings_page'
+		'despace-3d-ai-settings',
+		'despace_3d_ai_settings_page'
 	);
 } );
 
-function axgnud_3d_ai_settings_page( $embedded = false ) {
+function despace_3d_ai_settings_page( $embedded = false ) {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'Bạn không có quyền truy cập trang cài đặt này.', 403 );
 	}
-	if ( isset( $_POST['axgnud_save_settings_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['axgnud_save_settings_nonce'] ) ), 'axgnud_save_settings' ) ) {
+	if ( isset( $_POST['despace_save_settings_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['despace_save_settings_nonce'] ) ), 'despace_save_settings' ) ) {
 		$key_fields = array(
 			'despace_gemini_api_key' => 'clear_gemini_key',
-			'axgnud_fal_api_key'     => 'clear_fal_key',
+			'despace_fal_api_key'     => 'clear_fal_key',
 			'despace_tripo_api_key'  => 'clear_tripo_key',
 		);
 		foreach ( $key_fields as $opt_name => $clear_flag ) {
@@ -281,7 +281,7 @@ function axgnud_3d_ai_settings_page( $embedded = false ) {
 		echo '<div class="notice notice-success is-dismissible" style="margin:0 0 18px;"><p>Đã lưu cấu hình AI Concierge &amp; Cloud 3D thành công.</p></div>';
 	}
 	$gemini_key = get_option( 'despace_gemini_api_key', '' );
-	$fal_key    = get_option( 'axgnud_fal_api_key', '' );
+	$fal_key    = get_option( 'despace_fal_api_key', '' );
 	$tripo_key  = get_option( 'despace_tripo_api_key', '' );
 	?>
 	<?php if ( ! $embedded ) : ?>
@@ -298,7 +298,7 @@ function axgnud_3d_ai_settings_page( $embedded = false ) {
 		</div>
 	<?php endif; ?>
 		<form method="post" action="">
-			<?php wp_nonce_field( 'axgnud_save_settings', 'axgnud_save_settings_nonce' ); ?>
+			<?php wp_nonce_field( 'despace_save_settings', 'despace_save_settings_nonce' ); ?>
 			<table class="form-table">
 				<tr>
 					<th><label for="despace_gemini_api_key">Google Gemini API Key (2.5 Flash)</label></th>
@@ -311,9 +311,9 @@ function axgnud_3d_ai_settings_page( $embedded = false ) {
 					</td>
 				</tr>
 				<tr>
-					<th><label for="axgnud_fal_api_key">Fal.ai API Key (Trellis Image-to-3D)</label></th>
+					<th><label for="despace_fal_api_key">Fal.ai API Key (Trellis Image-to-3D)</label></th>
 					<td>
-						<input type="password" name="axgnud_fal_api_key" id="axgnud_fal_api_key" value="" placeholder="<?php echo ! empty( $fal_key ) ? '•••••••••••••••• (Đã lưu — nhập mới để thay đổi)' : 'Nhập FAL_KEY...'; ?>" class="regular-text" autocomplete="off" />
+						<input type="password" name="despace_fal_api_key" id="despace_fal_api_key" value="" placeholder="<?php echo ! empty( $fal_key ) ? '•••••••••••••••• (Đã lưu — nhập mới để thay đổi)' : 'Nhập FAL_KEY...'; ?>" class="regular-text" autocomplete="off" />
 						<?php if ( ! empty( $fal_key ) ) : ?>
 							<label style="margin-left:10px;"><input type="checkbox" name="clear_fal_key" value="1" /> Xóa khóa đã lưu</label>
 						<?php endif; ?>
@@ -344,8 +344,8 @@ function axgnud_3d_ai_settings_page( $embedded = false ) {
 /**
  * 4. AJAX Endpoint gọi AI Image-to-3D (Fal.ai Trellis) và tải file .glb về WordPress
  */
-add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
-	check_ajax_referer( 'axgnud_ai_3d_ajax', 'nonce' );
+add_action( 'wp_ajax_despace_generate_3d_model', function() {
+	check_ajax_referer( 'despace_ai_3d_ajax', 'nonce' );
 	if ( ! current_user_can( 'edit_products' ) && ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_despace_3d' ) ) {
 		wp_send_json_error( array( 'message' => 'Bạn không có quyền thực hiện thao tác này.' ), 403 );
 	}
@@ -360,10 +360,10 @@ add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
 	$api_key = '';
 	if ( current_user_can( 'manage_options' ) && ! empty( $_POST['api_key'] ) ) {
 		$api_key = sanitize_text_field( wp_unslash( $_POST['api_key'] ) );
-		update_option( 'axgnud_fal_api_key', $api_key );
+		update_option( 'despace_fal_api_key', $api_key );
 	}
 	if ( '' === $api_key ) {
-		$api_key = (string) get_option( 'axgnud_fal_api_key', '' );
+		$api_key = (string) get_option( 'despace_fal_api_key', '' );
 	}
 
 	$thumb_id  = (int) get_post_thumbnail_id( $product_id );
@@ -373,7 +373,7 @@ add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
 	}
 
 	if ( empty( $api_key ) ) {
-		update_post_meta( $product_id, '_axgnud_3d_status', 'procedural_3d_active' );
+		update_post_meta( $product_id, '_despace_3d_status', 'procedural_3d_active' );
 		wp_send_json_error( array( 'message' => 'Chưa nhập FAL_KEY: Đang dùng chế độ DeSpace Parametric PBR 3D + 64-byte USDZ tự động.' ) );
 	}
 
@@ -452,7 +452,7 @@ add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
 		wp_send_json_error( array( 'message' => 'Tệp tải về không phải định dạng nhị phân glTF (.glb) hợp lệ.' ), 400 );
 	}
 
-	$tmp = wp_tempnam( 'axgnud-3d-product-' . $product_id . '.glb' );
+	$tmp = wp_tempnam( 'despace-3d-product-' . $product_id . '.glb' );
 	if ( ! $tmp || false === file_put_contents( $tmp, $glb_bytes ) ) {
 		if ( $tmp ) {
 			@unlink( $tmp );
@@ -461,7 +461,7 @@ add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
 	}
 
 	$file_array = array(
-		'name'     => 'axgnud-3d-product-' . $product_id . '.glb',
+		'name'     => 'despace-3d-product-' . $product_id . '.glb',
 		'tmp_name' => $tmp,
 	);
 	$attach_id  = media_handle_sideload( $file_array, $product_id );
@@ -471,9 +471,9 @@ add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
 	}
 
 	$local_glb_url = wp_get_attachment_url( $attach_id );
-	update_post_meta( $product_id, '_axgnud_model_glb', esc_url_raw( $local_glb_url ) );
 	update_post_meta( $product_id, '_despace_model_glb', esc_url_raw( $local_glb_url ) );
-	update_post_meta( $product_id, '_axgnud_3d_status', 'ai_glb_ready' );
+	update_post_meta( $product_id, '_despace_model_glb', esc_url_raw( $local_glb_url ) );
+	update_post_meta( $product_id, '_despace_3d_status', 'ai_glb_ready' );
 
 	wp_send_json_success( array( 'glb_url' => $local_glb_url ) );
 } );
@@ -491,10 +491,8 @@ function despace_get_product_3d_data( $product_id ) {
 	$glb_url  = '';
 	$usdz_url = '';
 
-	// 1. First priority: Check centralized wp_despace_product_3d_models (and fallback to wp_axgnud_product_3d_models)
-	$table_despace = $wpdb->prefix . 'despace_product_3d_models';
-	$table_axgnud  = $wpdb->prefix . 'axgnud_product_3d_models';
-	$target_table  = ( $wpdb->get_var( "SHOW TABLES LIKE '$table_despace'" ) === $table_despace ) ? $table_despace : $table_axgnud;
+	// 1. First priority: Check centralized wp_despace_product_3d_models
+	$target_table = $wpdb->prefix . 'despace_product_3d_models';
 	if ( $wpdb->get_var( "SHOW TABLES LIKE '$target_table'" ) === $target_table ) {
 		$db_model = $wpdb->get_row( $wpdb->prepare( "SELECT glb_url, usdz_url, ar_enabled, model_status FROM $target_table WHERE product_id = %d LIMIT 1", $product_id ) );
 		if ( $db_model && $db_model->model_status === 'published' && ! empty( $db_model->glb_url ) ) {
@@ -506,7 +504,6 @@ function despace_get_product_3d_data( $product_id ) {
 	// 2. Fallback: Check postmeta keys
 	if ( empty( $glb_url ) ) {
 		$glb_url = get_post_meta( $product_id, '_despace_model_glb', true )
-			?: get_post_meta( $product_id, '_axgnud_model_glb', true )
 			?: get_post_meta( $product_id, '_ax_model_glb_url', true )
 			?: get_post_meta( $product_id, '_glb_file', true )
 			?: get_post_meta( $product_id, '_ar_glb_url', true )
@@ -519,7 +516,6 @@ function despace_get_product_3d_data( $product_id ) {
 
 	if ( empty( $usdz_url ) ) {
 		$usdz_url = get_post_meta( $product_id, '_despace_model_usdz', true )
-			?: get_post_meta( $product_id, '_axgnud_model_usdz', true )
 			?: get_post_meta( $product_id, '_ax_model_usdz_url', true )
 			?: get_post_meta( $product_id, '_usdz_file', true )
 			?: get_post_meta( $product_id, '_ar_usdz_url', true )
@@ -634,6 +630,3 @@ function despace_get_product_3d_data( $product_id ) {
 	);
 }
 
-function axgnud_get_product_3d_data( $product_id ) {
-	return despace_get_product_3d_data( $product_id );
-}

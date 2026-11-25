@@ -38,22 +38,22 @@ $shop_url = wc_get_page_permalink( 'shop' );
     <section class="ax-wishlist-hero">
         <div class="ax-container">
             <nav class="ax-breadcrumb">
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( furniva_t( 'Home', 'Trang chủ' ) ); ?></a>
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( despace_t( 'Home', 'Trang chủ' ) ); ?></a>
                 <span>/</span>
-                <span><?php echo esc_html( furniva_t( 'Wishlist', 'Danh sách yêu thích' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'Wishlist', 'Danh sách yêu thích' ) ); ?></span>
             </nav>
 
             <h1 class="ax-wishlist-title">
                 <span class="ax-title-icon">♥</span>
-                <?php echo esc_html( furniva_t( 'My Wishlist', 'Danh sách yêu thích' ) ); ?>
+                <?php echo esc_html( despace_t( 'My Wishlist', 'Danh sách yêu thích' ) ); ?>
             </h1>
             <p class="ax-wishlist-subtitle" id="axWishlistSubtitle">
                 <?php
                 $count = is_array( $wishlist_items ) ? count( $wishlist_items ) : 0;
-                if ( function_exists( 'furniva_is_vi' ) && furniva_is_vi() ) {
+                if ( function_exists( 'despace_is_vi' ) && despace_is_vi() ) {
                     printf( '%d sản phẩm đã lưu', $count );
                 } else {
-                    printf( esc_html( _n( '%d item saved for later', '%d items saved for later', $count, 'furniva' ) ), $count );
+                    printf( esc_html( _n( '%d item saved for later', '%d items saved for later', $count, 'despace' ) ), $count );
                 }
                 ?>
             </p>
@@ -63,12 +63,12 @@ $shop_url = wc_get_page_permalink( 'shop' );
     <div class="ax-container">
         <?php if ( ! is_user_logged_in() ) : ?>
             <div class="ax-wishlist-guest-notice" style="background:#ffffff; border:1px solid #e9e4dc; border-radius:14px; padding:28px 24px; margin:30px 0; text-align:center; box-shadow:0 4px 18px rgba(0,0,0,0.04);">
-                <span style="display:inline-block; font-size:11px; font-weight:700; color:#c9933f; letter-spacing:0.8px; margin-bottom:8px;">✦ <?php echo esc_html( furniva_t( 'DeSpace PRIVILEGE CLUB', 'ĐẶC QUYỀN HỘI VIÊN' ) ); ?></span>
-                <h3 style="font-family:'Newsreader',serif; font-size:23px; color:#191715; margin:0 0 10px;"><?php echo esc_html( furniva_t( 'Sign in to sync your wishlist across all devices', 'Đăng nhập để lưu và đồng bộ danh sách yêu thích trên mọi thiết bị' ) ); ?></h3>
-                <p style="font-size:14px; color:#6a645d; margin:0 0 18px; max-width:620px; margin-left:auto; margin-right:auto;"><?php echo esc_html( furniva_t( 'Save your bespoke architectural furniture pieces and receive real-time updates when prices change or stock runs low.', 'Lưu giữ những tác phẩm nội thất yêu thích, nhận thông báo ưu đãi độc quyền và bảo lưu danh mục thiết kế riêng của bạn.' ) ); ?></p>
+                <span style="display:inline-block; font-size:11px; font-weight:700; color:#c9933f; letter-spacing:0.8px; margin-bottom:8px;">✦ <?php echo esc_html( despace_t( 'DeSpace PRIVILEGE CLUB', 'ĐẶC QUYỀN HỘI VIÊN' ) ); ?></span>
+                <h3 style="font-family:'Newsreader',serif; font-size:23px; color:#191715; margin:0 0 10px;"><?php echo esc_html( despace_t( 'Sign in to sync your wishlist across all devices', 'Đăng nhập để lưu và đồng bộ danh sách yêu thích trên mọi thiết bị' ) ); ?></h3>
+                <p style="font-size:14px; color:#6a645d; margin:0 0 18px; max-width:620px; margin-left:auto; margin-right:auto;"><?php echo esc_html( despace_t( 'Save your bespoke architectural furniture pieces and receive real-time updates when prices change or stock runs low.', 'Lưu giữ những tác phẩm nội thất yêu thích, nhận thông báo ưu đãi độc quyền và bảo lưu danh mục thiết kế riêng của bạn.' ) ); ?></p>
                 <div style="display:inline-flex; gap:12px; flex-wrap:wrap; justify-content:center;">
-                    <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'login', 'redirect_to' => urlencode( get_permalink() ) ), wc_get_page_permalink( 'myaccount' ) ) ); ?>" style="display:inline-flex; align-items:center; height:42px; padding:0 24px; background:#191715; color:#fff; border-radius:8px; font-size:13.5px; font-weight:600; text-decoration:none;"><?php echo esc_html( furniva_t( 'Sign In', 'Đăng nhập ngay' ) ); ?></a>
-                    <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'register', 'redirect_to' => urlencode( get_permalink() ) ), wc_get_page_permalink( 'myaccount' ) ) ); ?>" style="display:inline-flex; align-items:center; height:42px; padding:0 24px; background:#fff; color:#191715; border:1px solid #dcd7ce; border-radius:8px; font-size:13.5px; font-weight:600; text-decoration:none;"><?php echo esc_html( furniva_t( 'Create Account (10% Off)', 'Đăng ký thành viên (Giảm 10%)' ) ); ?></a>
+                    <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'login', 'redirect_to' => urlencode( get_permalink() ) ), wc_get_page_permalink( 'myaccount' ) ) ); ?>" style="display:inline-flex; align-items:center; height:42px; padding:0 24px; background:#191715; color:#fff; border-radius:8px; font-size:13.5px; font-weight:600; text-decoration:none;"><?php echo esc_html( despace_t( 'Sign In', 'Đăng nhập ngay' ) ); ?></a>
+                    <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'register', 'redirect_to' => urlencode( get_permalink() ) ), wc_get_page_permalink( 'myaccount' ) ) ); ?>" style="display:inline-flex; align-items:center; height:42px; padding:0 24px; background:#fff; color:#191715; border:1px solid #dcd7ce; border-radius:8px; font-size:13.5px; font-weight:600; text-decoration:none;"><?php echo esc_html( despace_t( 'Create Account (10% Off)', 'Đăng ký thành viên (Giảm 10%)' ) ); ?></a>
                 </div>
             </div>
         <?php endif; ?>
@@ -80,10 +80,10 @@ $shop_url = wc_get_page_permalink( 'shop' );
             <table class="ax-wishlist-table">
                 <thead>
                     <tr>
-                        <th class="ax-product-col"><?php echo esc_html( furniva_t( 'Product', 'Sản phẩm' ) ); ?></th>
+                        <th class="ax-product-col"><?php echo esc_html( despace_t( 'Product', 'Sản phẩm' ) ); ?></th>
                         <th class="ax-name-col"></th>
-                        <th class="ax-price-col"><?php echo esc_html( furniva_t( 'Price', 'Giá' ) ); ?></th>
-                        <th class="ax-stock-col"><?php echo esc_html( furniva_t( 'Stock', 'Tình trạng' ) ); ?></th>
+                        <th class="ax-price-col"><?php echo esc_html( despace_t( 'Price', 'Giá' ) ); ?></th>
+                        <th class="ax-stock-col"><?php echo esc_html( despace_t( 'Stock', 'Tình trạng' ) ); ?></th>
                         <th class="ax-action-col"></th>
                     </tr>
                 </thead>
@@ -134,11 +134,11 @@ $shop_url = wc_get_page_permalink( 'shop' );
                             <?php if ( $in_stock ) : ?>
                                 <span class="ax-stock in-stock">
                                     <span class="ax-stock-dot"></span>
-                                    <?php echo esc_html( furniva_t( 'In stock', 'Còn hàng' ) ); ?>
+                                    <?php echo esc_html( despace_t( 'In stock', 'Còn hàng' ) ); ?>
                                 </span>
                             <?php else : ?>
                                 <span class="ax-stock out-stock">
-                                    <?php echo esc_html( furniva_t( 'Out of stock', 'Hết hàng' ) ); ?>
+                                    <?php echo esc_html( despace_t( 'Out of stock', 'Hết hàng' ) ); ?>
                                 </span>
                             <?php endif; ?>
                         </td>
@@ -146,22 +146,22 @@ $shop_url = wc_get_page_permalink( 'shop' );
                             <?php if ( $in_stock ) : ?>
                             <button type="button" class="ax-btn ax-btn-primary ax-btn-add-to-cart"
                                     data-product-id="<?php echo esc_attr( $product_id ); ?>"
-                                    aria-label="<?php echo esc_attr( sprintf( furniva_t( 'Add %s to cart', 'Thêm %s vào giỏ' ), $name ) ); ?>">
+                                    aria-label="<?php echo esc_attr( sprintf( despace_t( 'Add %s to cart', 'Thêm %s vào giỏ' ), $name ) ); ?>">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/>
                                     <path d="M2.05 2.05h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6l1.4-8H6"/>
                                 </svg>
-                                <span><?php echo esc_html( furniva_t( 'Add to Cart', 'Thêm vào giỏ' ) ); ?></span>
+                                <span><?php echo esc_html( despace_t( 'Add to Cart', 'Thêm vào giỏ' ) ); ?></span>
                             </button>
                             <?php else : ?>
                             <button type="button" class="ax-btn ax-btn-disabled" disabled>
-                                <?php echo esc_html( furniva_t( 'Out of Stock', 'Hết hàng' ) ); ?>
+                                <?php echo esc_html( despace_t( 'Out of Stock', 'Hết hàng' ) ); ?>
                             </button>
                             <?php endif; ?>
 
                             <button type="button" class="ax-btn-remove"
                                     data-remove-id="<?php echo esc_attr( $product_id ); ?>"
-                                    aria-label="<?php echo esc_attr( furniva_t( 'Remove from wishlist', 'Xóa khỏi danh sách' ) ); ?>">
+                                    aria-label="<?php echo esc_attr( despace_t( 'Remove from wishlist', 'Xóa khỏi danh sách' ) ); ?>">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                                 </svg>
@@ -179,7 +179,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M19 12H5M12 19l-7-7 7-7"/>
                 </svg>
-                <span><?php echo esc_html( furniva_t( 'Continue Shopping', 'Tiếp tục mua sắm' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'Continue Shopping', 'Tiếp tục mua sắm' ) ); ?></span>
             </a>
 
             <?php if ( function_exists( 'YITH_WCWL' ) ) : ?>
@@ -187,7 +187,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                 </svg>
-                <span><?php echo esc_html( furniva_t( 'Clear Wishlist', 'Xóa tất cả' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'Clear Wishlist', 'Xóa tất cả' ) ); ?></span>
             </button>
             <?php endif; ?>
         </div>
@@ -201,14 +201,14 @@ $shop_url = wc_get_page_permalink( 'shop' );
                     <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/>
                 </svg>
             </div>
-            <h2><?php echo esc_html( furniva_t( 'Your wishlist is empty', 'Danh sách yêu thích trống' ) ); ?></h2>
-            <p><?php echo esc_html( furniva_t( 'Save items you love by clicking the heart icon on any product.', 'Lưu sản phẩm bạn yêu thích bằng cách nhấn vào biểu tượng trái tim trên sản phẩm.' ) ); ?></p>
+            <h2><?php echo esc_html( despace_t( 'Your wishlist is empty', 'Danh sách yêu thích trống' ) ); ?></h2>
+            <p><?php echo esc_html( despace_t( 'Save items you love by clicking the heart icon on any product.', 'Lưu sản phẩm bạn yêu thích bằng cách nhấn vào biểu tượng trái tim trên sản phẩm.' ) ); ?></p>
             <a href="<?php echo esc_url( $shop_url ); ?>" class="ax-btn ax-btn-primary">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/>
                     <path d="M2.05 2.05h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6l1.4-8H6"/>
                 </svg>
-                <span><?php echo esc_html( furniva_t( 'Start Shopping', 'Bắt đầu mua sắm' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'Start Shopping', 'Bắt đầu mua sắm' ) ); ?></span>
             </a>
         </div>
 
@@ -223,7 +223,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
         ?>
         <section class="ax-wishlist-recommendations">
             <h2 class="ax-section-title">
-                <?php echo esc_html( furniva_t( 'Recently Viewed', 'Đã xem gần đây' ) ); ?>
+                <?php echo esc_html( despace_t( 'Recently Viewed', 'Đã xem gần đây' ) ); ?>
             </h2>
             <div class="ax-products-grid fv-reveal-stagger">
                 <?php
@@ -246,7 +246,7 @@ $shop_url = wc_get_page_permalink( 'shop' );
 
 <script>
 jQuery(function($) {
-    var wishlistNonce = '<?php echo wp_create_nonce( 'furniva_wishlist' ); ?>';
+    var wishlistNonce = '<?php echo wp_create_nonce( 'despace_wishlist' ); ?>';
 
     // Add to cart from wishlist
     $('.ax-btn-add-to-cart').on('click', function() {
@@ -259,7 +259,7 @@ jQuery(function($) {
             url: '<?php echo admin_url( 'admin-ajax.php' ); ?>',
             type: 'POST',
             data: {
-                action: 'furniva_wishlist_add_to_cart',
+                action: 'despace_wishlist_add_to_cart',
                 security: wishlistNonce,
                 product_id: productId,
                 quantity: 1
@@ -267,7 +267,7 @@ jQuery(function($) {
             success: function(response) {
                 if (response && response.success) {
                     $btn.removeClass('loading').addClass('added');
-                    $btn.find('span').text('<?php echo esc_js( furniva_t( 'Added!', 'Đã thêm!' ) ); ?>');
+                    $btn.find('span').text('<?php echo esc_js( despace_t( 'Added!', 'Đã thêm!' ) ); ?>');
 
                     if (response.data && typeof response.data.cart_count !== 'undefined') {
                         var c = parseInt(response.data.cart_count, 10) || 0;
@@ -279,15 +279,15 @@ jQuery(function($) {
                     }
                     $(document.body).trigger('wc_fragment_refresh');
 
-                    var $toast = $('#axToast, #furniva-toast').first();
+                    var $toast = $('#axToast, #despace-toast').first();
                     if ($toast.length) {
-                        $toast.text('<?php echo esc_js( furniva_t( 'Added to cart!', 'Đã thêm vào giỏ hàng!' ) ); ?>').addClass('show is-visible');
+                        $toast.text('<?php echo esc_js( despace_t( 'Added to cart!', 'Đã thêm vào giỏ hàng!' ) ); ?>').addClass('show is-visible');
                         setTimeout(function() { $toast.removeClass('show is-visible'); }, 2800);
                     }
 
                     setTimeout(function() {
                         $btn.removeClass('added').prop('disabled', false);
-                        $btn.find('span').text('<?php echo esc_js( furniva_t( 'Add to Cart', 'Thêm vào giỏ' ) ); ?>');
+                        $btn.find('span').text('<?php echo esc_js( despace_t( 'Add to Cart', 'Thêm vào giỏ' ) ); ?>');
                     }, 1800);
                 } else {
                     $btn.removeClass('loading').prop('disabled', false);
@@ -311,7 +311,7 @@ jQuery(function($) {
             url: '<?php echo admin_url( 'admin-ajax.php' ); ?>',
             type: 'POST',
             data: {
-                action: 'furniva_wishlist_remove',
+                action: 'despace_wishlist_remove',
                 security: wishlistNonce,
                 product_id: productId
             },
@@ -321,7 +321,7 @@ jQuery(function($) {
 
                     if (res && res.data && typeof res.data.count !== 'undefined') {
                         $('.fv-wishlist-count').text(res.data.count).toggle(res.data.count > 0);
-                        var isVi = <?php echo ( function_exists( 'furniva_is_vi' ) && furniva_is_vi() ) ? 'true' : 'false'; ?>;
+                        var isVi = <?php echo ( function_exists( 'despace_is_vi' ) && despace_is_vi() ) ? 'true' : 'false'; ?>;
                         var cnt = res.data.count;
                         $('#axWishlistSubtitle').text(isVi ? cnt + ' sản phẩm đã lưu' : (cnt === 1 ? '1 item saved for later' : cnt + ' items saved for later'));
                     }
@@ -337,12 +337,12 @@ jQuery(function($) {
 
     // Clear wishlist
     $('#axClearWishlist').on('click', function() {
-        if (confirm('<?php echo esc_js( furniva_t( 'Are you sure you want to clear your wishlist?', 'Bạn có chắc muốn xóa tất cả?' ) ); ?>')) {
+        if (confirm('<?php echo esc_js( despace_t( 'Are you sure you want to clear your wishlist?', 'Bạn có chắc muốn xóa tất cả?' ) ); ?>')) {
             $.ajax({
                 url: '<?php echo admin_url( 'admin-ajax.php' ); ?>',
                 type: 'POST',
                 data: {
-                    action: 'furniva_wishlist_clear',
+                    action: 'despace_wishlist_clear',
                     security: wishlistNonce
                 },
                 success: function() {

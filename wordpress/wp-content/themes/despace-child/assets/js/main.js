@@ -5,7 +5,7 @@ jQuery(function ($) {
 	/* ---------------------------------------------------------------- unconfigured floating social buttons */
 	$(document).on("click", "[data-despace-unconfigured-channel]", function () {
 		var channel = $(this).attr("data-despace-unconfigured-channel") || "Social";
-		var isEn = window.location.pathname.indexOf("/en/") === 0 || ((window.furnivaData && furnivaData.language) === "en");
+		var isEn = window.location.pathname.indexOf("/en/") === 0 || ((window.despaceData && despaceData.language) === "en");
 		var msg = isEn
 			? channel + " channel (project simulation) has no configured external URL yet."
 			: "Kênh " + channel + " (mô phỏng đồ án) chưa cấu hình đường dẫn chính thức.";
@@ -14,7 +14,7 @@ jQuery(function ($) {
 
 	/* ---------------------------------------------------------------- toast */
 	function toast(msg) {
-		var $t = $("#furniva-toast");
+		var $t = $("#despace-toast");
 		$t.text(msg).addClass("show");
 		clearTimeout(window._fvToastTimer);
 		window._fvToastTimer = setTimeout(function () { $t.removeClass("show"); }, 2600);
@@ -41,13 +41,13 @@ jQuery(function ($) {
 
 	function isEnglishStore() {
 		return Boolean(
-			(window.furnivaData && (furnivaData.isEnglish || (furnivaData.language && String(furnivaData.language).indexOf("en") === 0))) ||
+			(window.despaceData && (despaceData.isEnglish || (despaceData.language && String(despaceData.language).indexOf("en") === 0))) ||
 			window.location.pathname.indexOf("/en/") === 0
 		);
 	}
 
 	function vndToUsd(vnd) {
-		var rate = (window.furnivaData && Number(furnivaData.exchangeRate)) || 25000;
+		var rate = (window.despaceData && Number(despaceData.exchangeRate)) || 25000;
 		var num = Math.max(0, parseFloat(vnd) || 0);
 		if (num <= 0) return 0;
 		return Math.max(1, Math.round(num / rate));
@@ -92,9 +92,9 @@ jQuery(function ($) {
 	});
 
 	/* ---------------------------------------------------------------- mobile nav drawer */
-	var $mobileNav = $("#furniva-mobile-nav");
-	var $mobileBackdrop = $("#furniva-mobile-backdrop");
-	var $burgerBtn = $("#furniva-burger");
+	var $mobileNav = $("#despace-mobile-nav");
+	var $mobileBackdrop = $("#despace-mobile-backdrop");
+	var $burgerBtn = $("#despace-burger");
 
 	function openMobileNav() {
 		$mobileNav.addClass("open").attr("aria-hidden", "false");
@@ -102,7 +102,7 @@ jQuery(function ($) {
 		$burgerBtn.attr("aria-expanded", "true").addClass("is-active");
 		$("body").addClass("is-menu-open");
 		setTimeout(function () {
-			$("#furniva-mobile-close").trigger("focus");
+			$("#despace-mobile-close").trigger("focus");
 		}, 60);
 	}
 
@@ -125,7 +125,7 @@ jQuery(function ($) {
 		}
 	});
 
-	$(document).on("click", "#furniva-mobile-close, #furniva-mobile-backdrop", function () {
+	$(document).on("click", "#despace-mobile-close, #despace-mobile-backdrop", function () {
 		closeMobileNav(true);
 	});
 
@@ -138,7 +138,7 @@ jQuery(function ($) {
 
 	$(document).on("click", function (e) {
 		if ($mobileNav.hasClass("open")) {
-			if (!$(e.target).closest("#furniva-mobile-nav, #furniva-burger").length) {
+			if (!$(e.target).closest("#despace-mobile-nav, #despace-burger").length) {
 				closeMobileNav(false);
 			}
 		}
@@ -321,23 +321,23 @@ jQuery(function ($) {
 		if ($headerBar.length && $searchBar.length) {
 			$headerBar.addClass("is-search-active");
 			$searchBar.attr("aria-hidden", "false");
-			$("[data-furniva-search-open]").attr("aria-expanded", "true");
+			$("[data-despace-search-open]").attr("aria-expanded", "true");
 			setTimeout(function () {
 				$searchBar.find(".fv-search-bar__input").trigger("focus");
 			}, 100);
 			return;
 		}
 
-		var dialog = document.getElementById("furniva-search-dialog");
+		var dialog = document.getElementById("despace-search-dialog");
 		if (dialog) {
 			if (!dialog.open && typeof dialog.showModal === "function") dialog.showModal();
 			$(".fv-header").addClass("is-search-open");
-			$("[data-furniva-search-open]").attr("aria-expanded", "true");
+			$("[data-despace-search-open]").attr("aria-expanded", "true");
 			setTimeout(function () {
 				$(dialog).find("input[type=search], .dgwt-wcas-search-input").first().trigger("focus");
 			}, 80);
 		} else {
-			window.location.href = (window.furnivaData && furnivaData.shopUrl) || "/shop/";
+			window.location.href = (window.despaceData && despaceData.shopUrl) || "/shop/";
 		}
 	}
 
@@ -350,10 +350,10 @@ jQuery(function ($) {
 		}
 		$headerBar.removeClass("is-search-active");
 		$searchBar.attr("aria-hidden", "true");
-		$("[data-furniva-search-open]").attr("aria-expanded", "false");
+		$("[data-despace-search-open]").attr("aria-expanded", "false");
 		$(".fv-header").removeClass("is-search-open");
 
-		var dialog = document.getElementById("furniva-search-dialog");
+		var dialog = document.getElementById("despace-search-dialog");
 		if (dialog && dialog.open) dialog.close();
 
 		if ((restoreFocus || activeInside) && $lastSearchTrigger && $lastSearchTrigger.length) {
@@ -361,8 +361,8 @@ jQuery(function ($) {
 		}
 	}
 
-	$(document).on("click", "#furniva-bnav-search, [data-furniva-search-open]", openDeSpaceSearch);
-	$(document).on("click", "[data-furniva-search-close]", function () {
+	$(document).on("click", "#despace-bnav-search, [data-despace-search-open]", openDeSpaceSearch);
+	$(document).on("click", "[data-despace-search-close]", function () {
 		closeDeSpaceSearch(true);
 	});
 
@@ -376,37 +376,37 @@ jQuery(function ($) {
 	// Close search bar if clicking outside header bar
 	$(document).on("click", function (e) {
 		if ($(".fv-header__bar").hasClass("is-search-active")) {
-			if (!$(e.target).closest(".fv-header__bar, #furniva-bnav-search, [data-furniva-search-open]").length) {
+			if (!$(e.target).closest(".fv-header__bar, #despace-bnav-search, [data-despace-search-open]").length) {
 				closeDeSpaceSearch();
 			}
 		}
 	});
 
-	$("#furniva-search-dialog").on("close cancel", function () {
+	$("#despace-search-dialog").on("close cancel", function () {
 		$(".fv-header").removeClass("is-search-open");
 	});
-	$("#furniva-search-dialog").on("click", function (e) {
+	$("#despace-search-dialog").on("click", function (e) {
 		if (e.target === this) closeDeSpaceSearch();
 	});
 
 	$("#dgwt-wcas-search-input-1, .dgwt-wcas-search-input").attr({
-		placeholder: furnivaData.strings.searchPlaceholder,
-		"aria-label": furnivaData.strings.searchPlaceholder
+		placeholder: despaceData.strings.searchPlaceholder,
+		"aria-label": despaceData.strings.searchPlaceholder
 	});
-	$(".dgwt-wcas-search-wrapp label.screen-reader-text").text(furnivaData.strings.searchPlaceholder);
+	$(".dgwt-wcas-search-wrapp label.screen-reader-text").text(despaceData.strings.searchPlaceholder);
 	$(".dgwt-wcas-search-submit").attr({
-		"aria-label": furnivaData.strings.searchButton,
-		title: furnivaData.strings.searchButton
+		"aria-label": despaceData.strings.searchButton,
+		title: despaceData.strings.searchButton
 	});
 
 	/* ---------------------------------------------------------------- newsletter (honest guard if rendered) */
-	$("#furniva-newsletter").on("submit", function (e) {
+	$("#despace-newsletter").on("submit", function (e) {
 		e.preventDefault();
-		toast(furnivaData.strings.newsletterSuccess);
+		toast(despaceData.strings.newsletterSuccess);
 	});
 
 	/* ---------------------------------------------------------------- DeSpace Contact Form (AJAX + Validation) */
-	$(document).on("submit", "#despace-contact-form, #furniva-contact-form, .f-contact-form-ajax", function (e) {
+	$(document).on("submit", "#despace-contact-form, #despace-contact-form, .f-contact-form-ajax", function (e) {
 		e.preventDefault();
 		var $form = $(this);
 		var $btn = $form.find('button[type="submit"]');
@@ -417,7 +417,7 @@ jQuery(function ($) {
 		}
 
 		// Client validation
-		var s = (window.furnivaData && furnivaData.strings) || {};
+		var s = (window.despaceData && despaceData.strings) || {};
 		var name = $.trim($form.find('input[name="contact_name"]').val() || "");
 		var phone = $.trim($form.find('input[name="contact_phone"]').val() || "");
 		var email = $.trim($form.find('input[name="contact_email"]').val() || "");
@@ -473,7 +473,7 @@ jQuery(function ($) {
 		$status.css({ display: "block", background: "#f3f4f6", color: "#374151", border: "1px solid #d1d5db" })
 			.text(s.contactSendingMsg || "Đang gửi thông tin yêu cầu tư vấn…");
 
-		var ajaxUrl = (window.despaceData && despaceData.ajaxUrl) || (window.furnivaData && furnivaData.ajaxUrl) || "/wp-admin/admin-ajax.php";
+		var ajaxUrl = (window.despaceData && despaceData.ajaxUrl) || (window.despaceData && despaceData.ajaxUrl) || "/wp-admin/admin-ajax.php";
 
 		$.ajax({
 			url: ajaxUrl,
@@ -535,30 +535,30 @@ jQuery(function ($) {
 	});
 
 	/* ---------------------------------------------------------------- Buy Now */
-	$(document).on("click", "#furniva-buy-now", function (e) {
+	$(document).on("click", "#despace-buy-now", function (e) {
 		e.preventDefault();
 		var $form = $("form.cart"),
 			$btn = $(this);
 		if (!$form.length) return;
-		$btn.prop("disabled", true).text(furnivaData.strings.adding);
+		$btn.prop("disabled", true).text(despaceData.strings.adding);
 
 		var data = $form.serializeArray();
 		var pid = $form.find('button[name="add-to-cart"]').val() || $form.attr("data-product_id") || "";
 		if (pid) data.push({ name: "add-to-cart", value: pid });
-		data.push({ name: "action", value: "furniva_buy_now" });
-		data.push({ name: "language", value: furnivaData.language });
-		data.push({ name: "nonce", value: furnivaData.nonce });
+		data.push({ name: "action", value: "despace_buy_now" });
+		data.push({ name: "language", value: despaceData.language });
+		data.push({ name: "nonce", value: despaceData.nonce });
 
-		$.post(furnivaData.ajaxUrl, $.param(data)).done(function (res) {
-			$btn.prop("disabled", false).text(furnivaData.strings.buyNow);
+		$.post(despaceData.ajaxUrl, $.param(data)).done(function (res) {
+			$btn.prop("disabled", false).text(despaceData.strings.buyNow);
 			if (res && res.success) {
-				window.location.href = furnivaData.checkoutUrl;
+				window.location.href = despaceData.checkoutUrl;
 			} else {
-				toast((res && res.data) || furnivaData.strings.couldNotAdd);
+				toast((res && res.data) || despaceData.strings.couldNotAdd);
 			}
 		}).fail(function () {
-			$btn.prop("disabled", false).text(furnivaData.strings.buyNow);
-			toast(furnivaData.strings.connectionError);
+			$btn.prop("disabled", false).text(despaceData.strings.buyNow);
+			toast(despaceData.strings.connectionError);
 		});
 	});
 
@@ -567,14 +567,14 @@ jQuery(function ($) {
 		filterXhr = null,
 		fetching = false,
 		currentPage = 1,
-		baseCat = (window.furnivaData && furnivaData.baseCat) || "",
-		$results = $("#furniva-shop-results"),
-		$count = $("#furniva-result-count");
+		baseCat = (window.despaceData && despaceData.baseCat) || "",
+		$results = $("#despace-shop-results"),
+		$count = $("#despace-result-count");
 
 	function collectFilters() {
 		var f = {
-			action: "furniva_filter",
-			nonce: furnivaData.nonce,
+			action: "despace_filter",
+			nonce: despaceData.nonce,
 			category: [],
 			brand: [],
 			color: [],
@@ -586,10 +586,10 @@ jQuery(function ($) {
 			badge: [],
 			availability: []
 		};
-		f.language = furnivaData.language;
+		f.language = despaceData.language;
 		if (baseCat) f.base = baseCat;
 
-		$("#furniva-filter-form input[type=checkbox]:checked").each(function () {
+		$("#despace-filter-form input[type=checkbox]:checked").each(function () {
 			var name = $(this).attr("name");
 			if (name === "has_3d") {
 				f.has_3d = $(this).val();
@@ -629,17 +629,17 @@ jQuery(function ($) {
 	}
 
 	function updateActiveFilterTags() {
-		var $bar = $("#furniva-active-filters"),
+		var $bar = $("#despace-active-filters"),
 			$list = $bar.find(".f-active-tags-list"),
 			tags = [],
 			count = 0;
 
-		$("#furniva-filter-form input[type=checkbox]:checked").each(function () {
+		$("#despace-filter-form input[type=checkbox]:checked").each(function () {
 			count++;
 			var groupName = escapeHtml($(this).attr("name")),
 				val = escapeHtml($(this).val()),
 				label = $(this).data("name") ? escapeHtml($(this).data("name")) : escapeHtml($(this).parent().text().trim().replace(/\(\d+\)$/, "").trim());
-			var capGroup = furnivaData.strings.filterGroups[groupName] || groupName;
+			var capGroup = despaceData.strings.filterGroups[groupName] || groupName;
 			tags.push('<button type="button" class="f-active-tag" data-filter-type="checkbox" data-name="' + groupName + '" data-val="' + val + '">' +
 				'<span class="f-active-tag-group">' + capGroup + ':</span> ' +
 				'<span class="f-active-tag-val">' + label + '</span>' +
@@ -650,10 +650,10 @@ jQuery(function ($) {
 		var min = $("#f-price-min").val(), max = $("#f-price-max").val();
 		if ((min !== "" && !isNaN(min)) || (max !== "" && !isNaN(max))) {
 			count++;
-			var currSym = (window.furnivaData && furnivaData.currencySymbol) || "₫";
+			var currSym = (window.despaceData && despaceData.currencySymbol) || "₫";
 			var $priceBox = $(".ds-price-box");
-			var minBound = Number($priceBox.attr("data-min-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.min)) || 0;
-			var maxBound = Number($priceBox.attr("data-max-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.max)) || 0;
+			var minBound = Number($priceBox.attr("data-min-bound")) || (window.despaceData && despaceData.priceBounds && Number(despaceData.priceBounds.min)) || 0;
+			var maxBound = Number($priceBox.attr("data-max-bound")) || (window.despaceData && despaceData.priceBounds && Number(despaceData.priceBounds.max)) || 0;
 			var dispMin = isEnglishStore()
 				? ("$" + new Intl.NumberFormat("en-US").format((min !== "" && !isNaN(min)) ? Math.round(Number(min)) : vndToUsd(minBound)))
 				: (((min !== "" && !isNaN(min)) ? Number(min) : minBound).toLocaleString("vi-VN") + " " + currSym);
@@ -662,7 +662,7 @@ jQuery(function ($) {
 				: ((max !== "" && !isNaN(max)) ? Number(max).toLocaleString("vi-VN") + " " + currSym : (maxBound > 0 ? maxBound.toLocaleString("vi-VN") + " " + currSym : "∞"));
 			var priceLabel = dispMin + " – " + dispMax;
 			tags.push('<button type="button" class="f-active-tag" data-filter-type="price">' +
-				'<span class="f-active-tag-group">' + escapeHtml(furnivaData.strings.priceLabel) + ':</span> ' +
+				'<span class="f-active-tag-group">' + escapeHtml(despaceData.strings.priceLabel) + ':</span> ' +
 				'<span class="f-active-tag-val">' + escapeHtml(priceLabel) + '</span>' +
 				'<span class="f-active-tag-x">&times;</span>' +
 				'</button>');
@@ -674,7 +674,7 @@ jQuery(function ($) {
 			count++;
 			var searchLabel = escapeHtml(searchKw);
 			tags.push('<button type="button" class="f-active-tag" data-filter-type="search">' +
-				'<span class="f-active-tag-group">' + escapeHtml((furnivaData.strings && furnivaData.strings.searchLabel) || "Tìm kiếm") + ':</span> ' +
+				'<span class="f-active-tag-group">' + escapeHtml((despaceData.strings && despaceData.strings.searchLabel) || "Tìm kiếm") + ':</span> ' +
 				'<span class="f-active-tag-val">"' + searchLabel + '"</span>' +
 				'<span class="f-active-tag-x">&times;</span>' +
 				'</button>');
@@ -683,11 +683,11 @@ jQuery(function ($) {
 		if (count > 0) {
 			$list.html(tags.join(""));
 			$bar.css("display", "inline-flex");
-			$("#furniva-filter-badge").text(count).show();
+			$("#despace-filter-badge").text(count).show();
 		} else {
 			$list.empty();
 			$bar.hide();
-			$("#furniva-filter-badge").text("0").hide();
+			$("#despace-filter-badge").text("0").hide();
 		}
 	}
 
@@ -695,7 +695,7 @@ jQuery(function ($) {
 		var $note = $("#ds-swatch-selected-note");
 		if (!$note.length) return;
 		var names = [];
-		$('#furniva-filter-form input[name="color"]:checked').each(function () {
+		$('#despace-filter-form input[name="color"]:checked').each(function () {
 			var nm = $(this).data("name");
 			if (nm) names.push(nm);
 		});
@@ -710,7 +710,7 @@ jQuery(function ($) {
 		var $pills = $(".ds-cat-pill[data-ds-cat-pill]");
 		if (!$pills.length) return;
 		var checked = [];
-		$('#furniva-filter-form input[name="category"]:checked').each(function () {
+		$('#despace-filter-form input[name="category"]:checked').each(function () {
 			checked.push(String($(this).val()));
 		});
 		$pills.removeClass("is-active").removeAttr("aria-current");
@@ -762,7 +762,7 @@ jQuery(function ($) {
 
 	function applyGridCols(cols) {
 		cols = (cols == "2") ? "2" : "3";
-		try { localStorage.setItem("furniva_grid_cols", cols); } catch (e) { }
+		try { localStorage.setItem("despace_grid_cols", cols); } catch (e) { }
 		$(".f-grid-btn").each(function () {
 			$(this).toggleClass("is-active", String($(this).data("cols")) === cols);
 		});
@@ -777,16 +777,16 @@ jQuery(function ($) {
 	// Category pill bar AJAX selection (keeps SEO href for no-JS / middle-click)
 	$(document).on("click", ".ds-cat-pill[data-ds-cat-pill]", function (e) {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.which === 2) return;
-		if (!$("#furniva-filter-form").length) return;
+		if (!$("#despace-filter-form").length) return;
 		var slug = String($(this).attr("data-ds-cat-pill") || "");
 		// If currently on a taxonomy archive and clicking "All" or another category, navigate cleanly to canonical URL
 		if (baseCat && slug !== baseCat) {
 			return;
 		}
 		e.preventDefault();
-		$('#furniva-filter-form input[name="category"]').prop("checked", false);
+		$('#despace-filter-form input[name="category"]').prop("checked", false);
 		if (slug) {
-			$('#furniva-filter-form input[name="category"][value="' + slug + '"]').prop("checked", true);
+			$('#despace-filter-form input[name="category"][value="' + slug + '"]').prop("checked", true);
 		}
 		syncCategoryPillsFromSidebar();
 		runFilter(false);
@@ -841,7 +841,7 @@ jQuery(function ($) {
 
 		var currentCols = "3";
 		try {
-			var storedCols = localStorage.getItem("furniva_grid_cols");
+			var storedCols = localStorage.getItem("despace_grid_cols");
 			currentCols = (storedCols === "2") ? "2" : "3";
 		} catch (e) { }
 
@@ -864,31 +864,31 @@ jQuery(function ($) {
 			if ($existingListSk.length && window.DeSpaceSkeleton) {
 				$existingListSk.append(window.DeSpaceSkeleton.renderProductItems(4, "ds-sk-append-item"));
 			}
-			$("#furniva-load-more").prop("disabled", true).text((furnivaData.strings && furnivaData.strings.loadingMore) || "Loading…");
+			$("#despace-load-more").prop("disabled", true).text((despaceData.strings && despaceData.strings.loadingMore) || "Loading…");
 		}
 
 		function renderFilterError() {
 			$results.find(".ds-sk-append-item").remove();
-			var errTitle = (furnivaData.strings && furnivaData.strings.filterErrorTitle) || "Unable to load products";
-			var errDesc = (furnivaData.strings && furnivaData.strings.filterErrorDesc) || "A network error occurred. Please try again.";
-			var retryLbl = (furnivaData.strings && furnivaData.strings.filterRetry) || "Try again";
+			var errTitle = (despaceData.strings && despaceData.strings.filterErrorTitle) || "Unable to load products";
+			var errDesc = (despaceData.strings && despaceData.strings.filterErrorDesc) || "A network error occurred. Please try again.";
+			var retryLbl = (despaceData.strings && despaceData.strings.filterRetry) || "Try again";
 			if (!append) {
 				$results.html(
 					'<div class="f-no-results f-filter-error" role="alert">' +
 					'<div class="f-no-results-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>' +
 					'<h3 class="f-no-results-title">' + escapeHtml(errTitle) + '</h3>' +
 					'<p class="f-no-results-desc">' + escapeHtml(errDesc) + '</p>' +
-					'<button type="button" class="f-btn f-btn--primary" id="furniva-filter-retry">' + escapeHtml(retryLbl) + '</button>' +
+					'<button type="button" class="f-btn f-btn--primary" id="despace-filter-retry">' + escapeHtml(retryLbl) + '</button>' +
 					'</div>'
 				);
 			} else {
 				currentPage = Math.max(1, currentPage - 1);
-				$("#furniva-load-more").prop("disabled", false).text(furnivaData.strings.loadMore);
+				$("#despace-load-more").prop("disabled", false).text(despaceData.strings.loadMore);
 				toast(errDesc);
 			}
 		}
 
-		var xhr = $.post(furnivaData.ajaxUrl, $.param(data));
+		var xhr = $.post(despaceData.ajaxUrl, $.param(data));
 		filterXhr = xhr;
 		xhr.done(function (res) {
 			if (xhr !== filterXhr) return;
@@ -925,13 +925,13 @@ jQuery(function ($) {
 				window.DeSpaceSkeleton.hydrateMedia($results[0]);
 				if (res.data.text) window.DeSpaceSkeleton.announce(res.data.text);
 			}
-			$("#furniva-load-more").parent().remove();
-			$("#furniva-load-more").remove();
+			$("#despace-load-more").parent().remove();
+			$("#despace-load-more").remove();
 			if (res.data.more && res.data.next) {
 				currentPage = res.data.next - 1;
-				$results.append('<div class="f-load-more-wrap" style="text-align:center;padding:34px 0 8px"><button type="button" class="f-btn f-btn--ghost" id="furniva-load-more">' + furnivaData.strings.loadMore + '</button></div>');
+				$results.append('<div class="f-load-more-wrap" style="text-align:center;padding:34px 0 8px"><button type="button" class="f-btn f-btn--ghost" id="despace-load-more">' + despaceData.strings.loadMore + '</button></div>');
 			}
-			$count.html("<strong>" + escapeHtml(String(res.data.found != null ? res.data.found : 0)) + "</strong> " + escapeHtml((furnivaData.language && furnivaData.language.indexOf("en") === 0) ? "products" : "sản phẩm"));
+			$count.html("<strong>" + escapeHtml(String(res.data.found != null ? res.data.found : 0)) + "</strong> " + escapeHtml((despaceData.language && despaceData.language.indexOf("en") === 0) ? "products" : "sản phẩm"));
 
 			// preserve grid columns selection on dynamic content
 			applyGridCols(currentCols);
@@ -949,9 +949,9 @@ jQuery(function ($) {
 			var targetUrl = window.location.pathname + (qs ? "?" + qs : "");
 			if (window.location.search !== (qs ? "?" + qs : "")) {
 				if (!skipHistory) {
-					history.pushState({ furnivaFilter: true }, "", targetUrl);
+					history.pushState({ despaceFilter: true }, "", targetUrl);
 				} else {
-					history.replaceState({ furnivaFilter: true }, "", targetUrl);
+					history.replaceState({ despaceFilter: true }, "", targetUrl);
 				}
 			}
 		}).fail(function (jqXHR, textStatus) {
@@ -967,7 +967,7 @@ jQuery(function ($) {
 	}
 
 	// retry filter on network error
-	$(document).on("click", "#furniva-filter-retry", function () {
+	$(document).on("click", "#despace-filter-retry", function () {
 		runFilter(false, true);
 	});
 
@@ -983,17 +983,17 @@ jQuery(function ($) {
 			qs.delete("s");
 			qs.delete("q");
 			var newUrl = window.location.pathname + (qs.toString() ? "?" + qs.toString() : "");
-			history.replaceState({ furnivaFilter: true }, "", newUrl);
+			history.replaceState({ despaceFilter: true }, "", newUrl);
 		} else {
 			var name = String($(this).attr("data-name") || ""), val = String($(this).attr("data-val") || "");
-			$("#furniva-filter-form input[type=checkbox]").filter(function () {
+			$("#despace-filter-form input[type=checkbox]").filter(function () {
 				return $(this).attr("name") === name && String($(this).val()) === val;
 			}).prop("checked", false);
 			if (name === "availability" && val === "onsale") {
 				var qsSale = new URLSearchParams(window.location.search);
 				if (qsSale.has("on_sale")) {
 					qsSale.delete("on_sale");
-					history.replaceState({ furnivaFilter: true }, "", window.location.pathname + (qsSale.toString() ? "?" + qsSale.toString() : ""));
+					history.replaceState({ despaceFilter: true }, "", window.location.pathname + (qsSale.toString() ? "?" + qsSale.toString() : ""));
 				}
 			}
 		}
@@ -1001,7 +1001,7 @@ jQuery(function ($) {
 	});
 
 	// instant filtering on checkbox change, debounce for price typing
-	$(document).on("change", "#furniva-filter-form input[type=checkbox]", function () {
+	$(document).on("change", "#despace-filter-form input[type=checkbox]", function () {
 		runFilter(false);
 	});
 	$(document).on("input", "#f-price-min, #f-price-max", function () {
@@ -1009,28 +1009,28 @@ jQuery(function ($) {
 		clearTimeout(filterTimer);
 		filterTimer = setTimeout(function () { runFilter(false); }, 500);
 	});
-	$(document).on("submit", "#furniva-filter-form", function (e) {
+	$(document).on("submit", "#despace-filter-form", function (e) {
 		e.preventDefault();
 		clearTimeout(filterTimer);
 		runFilter(false);
 	});
-	$("#furniva-filter-apply").on("click", function (e) {
+	$("#despace-filter-apply").on("click", function (e) {
 		e.preventDefault();
 		clearTimeout(filterTimer);
 		runFilter(false);
 	});
-	$(document).on("click", "#furniva-filter-clear, #furniva-filter-clear-top, #furniva-clear-all-tags, #furniva-no-results-reset", function () {
+	$(document).on("click", "#despace-filter-clear, #despace-filter-clear-top, #despace-clear-all-tags, #despace-no-results-reset", function () {
 		if ($(this).is("a")) return;
 		clearTimeout(filterTimer);
 		var qs = new URLSearchParams(window.location.search);
 		var $orderbySelect = $("select.orderby");
 		var hadOrderby = $orderbySelect.length && $orderbySelect.val() && $orderbySelect.val() !== "menu_order";
-		var hadFilters = $("#furniva-filter-form input[type=checkbox]:checked").length > 0 ||
+		var hadFilters = $("#despace-filter-form input[type=checkbox]:checked").length > 0 ||
 			$("#f-price-min").val() !== "" ||
 			$("#f-price-max").val() !== "" ||
 			hadOrderby ||
 			qs.has("s") || qs.has("q") || qs.has("on_sale") || qs.has("orderby");
-		$("#furniva-filter-form input[type=checkbox]").prop("checked", false);
+		$("#despace-filter-form input[type=checkbox]").prop("checked", false);
 		$("#f-price-min, #f-price-max").val("");
 		syncPriceRangeUI(true);
 		syncSwatchSelectedNote();
@@ -1044,34 +1044,34 @@ jQuery(function ($) {
 			qs.delete("on_sale");
 			qs.delete("orderby");
 			var newUrl = window.location.pathname + (qs.toString() ? "?" + qs.toString() : "");
-			history.replaceState({ furnivaFilter: true }, "", newUrl);
+			history.replaceState({ despaceFilter: true }, "", newUrl);
 		}
-		if (!hadFilters && baseCat && window.furnivaData && furnivaData.shopUrl) {
-			window.location.href = furnivaData.shopUrl;
+		if (!hadFilters && baseCat && window.despaceData && despaceData.shopUrl) {
+			window.location.href = despaceData.shopUrl;
 			return;
 		}
 		runFilter(false);
 	});
 
 	// re-filter when the sort dropdown changes (AJAX only when JS is active; keeps native GET fallback when JS is disabled)
-	if ($("#furniva-filter-form").length) {
+	if ($("#despace-filter-form").length) {
 		$("form.woocommerce-ordering").off("change", "select.orderby");
 	}
 	$(document).on("submit", "form.woocommerce-ordering", function (e) {
-		if ($("#furniva-filter-form").length) {
+		if ($("#despace-filter-form").length) {
 			e.preventDefault();
 			if (!filterXhr) runFilter(false);
 		}
 	});
 	$(document).on("change", "select.orderby", function (e) {
-		if ($("#furniva-filter-form").length) {
+		if ($("#despace-filter-form").length) {
 			e.stopImmediatePropagation();
 			runFilter(false);
 		}
 	});
 
 	// load more
-	$(document).on("click", "#furniva-load-more", function () {
+	$(document).on("click", "#despace-load-more", function () {
 		currentPage += 1;
 		runFilter(true);
 	});
@@ -1080,7 +1080,7 @@ jQuery(function ($) {
 	function restoreFiltersFromUrl() {
 		try {
 			var qs = new URLSearchParams(window.location.search);
-			$("#furniva-filter-form input[type=checkbox]").prop("checked", false);
+			$("#despace-filter-form input[type=checkbox]").prop("checked", false);
 			$("#f-price-min, #f-price-max").val("");
 			$.each(["category", "brand", "color", "size", "size_bucket", "material", "material_group", "room", "badge", "availability"], function (i, key) {
 				var allowedSlugs = [];
@@ -1093,29 +1093,29 @@ jQuery(function ($) {
 					}
 				});
 				if (allowedSlugs.length) {
-					$("#furniva-filter-form input[type=checkbox]").filter(function () {
+					$("#despace-filter-form input[type=checkbox]").filter(function () {
 						return $(this).attr("name") === key && allowedSlugs.indexOf(String($(this).val())) !== -1;
 					}).prop("checked", true);
 				}
 			});
 			if (qs.get("has_3d")) {
-				$("#furniva-filter-form input[type=checkbox]").filter(function () {
+				$("#despace-filter-form input[type=checkbox]").filter(function () {
 					return $(this).attr("name") === "has_3d";
 				}).prop("checked", true);
 			}
 			if (qs.get("has_ar")) {
-				$("#furniva-filter-form input[type=checkbox]").filter(function () {
+				$("#despace-filter-form input[type=checkbox]").filter(function () {
 					return $(this).attr("name") === "has_ar";
 				}).prop("checked", true);
 			}
 			if (qs.get("collection")) {
 				var colVal = qs.get("collection");
-				$("#furniva-filter-form input[type=checkbox]").filter(function () {
+				$("#despace-filter-form input[type=checkbox]").filter(function () {
 					return $(this).attr("name") === "collection" && String($(this).val()) === String(colVal);
 				}).prop("checked", true);
 			}
 			if (qs.get("on_sale") === "1") {
-				$("#furniva-filter-form input[type=checkbox]").filter(function () {
+				$("#despace-filter-form input[type=checkbox]").filter(function () {
 					return $(this).attr("name") === "availability" && String($(this).val()) === "onsale";
 				}).prop("checked", true);
 			}
@@ -1131,25 +1131,25 @@ jQuery(function ($) {
 
 	// Browser back/forward navigation support
 	window.addEventListener("popstate", function (e) {
-		if ($("#furniva-filter-form").length) {
+		if ($("#despace-filter-form").length) {
 			restoreFiltersFromUrl();
 			runFilter(false, true); // true = skipHistory
 		}
 	});
 
 	// restore filters from URL on load
-	if (window.location.search && $("#furniva-filter-form").length) {
+	if (window.location.search && $("#despace-filter-form").length) {
 		restoreFiltersFromUrl();
 	}
 
 	// initial load state
-	if ($("#furniva-filter-form").length) {
+	if ($("#despace-filter-form").length) {
 		syncPriceRangeUI(true);
 		syncSwatchSelectedNote();
 		syncCategoryPillsFromSidebar();
 		updateActiveFilterTags();
 		try {
-			var savedCols = localStorage.getItem("furniva_grid_cols");
+			var savedCols = localStorage.getItem("despace_grid_cols");
 			if (savedCols === "2" || savedCols === "3") {
 				applyGridCols(savedCols);
 			} else {
@@ -1179,7 +1179,7 @@ jQuery(function ($) {
 
 	function renderQuickViewData(d) {
 		qvProduct = d;
-		var qvS = (furnivaData && furnivaData.strings && furnivaData.strings.qvStrings) || {};
+		var qvS = (despaceData && despaceData.strings && despaceData.strings.qvStrings) || {};
 		$("#dsQvCat").text((d.category || "").toUpperCase());
 		$("#dsQvSku").text(d.sku || "");
 		$("#dsQvTitle").text(d.name || "");
@@ -1244,7 +1244,7 @@ jQuery(function ($) {
 			$("#dsQvAddLabel").text(qvS.outOfStock || "Hết hàng");
 		} else {
 			$addBtn.prop("disabled", false).data("product-id", 0).data("redirect", d.permalink);
-			$("#dsQvAddLabel").text((furnivaData.language && furnivaData.language.indexOf("en") === 0) ? "Select Options" : "Chọn tùy chọn");
+			$("#dsQvAddLabel").text((despaceData.language && despaceData.language.indexOf("en") === 0) ? "Select Options" : "Chọn tùy chọn");
 		}
 
 		var $btn3d = $("#dsQv3dBtn");
@@ -1287,22 +1287,22 @@ jQuery(function ($) {
 		});
 
 		if (qvXhr && qvXhr.readyState !== 4) qvXhr.abort();
-		qvXhr = $.post(furnivaData.ajaxUrl, {
+		qvXhr = $.post(despaceData.ajaxUrl, {
 			action: "despace_quick_view",
-			nonce: furnivaData.nonce,
+			nonce: despaceData.nonce,
 			product_id: pid,
-			language: furnivaData.language
+			language: despaceData.language
 		}).done(function (res) {
 			if (res && res.success && res.data) {
 				renderQuickViewData(res.data);
 			} else {
 				closeQuickView();
-				toast((furnivaData.strings && furnivaData.strings.qvStrings && furnivaData.strings.qvStrings.loadError) || "Không thể tải sản phẩm.");
+				toast((despaceData.strings && despaceData.strings.qvStrings && despaceData.strings.qvStrings.loadError) || "Không thể tải sản phẩm.");
 			}
 		}).fail(function (xhr, status) {
 			if (status === "abort") return;
 			closeQuickView();
-			toast(furnivaData.strings.connectionError || "Lỗi kết nối.");
+			toast(despaceData.strings.connectionError || "Lỗi kết nối.");
 		});
 	});
 
@@ -1343,7 +1343,7 @@ jQuery(function ($) {
 		var pid = $btn.data("product-id");
 		if (!pid) return;
 		var qty = Math.max(1, parseInt($("#dsQvQtyInput").val(), 10) || 1);
-		var qvS = (furnivaData && furnivaData.strings && furnivaData.strings.qvStrings) || {};
+		var qvS = (despaceData && despaceData.strings && despaceData.strings.qvStrings) || {};
 		$btn.prop("disabled", true);
 		$("#dsQvAddLabel").text(qvS.adding || "Đang thêm…");
 
@@ -1372,7 +1372,7 @@ jQuery(function ($) {
 		}).fail(function () {
 			$btn.prop("disabled", false);
 			$("#dsQvAddLabel").text(qvS.addToCart || "Thêm vào giỏ hàng");
-			toast(furnivaData.strings.couldNotAdd || "Không thể thêm sản phẩm.");
+			toast(despaceData.strings.couldNotAdd || "Không thể thêm sản phẩm.");
 		});
 	});
 
@@ -1391,41 +1391,41 @@ jQuery(function ($) {
 
 	/* ---------------------------------------------------------------- filter toggle (mobile off-canvas) */
 	function openFilterDrawer() {
-		$("#furniva-filters").addClass("open");
-		$("#furniva-filters-backdrop").addClass("open");
-		$("#furniva-filter-toggle").attr("aria-expanded", "true");
+		$("#despace-filters").addClass("open");
+		$("#despace-filters-backdrop").addClass("open");
+		$("#despace-filter-toggle").attr("aria-expanded", "true");
 		$("body").addClass("f-filter-drawer-open");
 		setTimeout(function () {
-			$("#furniva-filter-close").trigger("focus");
+			$("#despace-filter-close").trigger("focus");
 		}, 60);
 	}
 	function closeFilterDrawer(restoreFocus) {
-		$("#furniva-filters").removeClass("open");
-		$("#furniva-filters-backdrop").removeClass("open");
-		$("#furniva-filter-toggle").attr("aria-expanded", "false");
+		$("#despace-filters").removeClass("open");
+		$("#despace-filters-backdrop").removeClass("open");
+		$("#despace-filter-toggle").attr("aria-expanded", "false");
 		$("body").removeClass("f-filter-drawer-open");
 		if (restoreFocus) {
-			$("#furniva-filter-toggle").trigger("focus");
+			$("#despace-filter-toggle").trigger("focus");
 		}
 	}
-	$("#furniva-filter-toggle").on("click", function () {
-		if ($("#furniva-filters").hasClass("open")) {
+	$("#despace-filter-toggle").on("click", function () {
+		if ($("#despace-filters").hasClass("open")) {
 			closeFilterDrawer(true);
 		} else {
 			openFilterDrawer();
 		}
 	});
-	$(document).on("click", "#furniva-filter-close, #furniva-filters-backdrop", function () {
+	$(document).on("click", "#despace-filter-close, #despace-filters-backdrop", function () {
 		closeFilterDrawer(true);
 	});
 	$(document).on("keydown", function (e) {
-		if (e.key === "Escape" && $("#furniva-filters").hasClass("open")) {
+		if (e.key === "Escape" && $("#despace-filters").hasClass("open")) {
 			closeFilterDrawer(true);
 		}
 	});
 
 	/* ---------------------------------------------------------------- variation swatches */
-	var FURNIVA_HEX = {
+	var DESPACE_HEX = {
 		// Dark Wenge
 		"nau-wenge": "#362b24", "wenge": "#362b24", "nâu wenge": "#362b24",
 		"nau-wenge-phoi-trang": "linear-gradient(135deg, #362b24 50%, #ffffff 50%)",
@@ -1469,8 +1469,8 @@ jQuery(function ($) {
 	function enhanceSwatches() {
 		$("form.variations_form").each(function () {
 			var $form = $(this);
-			if ($form.data("furniva-swatches-init")) return;
-			$form.data("furniva-swatches-init", true);
+			if ($form.data("despace-swatches-init")) return;
+			$form.data("despace-swatches-init", true);
 
 			function updateAttributeLabels() {
 				$form.find("table.variations tr").each(function () {
@@ -1507,7 +1507,7 @@ jQuery(function ($) {
 					if (isColor) {
 						$b = $('<button type="button" class="f-swatch-color-btn"></button>')
 							.attr({ title: label, "data-value": val, "aria-label": label })
-							.append($('<span class="f-color-dot"></span>').css("background", FURNIVA_HEX[val.toLowerCase()] || "#ddd"));
+							.append($('<span class="f-color-dot"></span>').css("background", DESPACE_HEX[val.toLowerCase()] || "#ddd"));
 					} else {
 						$b = $('<button type="button" class="f-swatch-chip-btn"></button>')
 							.attr({ "data-value": val, "aria-label": label })
@@ -1550,15 +1550,15 @@ jQuery(function ($) {
 				updateAttributeLabels();
 
 				// Reset top single price back to default
-				var $singlePrice = $("#furniva-single-price");
+				var $singlePrice = $("#despace-single-price");
 				var defaultPrice = $singlePrice.data("default-price");
 				if (defaultPrice) {
 					$singlePrice.html(defaultPrice);
 				}
-				$("#furniva-variation-summary").hide().empty();
+				$("#despace-variation-summary").hide().empty();
 
 				// Reset sticky bar
-				var $stickyPrice = $("#furniva-sticky-bar .f-sticky-price");
+				var $stickyPrice = $("#despace-sticky-bar .f-sticky-price");
 				if (defaultPrice && $stickyPrice.length) {
 					$stickyPrice.html(defaultPrice);
 				}
@@ -1585,7 +1585,7 @@ jQuery(function ($) {
 				}
 
 				// 2. UNIFIED PRICE SYNCHRONIZATION (Priority 1)
-				var $singlePrice = $("#furniva-single-price");
+				var $singlePrice = $("#despace-single-price");
 				if ($singlePrice.length && variation) {
 					var priceHtml = variation.price_html || "";
 					if (!priceHtml && typeof variation.display_price !== "undefined") {
@@ -1595,18 +1595,18 @@ jQuery(function ($) {
 					if (variation.display_regular_price && variation.display_regular_price > variation.display_price) {
 						var diff = variation.display_regular_price - variation.display_price;
 						if (priceHtml.indexOf("f-save-tag") === -1) {
-							priceHtml += ' <span class="f-save-tag">' + escapeHtml(furnivaData.strings.save) + ' ' + escapeHtml(formatStoreMoney(diff)) + "</span>";
+							priceHtml += ' <span class="f-save-tag">' + escapeHtml(despaceData.strings.save) + ' ' + escapeHtml(formatStoreMoney(diff)) + "</span>";
 						}
 					}
 
 					if (priceHtml) {
 						$singlePrice.html(priceHtml);
-						$("#furniva-sticky-bar .f-sticky-price").html(priceHtml);
+						$("#despace-sticky-bar .f-sticky-price").html(priceHtml);
 					}
 				}
 
 				// 3. Variation summary pill & stock indication
-				var $summary = $("#furniva-variation-summary");
+				var $summary = $("#despace-variation-summary");
 				if ($summary.length && variation) {
 					var parts = [];
 					$form.find("table.variations select").each(function () {
@@ -1619,15 +1619,15 @@ jQuery(function ($) {
 					var attrsText = parts.join(" · ");
 					var rawStock = variation.availability_html ? $(variation.availability_html).text().trim() : "";
 					rawStock = rawStock.replace(/^availability:\s*/i, "").trim();
-					var stockText = variation.is_in_stock ? (rawStock || furnivaData.strings.inStock) : furnivaData.strings.outOfStock;
+					var stockText = variation.is_in_stock ? (rawStock || despaceData.strings.inStock) : despaceData.strings.outOfStock;
 					var isAvail = variation.is_in_stock;
 
 					$summary.empty()
-						.append($('<span class="f-summary-pill-selection"></span>').text(attrsText || furnivaData.strings.selected))
+						.append($('<span class="f-summary-pill-selection"></span>').text(attrsText || despaceData.strings.selected))
 						.append(
 							$('<span class="f-summary-pill-stock"></span>')
 								.addClass(isAvail ? "in-stock" : "out-of-stock")
-								.text((isAvail ? "✓ " : "✕ ") + (stockText || furnivaData.strings.inStock))
+								.text((isAvail ? "✓ " : "✕ ") + (stockText || despaceData.strings.inStock))
 						)
 						.fadeIn(200);
 
@@ -1644,21 +1644,21 @@ jQuery(function ($) {
 
 			$form.on("reset_image hide_variation", function () {
 				$mainImg.attr({ src: original.src, srcset: original.srcset, "data-large_image": original.full });
-				var $singlePrice = $("#furniva-single-price");
+				var $singlePrice = $("#despace-single-price");
 				var defaultPrice = $singlePrice.data("default-price");
 				if (defaultPrice) {
 					$singlePrice.html(defaultPrice);
 				}
-				$("#furniva-variation-summary").hide().empty();
+				$("#despace-variation-summary").hide().empty();
 			});
 		});
 	}
 	enhanceSwatches();
 
 	/* ---------------------------------------------------------------- Mini-Cart Drawer */
-	var $drawer = $("#furniva-cart-drawer"),
-		$drawerOverlay = $("#furniva-drawer-overlay"),
-		$drawerContent = $("#furniva-drawer-content");
+	var $drawer = $("#despace-cart-drawer"),
+		$drawerOverlay = $("#despace-drawer-overlay"),
+		$drawerContent = $("#despace-drawer-content");
 
 	function openCartDrawer() {
 		$drawer.addClass("is-open");
@@ -1681,7 +1681,7 @@ jQuery(function ($) {
 		}
 		if (openAfter) openCartDrawer();
 
-		$.post(furnivaData.ajaxUrl, { action: "furniva_get_cart_drawer", nonce: furnivaData.nonce, language: furnivaData.language }).done(function (res) {
+		$.post(despaceData.ajaxUrl, { action: "despace_get_cart_drawer", nonce: despaceData.nonce, language: despaceData.language }).done(function (res) {
 			if (res && res.success) {
 				$drawerContent.html(res.data.html).addClass("ds-sk-reveal");
 				if (window.DeSpaceSkeleton) window.DeSpaceSkeleton.hydrateMedia($drawerContent[0]);
@@ -1708,7 +1708,7 @@ jQuery(function ($) {
 	});
 
 	// Close drawer
-	$(document).on("click", "#furniva-drawer-close, #furniva-drawer-overlay", function () {
+	$(document).on("click", "#despace-drawer-close, #despace-drawer-overlay", function () {
 		closeCartDrawer();
 	});
 	$(document).keyup(function (e) {
@@ -1725,10 +1725,10 @@ jQuery(function ($) {
 			next = isPlus ? current + 1 : current - 1;
 
 		$drawerContent.addClass("is-busy");
-		$.post(furnivaData.ajaxUrl, {
-			action: "furniva_update_drawer_qty",
-			nonce: furnivaData.nonce,
-			language: furnivaData.language,
+		$.post(despaceData.ajaxUrl, {
+			action: "despace_update_drawer_qty",
+			nonce: despaceData.nonce,
+			language: despaceData.language,
 			cart_key: key,
 			quantity: next
 		}).done(function (res) {
@@ -1745,16 +1745,16 @@ jQuery(function ($) {
 	$(document).on("click", ".f-drawer-remove", function () {
 		var key = $(this).data("key");
 		$drawerContent.addClass("is-busy");
-		$.post(furnivaData.ajaxUrl, {
-			action: "furniva_remove_drawer_item",
-			nonce: furnivaData.nonce,
-			language: furnivaData.language,
+		$.post(despaceData.ajaxUrl, {
+			action: "despace_remove_drawer_item",
+			nonce: despaceData.nonce,
+			language: despaceData.language,
 			cart_key: key
 		}).done(function (res) {
 			if (res && res.success) {
 				$drawerContent.html(res.data.html);
 				syncCartBadges(res.data.count, res.data.total);
-				toast(furnivaData.strings.itemRemoved);
+				toast(despaceData.strings.itemRemoved);
 			}
 		}).always(function () {
 			$drawerContent.removeClass("is-busy");
@@ -1764,7 +1764,7 @@ jQuery(function ($) {
 	// When WooCommerce fires added_to_cart event (from AJAX card Add to Cart)
 	$(document.body).on("added_to_cart", function (e, fragments, cart_hash, $button) {
 		var title = $button && $button.closest(".f-card").find(".f-card-title").text().trim();
-		toast(furnivaData.strings.addedToCart.replace("{product}", title || furnivaData.strings.genericItem));
+		toast(despaceData.strings.addedToCart.replace("{product}", title || despaceData.strings.genericItem));
 		refreshCartDrawer(true);
 	});
 
@@ -1774,26 +1774,26 @@ jQuery(function ($) {
 		var code = $(this).data("code") || $(this).text().trim();
 		if (navigator.clipboard) {
 			navigator.clipboard.writeText(code).then(function () {
-				toast(furnivaData.strings.copiedCode.replace("{code}", code));
+				toast(despaceData.strings.copiedCode.replace("{code}", code));
 			});
 		} else {
-			toast(furnivaData.strings.useCode.replace("{code}", code));
+			toast(despaceData.strings.useCode.replace("{code}", code));
 		}
 	});
 
 	/* ---------------------------------------------------------------- Share Product */
-	$(document).on("click", "#furniva-share-product", function () {
+	$(document).on("click", "#despace-share-product", function () {
 		if (navigator.clipboard) {
 			navigator.clipboard.writeText(window.location.href).then(function () {
-				toast(furnivaData.strings.productLinkCopied);
+				toast(despaceData.strings.productLinkCopied);
 			});
 		} else {
-			toast(furnivaData.strings.linkLabel + window.location.href);
+			toast(despaceData.strings.linkLabel + window.location.href);
 		}
 	});
 
 	/* ---------------------------------------------------------------- Sticky Add to Cart (Single Product) */
-	var $stickyBar = $("#furniva-sticky-bar");
+	var $stickyBar = $("#despace-sticky-bar");
 	if ($stickyBar.length) {
 		var getMainBuy = function () {
 			var $visible = $(".ax-buy-actions:visible, .f-variation-form:visible, form.cart:visible").first();
@@ -1861,9 +1861,9 @@ jQuery(function ($) {
 			// Check if already injected inside $terms
 			if ($terms.find("#ds-block-policy-links").length) return;
 
-			var pUrls = (window.furnivaData && furnivaData.policyUrls) || {};
-			var pStrings = (window.furnivaData && furnivaData.policyStrings) || {};
-			var isEn = window.location.pathname.indexOf("/en/") === 0 || ((window.furnivaData && furnivaData.language) === "en");
+			var pUrls = (window.despaceData && despaceData.policyUrls) || {};
+			var pStrings = (window.despaceData && despaceData.policyStrings) || {};
+			var isEn = window.location.pathname.indexOf("/en/") === 0 || ((window.despaceData && despaceData.language) === "en");
 
 			var shipUrl = pUrls.shipping || (isEn ? "/en/chinh-sach-giao-hang/" : "/chinh-sach-giao-hang/");
 			var retUrl = pUrls.returns || (isEn ? "/en/chinh-sach-doi-tra-bao-hanh/" : "/chinh-sach-doi-tra-bao-hanh/");
@@ -1899,7 +1899,7 @@ jQuery(function ($) {
 
 		var timer = null, lastHtml = "";
 		function refreshCartHeader() {
-			$.post(furnivaData.ajaxUrl, { action: "furniva_cart_state", nonce: furnivaData.nonce, language: furnivaData.language }).done(function (res) {
+			$.post(despaceData.ajaxUrl, { action: "despace_cart_state", nonce: despaceData.nonce, language: despaceData.language }).done(function (res) {
 				if (res && res.success && res.data.html && res.data.html !== lastHtml) {
 					lastHtml = res.data.html;
 					$(".f-cart-js").replaceWith(lastHtml);
@@ -1922,7 +1922,7 @@ jQuery(function ($) {
 	watchBlockCart();
 
 	/* ---------------------------------------------------------------- jump to reviews */
-	$(document).on("click", "#furniva-jump-reviews", function (e) {
+	$(document).on("click", "#despace-jump-reviews", function (e) {
 		e.preventDefault();
 		var $tab = $(".woocommerce-tabs ul.tabs li.reviews_tab a");
 		if ($tab.length) $tab.trigger("click");
@@ -1936,8 +1936,8 @@ jQuery(function ($) {
 	function polishEmptyCartBlock() {
 		var $emptyCart = $(".wp-block-woocommerce-empty-cart-block");
 		if ($emptyCart.length && !$emptyCart.find(".f-empty-cart-action").length) {
-			var shopUrl = (typeof furnivaData !== "undefined" && furnivaData.shopUrl) ? furnivaData.shopUrl : "/shop/";
-			var btnText = (typeof furnivaData !== "undefined" && furnivaData.language === "vi") ? "Khám phá bộ sưu tập →" : "Explore Collection →";
+			var shopUrl = (typeof despaceData !== "undefined" && despaceData.shopUrl) ? despaceData.shopUrl : "/shop/";
+			var btnText = (typeof despaceData !== "undefined" && despaceData.language === "vi") ? "Khám phá bộ sưu tập →" : "Explore Collection →";
 			$emptyCart.find(".wc-block-cart__empty-cart__title").after(
 				'<div class="f-empty-cart-action"><a href="' + shopUrl + '" class="f-btn f-btn--primary f-empty-cart-btn">' + btnText + '</a></div>'
 			);
@@ -2016,12 +2016,12 @@ jQuery(function ($) {
 		var url = window.location.href;
 		if (navigator.clipboard && navigator.clipboard.writeText) {
 			navigator.clipboard.writeText(url).then(function () {
-				showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Đã sao chép liên kết danh sách yêu thích!' : 'Wishlist link copied to clipboard!');
+				showAxToast(despaceData && despaceData.language === 'vi' ? 'Đã sao chép liên kết danh sách yêu thích!' : 'Wishlist link copied to clipboard!');
 			}).catch(function () {
-				showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Không thể sao chép liên kết tự động.' : 'Could not copy link automatically.');
+				showAxToast(despaceData && despaceData.language === 'vi' ? 'Không thể sao chép liên kết tự động.' : 'Could not copy link automatically.');
 			});
 		} else {
-			showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Đã sao chép liên kết!' : 'Link copied!');
+			showAxToast(despaceData && despaceData.language === 'vi' ? 'Đã sao chép liên kết!' : 'Link copied!');
 		}
 	});
 
@@ -2032,27 +2032,27 @@ jQuery(function ($) {
 		if (!pid) return;
 
 		var origText = $btn.find("span").text();
-		$btn.find("span").text(furnivaData && furnivaData.language === 'vi' ? 'Đang thêm…' : 'Adding…');
+		$btn.find("span").text(despaceData && despaceData.language === 'vi' ? 'Đang thêm…' : 'Adding…');
 		$btn.prop("disabled", true);
 
-		$.post(furnivaData ? furnivaData.ajaxUrl : '/wp-admin/admin-ajax.php', {
-			action: 'furniva_wishlist_add_to_cart',
+		$.post(despaceData ? despaceData.ajaxUrl : '/wp-admin/admin-ajax.php', {
+			action: 'despace_wishlist_add_to_cart',
 			product_id: pid,
-			nonce: furnivaData ? furnivaData.nonce : ''
+			nonce: despaceData ? despaceData.nonce : ''
 		}, function (res) {
 			$btn.find("span").text(origText);
 			$btn.prop("disabled", false);
 			if (res && res.success) {
-				showAxToast(res.data.message || (furnivaData && furnivaData.language === 'vi' ? 'Đã thêm vào giỏ hàng!' : 'Added to cart!'));
+				showAxToast(res.data.message || (despaceData && despaceData.language === 'vi' ? 'Đã thêm vào giỏ hàng!' : 'Added to cart!'));
 				syncCartBadges(res.data.cart_count, res.data.cart_total);
 			} else {
-				var errMsg = (res && res.data && res.data.message) ? res.data.message : (furnivaData && furnivaData.language === 'vi' ? 'Không thể thêm vào giỏ hàng.' : 'Could not add to cart.');
+				var errMsg = (res && res.data && res.data.message) ? res.data.message : (despaceData && despaceData.language === 'vi' ? 'Không thể thêm vào giỏ hàng.' : 'Could not add to cart.');
 				showAxToast(errMsg, "error");
 			}
 		}).fail(function () {
 			$btn.find("span").text(origText);
 			$btn.prop("disabled", false);
-			showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Lỗi kết nối. Vui lòng thử lại.' : 'Connection error. Please try again.', "error");
+			showAxToast(despaceData && despaceData.language === 'vi' ? 'Lỗi kết nối. Vui lòng thử lại.' : 'Connection error. Please try again.', "error");
 		});
 	});
 
@@ -2067,24 +2067,24 @@ jQuery(function ($) {
 				$card.remove();
 				var remaining = $(".ax-wishlist-card").length;
 				var text = remaining === 1 ? '1 item saved' : remaining + ' items saved';
-				if (furnivaData && furnivaData.language === 'vi') {
+				if (despaceData && despaceData.language === 'vi') {
 					text = remaining + ' sản phẩm đã lưu';
 				}
 				$("#axWishlistCountBadge").text(text);
 				syncWishlistBadges(remaining);
-				showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Đã xóa khỏi danh sách yêu thích' : 'Removed from wishlist');
+				showAxToast(despaceData && despaceData.language === 'vi' ? 'Đã xóa khỏi danh sách yêu thích' : 'Removed from wishlist');
 				if (remaining === 0) {
 					$("#axWishlistEmptyCard").show();
 				}
 			});
 		}, 300);
 
-		if (pid && furnivaData) {
-			$.post(furnivaData.ajaxUrl, {
-				action: 'furniva_wishlist_remove',
+		if (pid && despaceData) {
+			$.post(despaceData.ajaxUrl, {
+				action: 'despace_wishlist_remove',
 				product_id: pid,
-				security: furnivaData.wishlistNonce || furnivaData.nonce,
-				nonce: furnivaData.nonce
+				security: despaceData.wishlistNonce || despaceData.nonce,
+				nonce: despaceData.nonce
 			}).done(function (res) {
 				if (res && res.success && res.data && typeof res.data.count === "number") {
 					syncWishlistBadges(res.data.count);
@@ -2098,7 +2098,7 @@ jQuery(function ($) {
 		if (!$(".ax-cart-card").length) return;
 		var subtotal = 0;
 		var totalItems = 0;
-		var threshold = (window.furnivaData && furnivaData.freeShippingThreshold) || 5000000;
+		var threshold = (window.despaceData && despaceData.freeShippingThreshold) || 5000000;
 
 		$(".ax-cart-card").each(function () {
 			var $card = $(this);
@@ -2120,9 +2120,9 @@ jQuery(function ($) {
 		$("#axShippingFill").css("width", percent + "%");
 
 		if (remaining <= 0) {
-			$("#axShippingMessage").html('<strong>' + (furnivaData && furnivaData.language === 'vi' ? 'Chúc mừng!' : 'Congratulations!') + '</strong> ' + (furnivaData && furnivaData.language === 'vi' ? 'Bạn đã nhận MIỄN PHÍ VẬN CHUYỂN!' : 'You unlocked FREE Shipping!') + ' 🎉');
+			$("#axShippingMessage").html('<strong>' + (despaceData && despaceData.language === 'vi' ? 'Chúc mừng!' : 'Congratulations!') + '</strong> ' + (despaceData && despaceData.language === 'vi' ? 'Bạn đã nhận MIỄN PHÍ VẬN CHUYỂN!' : 'You unlocked FREE Shipping!') + ' 🎉');
 		} else {
-			$("#axShippingMessage").html((furnivaData && furnivaData.language === 'vi' ? 'Thêm ' : 'Add ') + '<strong id="axShippingDiff">' + formatStoreMoney(remaining) + '</strong> ' + (furnivaData && furnivaData.language === 'vi' ? 'nữa để được ' : 'more for ') + '<strong>' + (furnivaData && furnivaData.language === 'vi' ? 'MIỄN PHÍ VẬN CHUYỂN!' : 'FREE Shipping!') + '</strong>');
+			$("#axShippingMessage").html((despaceData && despaceData.language === 'vi' ? 'Thêm ' : 'Add ') + '<strong id="axShippingDiff">' + formatStoreMoney(remaining) + '</strong> ' + (despaceData && despaceData.language === 'vi' ? 'nữa để được ' : 'more for ') + '<strong>' + (despaceData && despaceData.language === 'vi' ? 'MIỄN PHÍ VẬN CHUYỂN!' : 'FREE Shipping!') + '</strong>');
 		}
 	}
 
@@ -2139,12 +2139,12 @@ jQuery(function ($) {
 		$card.data("qty", qty);
 		recalculateCart();
 
-		if (cartKey && !String(cartKey).startsWith("demo_") && furnivaData) {
-			$.post(furnivaData.ajaxUrl, {
-				action: 'furniva_cart_update_qty',
+		if (cartKey && !String(cartKey).startsWith("demo_") && despaceData) {
+			$.post(despaceData.ajaxUrl, {
+				action: 'despace_cart_update_qty',
 				cart_key: cartKey,
 				quantity: qty,
-				nonce: furnivaData.nonce
+				nonce: despaceData.nonce
 			}).done(function (res) {
 				if (res && res.success) {
 					syncCartBadges(res.data.item_count, res.data.subtotal_html);
@@ -2166,12 +2166,12 @@ jQuery(function ($) {
 			$card.data("qty", qty);
 			recalculateCart();
 
-			if (cartKey && !String(cartKey).startsWith("demo_") && furnivaData) {
-				$.post(furnivaData.ajaxUrl, {
-					action: 'furniva_cart_update_qty',
+			if (cartKey && !String(cartKey).startsWith("demo_") && despaceData) {
+				$.post(despaceData.ajaxUrl, {
+					action: 'despace_cart_update_qty',
 					cart_key: cartKey,
 					quantity: qty,
-					nonce: furnivaData.nonce
+					nonce: despaceData.nonce
 				}).done(function (res) {
 					if (res && res.success) {
 						syncCartBadges(res.data.item_count, res.data.subtotal_html);
@@ -2209,15 +2209,15 @@ jQuery(function ($) {
 				$card.remove();
 				$("#axSelectCount").text($(".ax-cart-card").length);
 				recalculateCart();
-				showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Đã xóa sản phẩm khỏi giỏ hàng' : 'Item removed from cart');
+				showAxToast(despaceData && despaceData.language === 'vi' ? 'Đã xóa sản phẩm khỏi giỏ hàng' : 'Item removed from cart');
 			});
 		}, 300);
 
-		if (cartKey && !String(cartKey).startsWith("demo_") && furnivaData) {
-			$.post(furnivaData.ajaxUrl, {
-				action: 'furniva_cart_remove_item',
+		if (cartKey && !String(cartKey).startsWith("demo_") && despaceData) {
+			$.post(despaceData.ajaxUrl, {
+				action: 'despace_cart_remove_item',
 				cart_key: cartKey,
-				nonce: furnivaData.nonce
+				nonce: despaceData.nonce
 			}).done(function (res) {
 				if (res && res.success) {
 					syncCartBadges(res.data.item_count, res.data.subtotal_html);
@@ -2230,7 +2230,7 @@ jQuery(function ($) {
 	$(document).on("click", "#axRemoveSelectedBtn", function () {
 		var $selected = $(".ax-item-checkbox:checked").closest(".ax-cart-card");
 		if (!$selected.length) {
-			showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Chưa chọn sản phẩm nào' : 'No items selected');
+			showAxToast(despaceData && despaceData.language === 'vi' ? 'Chưa chọn sản phẩm nào' : 'No items selected');
 			return;
 		}
 
@@ -2240,11 +2240,11 @@ jQuery(function ($) {
 			if (k && !String(k).startsWith("demo_")) keys.push(k);
 		});
 
-		if (keys.length && furnivaData) {
-			$.post(furnivaData.ajaxUrl, {
-				action: 'furniva_cart_remove_items',
+		if (keys.length && despaceData) {
+			$.post(despaceData.ajaxUrl, {
+				action: 'despace_cart_remove_items',
 				cart_keys: keys,
-				nonce: furnivaData.nonce
+				nonce: despaceData.nonce
 			}).done(function (res) {
 				if (res && res.success) {
 					syncCartBadges(res.data.item_count, res.data.subtotal_html);
@@ -2258,7 +2258,7 @@ jQuery(function ($) {
 				$selected.remove();
 				$("#axSelectCount").text($(".ax-cart-card").length);
 				recalculateCart();
-				showAxToast(furnivaData && furnivaData.language === 'vi' ? 'Đã xóa các mục đã chọn' : 'Removed selected items');
+				showAxToast(despaceData && despaceData.language === 'vi' ? 'Đã xóa các mục đã chọn' : 'Removed selected items');
 			});
 		}, 300);
 	});
@@ -2288,8 +2288,8 @@ jQuery(function ($) {
 
 		var isActive = $btn.hasClass("is-active");
 		var msg = isActive ?
-			(furnivaData && furnivaData.language === 'vi' ? 'Đã thêm vào danh sách yêu thích ♥' : 'Saved to your wishlist ♥') :
-			(furnivaData && furnivaData.language === 'vi' ? 'Đã xóa khỏi danh sách yêu thích' : 'Removed from wishlist');
+			(despaceData && despaceData.language === 'vi' ? 'Đã thêm vào danh sách yêu thích ♥' : 'Saved to your wishlist ♥') :
+			(despaceData && despaceData.language === 'vi' ? 'Đã xóa khỏi danh sách yêu thích' : 'Removed from wishlist');
 		showAxToast(msg);
 	});
 
@@ -2299,14 +2299,14 @@ jQuery(function ($) {
 		var $btn = $(this);
 		var pid = $btn.data("product-id");
 		if (!pid) return;
-		var isVi = !furnivaData || furnivaData.language !== "en";
+		var isVi = !despaceData || despaceData.language !== "en";
 
 		$btn.prop("disabled", true);
-		$.post(furnivaData ? furnivaData.ajaxUrl : "/wp-admin/admin-ajax.php", {
-			action: "furniva_wishlist_toggle",
+		$.post(despaceData ? despaceData.ajaxUrl : "/wp-admin/admin-ajax.php", {
+			action: "despace_wishlist_toggle",
 			product_id: pid,
-			security: (furnivaData && furnivaData.wishlistNonce) || (furnivaData ? furnivaData.nonce : ""),
-			nonce: furnivaData ? furnivaData.nonce : ""
+			security: (despaceData && despaceData.wishlistNonce) || (despaceData ? despaceData.nonce : ""),
+			nonce: despaceData ? despaceData.nonce : ""
 		}, function (res) {
 			$btn.prop("disabled", false);
 			if (res && res.success) {
@@ -2341,9 +2341,9 @@ jQuery(function ($) {
 		e.stopPropagation();
 
 		var $btn = $(this);
-		var isVi = !furnivaData || furnivaData.language !== "en";
+		var isVi = !despaceData || despaceData.language !== "en";
 
-		var wlUnavailableByData = furnivaData && Object.prototype.hasOwnProperty.call(furnivaData, "wishlistReady") && (furnivaData.wishlistReady === false || furnivaData.wishlistReady === "" || furnivaData.wishlistReady === "0");
+		var wlUnavailableByData = despaceData && Object.prototype.hasOwnProperty.call(despaceData, "wishlistReady") && (despaceData.wishlistReady === false || despaceData.wishlistReady === "" || despaceData.wishlistReady === "0");
 		if ($btn.attr("data-wishlist-unavailable") === "1" || $btn.attr("aria-disabled") === "true" || wlUnavailableByData) {
 			var unavMsg = isVi
 				? "Tính năng yêu thích hiện chưa sẵn sàng do chưa cài đặt plugin YITH WooCommerce Wishlist."
@@ -2353,7 +2353,7 @@ jQuery(function ($) {
 		}
 
 		// Prevent guaranteed-401 AJAX call for logged-out guests: show clear login guidance instead.
-		var isLoggedInByData = !furnivaData || !Object.prototype.hasOwnProperty.call(furnivaData, "isLoggedIn") || (furnivaData.isLoggedIn === true || furnivaData.isLoggedIn === 1 || furnivaData.isLoggedIn === "1");
+		var isLoggedInByData = !despaceData || !Object.prototype.hasOwnProperty.call(despaceData, "isLoggedIn") || (despaceData.isLoggedIn === true || despaceData.isLoggedIn === 1 || despaceData.isLoggedIn === "1");
 		if (!isLoggedInByData) {
 			var guestWlMsg = isVi
 				? "Quý khách vui lòng đăng nhập để lưu sản phẩm vào danh sách yêu thích."
@@ -2369,8 +2369,8 @@ jQuery(function ($) {
 		var pid = parseInt($btn.attr("data-product-id"), 10);
 		if (!pid || $btn.hasClass("is-loading")) return;
 
-		var ajaxUrl = (furnivaData && furnivaData.ajaxUrl) ? furnivaData.ajaxUrl : "/wp-admin/admin-ajax.php";
-		var nonce = (furnivaData && furnivaData.wishlistNonce) ? furnivaData.wishlistNonce : "";
+		var ajaxUrl = (despaceData && despaceData.ajaxUrl) ? despaceData.ajaxUrl : "/wp-admin/admin-ajax.php";
+		var nonce = (despaceData && despaceData.wishlistNonce) ? despaceData.wishlistNonce : "";
 
 		$btn.addClass("is-loading").attr("aria-busy", "true");
 
@@ -2379,7 +2379,7 @@ jQuery(function ($) {
 			method: "POST",
 			dataType: "json",
 			data: {
-				action: "furniva_wishlist_toggle",
+				action: "despace_wishlist_toggle",
 				product_id: pid,
 				security: nonce
 			}
@@ -2426,9 +2426,9 @@ jQuery(function ($) {
 
 	// 13. Sync Wishlist Badges on YITH / Theme Wishlist Events
 	$(document.body).on("added_to_wishlist removed_from_wishlist", function () {
-		$.post(furnivaData ? furnivaData.ajaxUrl : "/wp-admin/admin-ajax.php", {
-			action: "furniva_get_wishlist_count",
-			nonce: furnivaData ? furnivaData.nonce : ""
+		$.post(despaceData ? despaceData.ajaxUrl : "/wp-admin/admin-ajax.php", {
+			action: "despace_get_wishlist_count",
+			nonce: despaceData ? despaceData.nonce : ""
 		}, function (res) {
 			if (res && res.success) {
 				syncWishlistBadges(res.data.count);
@@ -2500,9 +2500,9 @@ jQuery(function ($) {
 		function showVoucherCopySuccess($el, c) {
 			var $span = $el.find("span");
 			var originalText = $span.text();
-			$span.text(furnivaData && furnivaData.language === "vi" ? "Đã chép ✓" : "Copied ✓");
+			$span.text(despaceData && despaceData.language === "vi" ? "Đã chép ✓" : "Copied ✓");
 			$el.css("background", "#1e5a32");
-			showAxToast(furnivaData && furnivaData.language === "vi" ? "Đã sao chép mã ưu đãi " + c + "!" : "Voucher code " + c + " copied!");
+			showAxToast(despaceData && despaceData.language === "vi" ? "Đã sao chép mã ưu đãi " + c + "!" : "Voucher code " + c + " copied!");
 
 			setTimeout(function () {
 				$span.text(originalText);
@@ -2535,8 +2535,8 @@ jQuery(function ($) {
 	function openAuthGateModal(customMessage, redirectUrl) {
 		var $modal = $("#axAuthGateModal");
 		var targetRedirect = redirectUrl || window.location.href;
-		var baseLoginUrl = (furnivaData && furnivaData.loginUrl) ? furnivaData.loginUrl : "/my-account/";
-		var baseRegUrl = (furnivaData && furnivaData.registerUrl) ? furnivaData.registerUrl : "/my-account/?action=register";
+		var baseLoginUrl = (despaceData && despaceData.loginUrl) ? despaceData.loginUrl : "/my-account/";
+		var baseRegUrl = (despaceData && despaceData.registerUrl) ? despaceData.registerUrl : "/my-account/?action=register";
 
 		var sepLogin = baseLoginUrl.indexOf("?") !== -1 ? "&" : "?";
 		var sepReg = baseRegUrl.indexOf("?") !== -1 ? "&" : "?";
@@ -2577,9 +2577,9 @@ jQuery(function ($) {
 
 	// Guest auth gate: always gate account-bound Wishlist clicks to prevent guest YITH 401 errors;
 	// gate Add-to-Cart & Buy Now only when WooCommerce Guest Checkout is disabled.
-	if (typeof furnivaData !== "undefined" && !furnivaData.isLoggedIn) {
-		var isVi = furnivaData.language === "vi";
-		var guestCheckoutAllowed = !!furnivaData.guestCheckoutEnabled;
+	if (typeof despaceData !== "undefined" && !despaceData.isLoggedIn) {
+		var isVi = despaceData.language === "vi";
+		var guestCheckoutAllowed = !!despaceData.guestCheckoutEnabled;
 
 		document.addEventListener("click", function (e) {
 			var $target = $(e.target);
@@ -2599,7 +2599,7 @@ jQuery(function ($) {
 				}
 
 				// B. Buy Now button
-				var $buyBtn = $target.closest("#furniva-buy-now, .f-buy-now");
+				var $buyBtn = $target.closest("#despace-buy-now, .f-buy-now");
 				if ($buyBtn.length) {
 					e.preventDefault();
 					e.stopPropagation();
@@ -2607,7 +2607,7 @@ jQuery(function ($) {
 					var msgBuy = isVi
 						? "Quý khách vui lòng đăng nhập để mua ngay sản phẩm và tiến hành thanh toán."
 						: "Please sign in to proceed with direct purchasing.";
-					openAuthGateModal(msgBuy, (furnivaData.checkoutUrl || "/checkout/"));
+					openAuthGateModal(msgBuy, (despaceData.checkoutUrl || "/checkout/"));
 					return false;
 				}
 			}

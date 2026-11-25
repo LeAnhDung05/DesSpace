@@ -62,7 +62,7 @@ class Product3DModule {
 		// 4. Shortcode for embedding 3D viewer anywhere
 		add_shortcode( 'despace_3d', array( $this, 'shortcode_viewer' ) );
 
-		// 5. Dual-table compatibility: Ensure wp_despace_product_3d_models exists or falls back to wp_axgnud_product_3d_models
+		// 5. Dual-table compatibility: Ensure wp_despace_product_3d_models exists or falls back to wp_despace_product_3d_models
 		add_action( 'init', array( $this, 'ensure_3d_table' ), 20 );
 	}
 
@@ -338,23 +338,10 @@ class Product3DModule {
 		}
 
 		$table_despace = $wpdb->prefix . 'despace_product_3d_models';
-		$table_axgnud  = $wpdb->prefix . 'axgnud_product_3d_models';
 		$placeholders  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
 		if ( self::table_exists_cached( $table_despace ) ) {
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table_despace} WHERE product_id IN ({$placeholders})", $ids ), ARRAY_A );
-			foreach ( (array) $rows as $r ) {
-				$pid = absint( $r['product_id'] ?? 0 );
-				if ( $pid && null === self::$row_cache[ $pid ] ) {
-					self::$row_cache[ $pid ] = $r;
-				}
-			}
-		}
-
-		$missing = array_values( array_filter( $ids, static fn( $id ) => null === self::$row_cache[ $id ] ) );
-		if ( ! empty( $missing ) && self::table_exists_cached( $table_axgnud ) ) {
-			$ph2  = implode( ',', array_fill( 0, count( $missing ), '%d' ) );
-			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table_axgnud} WHERE product_id IN ({$ph2})", $missing ), ARRAY_A );
 			foreach ( (array) $rows as $r ) {
 				$pid = absint( $r['product_id'] ?? 0 );
 				if ( $pid && null === self::$row_cache[ $pid ] ) {
@@ -370,9 +357,8 @@ class Product3DModule {
 	public static function get_product_3d_info( int $product_id ): array {
 		global $wpdb;
 
-		// 1. Check custom 3D tables (cached per request to avoid N+1 SHOW TABLES / SELECT)
+		// 1. Check custom 3D table (cached per request to avoid N+1 SHOW TABLES / SELECT)
 		$table_despace = $wpdb->prefix . 'despace_product_3d_models';
-		$table_axgnud  = $wpdb->prefix . 'axgnud_product_3d_models';
 
 		if ( array_key_exists( $product_id, self::$row_cache ) ) {
 			$row = self::$row_cache[ $product_id ];
@@ -380,9 +366,6 @@ class Product3DModule {
 			$row = null;
 			if ( self::table_exists_cached( $table_despace ) ) {
 				$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table_despace} WHERE product_id = %d LIMIT 1", $product_id ), ARRAY_A );
-			}
-			if ( ! $row && self::table_exists_cached( $table_axgnud ) ) {
-				$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table_axgnud} WHERE product_id = %d LIMIT 1", $product_id ), ARRAY_A );
 			}
 			self::$row_cache[ $product_id ] = $row ?: null;
 		}
@@ -435,7 +418,7 @@ class Product3DModule {
 		// 2. Postmeta fallbacks
 		$glb_att = absint( get_post_meta( $product_id, '_despace_glb_attachment_id', true ) );
 		$glb_url = get_post_meta( $product_id, '_despace_glb_url', true )
-			?: get_post_meta( $product_id, '_axgnud_model_glb', true )
+			?: get_post_meta( $product_id, '_despace_model_glb', true )
 			?: get_post_meta( $product_id, '_glb_file', true );
 
 		if ( $glb_att ) {
@@ -572,7 +555,7 @@ class Product3DModule {
 	}
 
 	/**
-	 * Ensure wp_despace_product_3d_models exists or is synchronized from wp_axgnud_product_3d_models.
+	 * Ensure wp_despace_product_3d_models exists.
 	 */
 	public function ensure_3d_table(): void {
 		if ( function_exists( 'get_option' ) && '1' === (string) get_option( 'despace_3d_table_ready_v1', '' ) ) {
@@ -580,9 +563,8 @@ class Product3DModule {
 		}
 		global $wpdb;
 		$table_despace = $wpdb->prefix . 'despace_product_3d_models';
-		$table_axgnud  = $wpdb->prefix . 'axgnud_product_3d_models';
 
-		// If despace table doesn't exist, create it matching axgnud schema
+		// If despace table doesn't exist, create it
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_despace ) ) ) !== $table_despace ) {
 			$charset_collate = $wpdb->get_charset_collate();
 			$sql = "CREATE TABLE `{$table_despace}` (
@@ -613,14 +595,6 @@ class Product3DModule {
 
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 			dbDelta( $sql );
-
-			// If source table axgnud exists and has data, copy over to despace table
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_axgnud ) ) ) === $table_axgnud ) {
-				$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table_despace}`" );
-				if ( 0 === $count ) {
-					$wpdb->query( "INSERT IGNORE INTO `{$table_despace}` SELECT * FROM `{$table_axgnud}`" );
-				}
-			}
 		}
 		if ( function_exists( 'update_option' ) ) {
 			update_option( 'despace_3d_table_ready_v1', '1', false );

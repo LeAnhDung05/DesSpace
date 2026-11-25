@@ -28,7 +28,7 @@
 	].join(", ");
 
 	function isEnglish() {
-		var lang = (document.documentElement.lang || (window.furnivaData && window.furnivaData.language) || "vi");
+		var lang = (document.documentElement.lang || (window.despaceData && window.despaceData.language) || "vi");
 		return /^en/i.test(lang);
 	}
 
@@ -705,7 +705,7 @@
 				link.classList.contains("f-cart-btn") ||
 				link.classList.contains("f-copy-coupon") ||
 				link.classList.contains("ax-open-3d-btn") ||
-				(link.classList.contains("ds-cat-pill") && document.getElementById("furniva-filter-form"))
+				(link.classList.contains("ds-cat-pill") && document.getElementById("despace-filter-form"))
 			) {
 				return;
 			}
@@ -754,7 +754,7 @@
 	   ------------------------------------------------------------------ */
 	function observeDynamicContainers() {
 		if (!("MutationObserver" in window)) return;
-		var targets = ["#furniva-shop-results", "#furniva-results", "#furniva-drawer-content", "#ax-chat-messages", ".ds-woocommerce-content"];
+		var targets = ["#despace-shop-results", "#despace-results", "#despace-drawer-content", "#ax-chat-messages", ".ds-woocommerce-content"];
 		var pendingTargets = new Set();
 		var rafPending = false;
 		var observer = new MutationObserver(function (mutations) {

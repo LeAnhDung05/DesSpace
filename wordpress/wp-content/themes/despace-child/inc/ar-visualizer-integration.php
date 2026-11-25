@@ -23,11 +23,8 @@ function ax_get_product_3d_info( $product_id ) {
 
 	if ( null === $resolved_table ) {
 		$table_despace = $wpdb->prefix . 'despace_product_3d_models';
-		$table_axgnud  = $wpdb->prefix . 'axgnud_product_3d_models';
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_despace ) ) ) === $table_despace ) {
 			$resolved_table = $table_despace;
-		} elseif ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_axgnud ) ) ) === $table_axgnud ) {
-			$resolved_table = $table_axgnud;
 		} else {
 			$resolved_table = '';
 		}
@@ -42,11 +39,11 @@ function ax_get_product_3d_info( $product_id ) {
 		$row_cache[ $product_id ] = $row;
 	}
 
-	$glb = $row ? $row->glb_url : ( get_post_meta( $product_id, '_despace_model_glb', true ) ?: get_post_meta( $product_id, '_axgnud_model_glb', true ) );
-	$usdz = $row ? $row->usdz_url : ( get_post_meta( $product_id, '_despace_model_usdz', true ) ?: get_post_meta( $product_id, '_axgnud_model_usdz', true ) );
+	$glb = $row ? $row->glb_url : ( get_post_meta( $product_id, '_despace_model_glb', true ) );
+	$usdz = $row ? $row->usdz_url : ( get_post_meta( $product_id, '_despace_model_usdz', true ) );
 	$ar_meta = get_post_meta( $product_id, '_ar_enabled', true );
 	$ar_enabled_flag = $row ? (int) $row->ar_enabled : ( 'yes' === $ar_meta || '1' === $ar_meta );
-	$model_status = $row ? $row->model_status : ( get_post_meta( $product_id, '_despace_3d_status', true ) ?: ( get_post_meta( $product_id, '_axgnud_3d_status', true ) ?: 'published' ) );
+	$model_status = $row ? $row->model_status : ( get_post_meta( $product_id, '_despace_3d_status', true ) ?: 'published' );
 
 	if ( ! $glb ) {
 		$glb = get_post_meta( $product_id, '_glb_file', true )
@@ -145,8 +142,8 @@ function ax_get_product_3d_info( $product_id ) {
 		$w_fmt = rtrim( rtrim( number_format( $width, 1, '.', '' ), '0' ), '.' );
 		$d_fmt = rtrim( rtrim( number_format( $depth, 1, '.', '' ), '0' ), '.' );
 		$h_fmt = rtrim( rtrim( number_format( $height, 1, '.', '' ), '0' ), '.' );
-		$dim_str = function_exists( 'furniva_t' )
-			? sprintf( furniva_t( 'W %s × D %s × H %s cm', 'Rộng %s × Sâu %s × Cao %s cm' ), $w_fmt, $d_fmt, $h_fmt )
+		$dim_str = function_exists( 'despace_t' )
+			? sprintf( despace_t( 'W %s × D %s × H %s cm', 'Rộng %s × Sâu %s × Cao %s cm' ), $w_fmt, $d_fmt, $h_fmt )
 			: "Rộng {$w_fmt} × Sâu {$d_fmt} × Cao {$h_fmt} cm";
 	}
 
@@ -268,7 +265,7 @@ function ar_add_button_to_product() {
 	echo '<path d="M2 17l10 5 10-5"/>';
 	echo '<path d="M2 12l10 5 10-5"/>';
 	echo '</svg>';
-	echo '<span>' . esc_html( furniva_t( 'View in Your Room', 'Xem Trong Phòng Bạn' ) ) . '</span>';
+	echo '<span>' . esc_html( despace_t( 'View in Your Room', 'Xem Trong Phòng Bạn' ) ) . '</span>';
 	echo '</button>';
 }
 
@@ -307,7 +304,7 @@ add_filter( 'woocommerce_product_tabs', 'ar_add_product_tab' );
 
 function ar_add_product_tab( $tabs ) {
 	$tabs['ar_visualizer'] = array(
-		'title'    => furniva_t( 'View in Your Space', 'Xem Trong Không Gian' ),
+		'title'    => despace_t( 'View in Your Space', 'Xem Trong Không Gian' ),
 		'priority' => 15,
 		'callback' => 'ar_product_tab_content',
 	);
@@ -321,15 +318,15 @@ function ar_product_tab_content() {
 	echo '<div class="ar-product-tab-content">';
 	echo '<div class="ar-tab-inner">';
 	echo '<div class="ar-tab-info">';
-	echo '<h3>' . esc_html( furniva_t( 'Visualize This Product', 'Hình Dung Sản Phẩm Này' ) ) . '</h3>';
-	echo '<p>' . esc_html( furniva_t( 'See how this piece looks in real living spaces. Check size, styling harmony, and ambient lighting directly in your room.', 'Xem sản phẩm này trông như thế nào trong không gian thực tế. Kiểm tra kích thước, phong cách và tông màu trước khi mua.' ) ) . '</p>';
+	echo '<h3>' . esc_html( despace_t( 'Visualize This Product', 'Hình Dung Sản Phẩm Này' ) ) . '</h3>';
+	echo '<p>' . esc_html( despace_t( 'See how this piece looks in real living spaces. Check size, styling harmony, and ambient lighting directly in your room.', 'Xem sản phẩm này trông như thế nào trong không gian thực tế. Kiểm tra kích thước, phong cách và tông màu trước khi mua.' ) ) . '</p>';
 	echo '<button type="button" class="ar-btn ar-btn-primary ax-open-room-modal" data-product-id="' . ( $product ? esc_attr( $product->get_id() ) : '' ) . '">';
 	echo '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">';
 	echo '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>';
 	echo '<circle cx="8.5" cy="8.5" r="1.5"/>';
 	echo '<polyline points="21 15 16 10 5 21"/>';
 	echo '</svg>';
-	echo '<span>' . esc_html( furniva_t( 'Open Room Visualizer', 'Mở Phòng Mẫu Trực Quan' ) ) . '</span>';
+	echo '<span>' . esc_html( despace_t( 'Open Room Visualizer', 'Mở Phòng Mẫu Trực Quan' ) ) . '</span>';
 	echo '</button>';
 	echo '</div>';
 	echo '<div class="ar-tab-image">';
@@ -349,7 +346,7 @@ function ar_add_quick_button_to_product_card() {
 	if ( ! $product || $product->is_virtual() ) return;
 
 	$url = add_query_arg( 'open_ar', '1', get_permalink( $product->get_id() ) ) . '#view-in-room';
-	echo '<a href="' . esc_url( $url ) . '" class="ar-quick-btn ax-quick-ar-btn" title="' . esc_attr( furniva_t( 'View in Your Room', 'Xem Trong Phòng Bạn' ) ) . '" data-product-id="' . esc_attr( $product->get_id() ) . '">';
+	echo '<a href="' . esc_url( $url ) . '" class="ar-quick-btn ax-quick-ar-btn" title="' . esc_attr( despace_t( 'View in Your Room', 'Xem Trong Phòng Bạn' ) ) . '" data-product-id="' . esc_attr( $product->get_id() ) . '">';
 	echo '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">';
 	echo '<path d="M12 2L2 7l10 5 10-5-10-5z"/>';
 	echo '<path d="M2 17l10 5 10-5"/>';
@@ -374,7 +371,7 @@ function ar_add_menu_item( $items, $args ) {
 		$ar_item .= '<path d="M2 17l10 5 10-5"/>';
 		$ar_item .= '<path d="M2 12l10 5 10-5"/>';
 		$ar_item .= '</svg>';
-		$ar_item .= '<span>' . esc_html( furniva_t( 'AR Visualizer', 'Xem Phòng' ) ) . '</span>';
+		$ar_item .= '<span>' . esc_html( despace_t( 'AR Visualizer', 'Xem Phòng' ) ) . '</span>';
 		$ar_item .= '</a>';
 		$ar_item .= '</li>';
 
@@ -413,51 +410,51 @@ function ar_add_footer_link() {
 		'arPageUrl'     => esc_url_raw( ax_get_ar_page_url() ),
 	);
 	$ar_i18n = array(
-		'scale11'             => furniva_t( 'True 1:1 Scale', 'Tỷ lệ thực 1:1' ),
-		'openDoors'           => furniva_t( 'Open Doors', 'Mở hết cửa' ),
-		'closeDoors'          => furniva_t( 'Close Doors', 'Đóng hết cửa' ),
-		'openAll'             => furniva_t( 'Open All', 'Mở tất cả' ),
-		'doorHintIdle'        => furniva_t( 'Tap directly on any door or drawer to open / close', 'Chạm trực tiếp vào cánh tủ hoặc ngăn kéo để đóng / mở' ),
-		'doorHintHoverOpen'   => furniva_t( 'Click to open ', 'Nhấn để mở ' ),
-		'doorHintHoverClose'  => furniva_t( 'Click to close ', 'Nhấn để đóng ' ),
-		'doorOpenedPrefix'    => furniva_t( 'Opened ', 'Đang mở ' ),
-		'doorClosedPrefix'    => furniva_t( 'Closed ', 'Đã đóng ' ),
-		'doorTapAgainClose'   => furniva_t( ' — tap again to close', ' — chạm lại để đóng' ),
-		'doorTapAgainOpen'    => furniva_t( ' — tap again to open', ' — chạm lại để mở' ),
-		'subtitle3D'          => furniva_t( 'Inspect 360° 3D craftsmanship — tap doors or drawers to open and close', 'Quan sát chi tiết mô hình 3D 360° — chạm trực tiếp từng cánh cửa hoặc ngăn kéo để đóng/mở' ),
-		'subtitleAR'          => furniva_t( 'Launch AR Camera to place the true 1:1 3D model directly in your room', 'Khởi chạy Camera để đưa đúng mô hình 3D vào phòng của bạn với tỷ lệ 1:1 mượt mà' ),
-		'openCabinetAr'       => furniva_t( 'Open Doors', 'Mở Tủ' ),
-		'closeCabinetAr'      => furniva_t( 'Close Doors', 'Đóng Tủ' ),
-		'freePlaceMode'       => furniva_t( 'Free placement mode (Sensor paused)', 'Chế độ đặt tự do (Đã tắt cảm biến)' ),
-		'floorClear'          => furniva_t( '✓ Floor clear — Fits nicely here', '✓ Mặt sàn trống — Đặt vừa vị trí này' ),
-		'offFloor'            => furniva_t( '⚠ Above floor plane — Drag down onto floor', '⚠ Đang ngoài mặt sàn — Kéo xuống nền nhà' ),
-		'obstacleAhead'       => furniva_t( '⚠ Obstacle detected — Move to clear floor space', '⚠ Gặp vật cản phía trước — Kéo ra khoảng sàn trống' ),
-		'scanningFloor'       => furniva_t( 'Scanning floor surface…', 'Đang nhận diện mặt sàn nhà…' ),
-		'hintRotateMode'      => furniva_t( '3D Rotate Mode: Drag model to spin 360° • Drag background or hold Shift to move', 'Chế độ Xoay 3D: Vuốt lên tủ để xoay 360° • Kéo vùng trống hoặc giữ Shift để di chuyển tự do' ),
-		'hintMoveMode'        => furniva_t( 'Free Move Mode: Drag furniture across your floor — Auto red warning on obstacles', 'Di Chuyển Tự Do: Kéo mô hình khắp phòng — Tự động báo ĐỎ nếu chạm vật cản' ),
-		'qrWifiLabel'         => furniva_t( 'Same Wi-Fi', 'Cùng Wi-Fi' ),
-		'qrFallbackMsg'       => furniva_t( 'Copy the AR link below to open on your phone', 'Vui lòng sao chép liên kết bên dưới để mở trên điện thoại' ),
-		'qrCheckingTunnel'    => furniva_t( 'Checking HTTPS Tunnel connection…', 'Đang kiểm tra kết nối Tunnel HTTPS…' ),
-		'qrTunnelReady'       => furniva_t( '✓ HTTPS Tunnel ready — Open AR from any network', '✓ Tunnel HTTPS sẵn sàng — Mở AR từ mọi mạng' ),
-		'qrTunnelFallback'    => furniva_t( '⚠ Tunnel offline — Switched automatically to Wi-Fi LAN', '⚠ Tunnel tạm tắt — Đã tự chuyển sang Wi-Fi LAN' ),
-		'qrLanReady'          => furniva_t( 'Wi-Fi LAN mode: keep phone & computer on the same Wi-Fi', 'Chế độ Wi-Fi nội bộ: điện thoại & máy tính dùng chung Wi-Fi' ),
-		'copyLinkAr'          => furniva_t( 'Copy AR Link', 'Sao chép Link AR' ),
-		'copied'              => furniva_t( '✓ Copied!', '✓ Đã sao chép!' ),
-		'copyFailed'          => furniva_t( 'Could not copy', 'Không thể sao chép' ),
-		'addingToCart'        => furniva_t( 'Adding…', 'Đang thêm…' ),
-		'addedToCart'         => furniva_t( '✓ Added to cart!', '✓ Đã thêm vào giỏ!' ),
-		'iosUsdzMissing'      => furniva_t( 'Apple AR Quick Look (.usdz) is not available for this piece. Switching to Live 3D Camera AR instead.', 'Mô hình Apple AR Quick Look (.usdz) chưa khả dụng cho sản phẩm này. Đang chuyển sang Camera AR 3D Trực Tiếp.' ),
-		'androidGlbMissing'   => furniva_t( '3D model is unavailable for Google Scene Viewer.', 'Mô hình 3D chưa sẵn sàng cho Google Scene Viewer.' ),
-		'loadingProgress'     => furniva_t( 'Loading 1:1 3D Studio model ({pct}%)…', 'Đang tải mô hình 3D tỷ lệ 1:1 ({pct}%)…' ),
-		'fullscreenEnter'     => furniva_t( 'Fullscreen', 'Toàn màn hình' ),
-		'fullscreenExit'      => furniva_t( 'Exit Fullscreen', 'Thu gọn' ),
-		'showDims'            => furniva_t( 'Dimensions', 'Kích thước' ),
-		'partLeftDoor'        => furniva_t( 'Left Door', 'Cánh trái' ),
-		'partRightDoor'       => furniva_t( 'Right Door', 'Cánh phải' ),
-		'partSlideDoor'       => furniva_t( 'Sliding Door', 'Cánh lùa' ),
-		'partDrawer'          => furniva_t( 'Drawer', 'Ngăn kéo' ),
-		'partDoor'            => furniva_t( 'Cabinet Door', 'Cánh tủ' ),
-		'partFallback'        => furniva_t( 'Part ', 'Phần ' ),
+		'scale11'             => despace_t( 'True 1:1 Scale', 'Tỷ lệ thực 1:1' ),
+		'openDoors'           => despace_t( 'Open Doors', 'Mở hết cửa' ),
+		'closeDoors'          => despace_t( 'Close Doors', 'Đóng hết cửa' ),
+		'openAll'             => despace_t( 'Open All', 'Mở tất cả' ),
+		'doorHintIdle'        => despace_t( 'Tap directly on any door or drawer to open / close', 'Chạm trực tiếp vào cánh tủ hoặc ngăn kéo để đóng / mở' ),
+		'doorHintHoverOpen'   => despace_t( 'Click to open ', 'Nhấn để mở ' ),
+		'doorHintHoverClose'  => despace_t( 'Click to close ', 'Nhấn để đóng ' ),
+		'doorOpenedPrefix'    => despace_t( 'Opened ', 'Đang mở ' ),
+		'doorClosedPrefix'    => despace_t( 'Closed ', 'Đã đóng ' ),
+		'doorTapAgainClose'   => despace_t( ' — tap again to close', ' — chạm lại để đóng' ),
+		'doorTapAgainOpen'    => despace_t( ' — tap again to open', ' — chạm lại để mở' ),
+		'subtitle3D'          => despace_t( 'Inspect 360° 3D craftsmanship — tap doors or drawers to open and close', 'Quan sát chi tiết mô hình 3D 360° — chạm trực tiếp từng cánh cửa hoặc ngăn kéo để đóng/mở' ),
+		'subtitleAR'          => despace_t( 'Launch AR Camera to place the true 1:1 3D model directly in your room', 'Khởi chạy Camera để đưa đúng mô hình 3D vào phòng của bạn với tỷ lệ 1:1 mượt mà' ),
+		'openCabinetAr'       => despace_t( 'Open Doors', 'Mở Tủ' ),
+		'closeCabinetAr'      => despace_t( 'Close Doors', 'Đóng Tủ' ),
+		'freePlaceMode'       => despace_t( 'Free placement mode (Sensor paused)', 'Chế độ đặt tự do (Đã tắt cảm biến)' ),
+		'floorClear'          => despace_t( '✓ Floor clear — Fits nicely here', '✓ Mặt sàn trống — Đặt vừa vị trí này' ),
+		'offFloor'            => despace_t( '⚠ Above floor plane — Drag down onto floor', '⚠ Đang ngoài mặt sàn — Kéo xuống nền nhà' ),
+		'obstacleAhead'       => despace_t( '⚠ Obstacle detected — Move to clear floor space', '⚠ Gặp vật cản phía trước — Kéo ra khoảng sàn trống' ),
+		'scanningFloor'       => despace_t( 'Scanning floor surface…', 'Đang nhận diện mặt sàn nhà…' ),
+		'hintRotateMode'      => despace_t( '3D Rotate Mode: Drag model to spin 360° • Drag background or hold Shift to move', 'Chế độ Xoay 3D: Vuốt lên tủ để xoay 360° • Kéo vùng trống hoặc giữ Shift để di chuyển tự do' ),
+		'hintMoveMode'        => despace_t( 'Free Move Mode: Drag furniture across your floor — Auto red warning on obstacles', 'Di Chuyển Tự Do: Kéo mô hình khắp phòng — Tự động báo ĐỎ nếu chạm vật cản' ),
+		'qrWifiLabel'         => despace_t( 'Same Wi-Fi', 'Cùng Wi-Fi' ),
+		'qrFallbackMsg'       => despace_t( 'Copy the AR link below to open on your phone', 'Vui lòng sao chép liên kết bên dưới để mở trên điện thoại' ),
+		'qrCheckingTunnel'    => despace_t( 'Checking HTTPS Tunnel connection…', 'Đang kiểm tra kết nối Tunnel HTTPS…' ),
+		'qrTunnelReady'       => despace_t( '✓ HTTPS Tunnel ready — Open AR from any network', '✓ Tunnel HTTPS sẵn sàng — Mở AR từ mọi mạng' ),
+		'qrTunnelFallback'    => despace_t( '⚠ Tunnel offline — Switched automatically to Wi-Fi LAN', '⚠ Tunnel tạm tắt — Đã tự chuyển sang Wi-Fi LAN' ),
+		'qrLanReady'          => despace_t( 'Wi-Fi LAN mode: keep phone & computer on the same Wi-Fi', 'Chế độ Wi-Fi nội bộ: điện thoại & máy tính dùng chung Wi-Fi' ),
+		'copyLinkAr'          => despace_t( 'Copy AR Link', 'Sao chép Link AR' ),
+		'copied'              => despace_t( '✓ Copied!', '✓ Đã sao chép!' ),
+		'copyFailed'          => despace_t( 'Could not copy', 'Không thể sao chép' ),
+		'addingToCart'        => despace_t( 'Adding…', 'Đang thêm…' ),
+		'addedToCart'         => despace_t( '✓ Added to cart!', '✓ Đã thêm vào giỏ!' ),
+		'iosUsdzMissing'      => despace_t( 'Apple AR Quick Look (.usdz) is not available for this piece. Switching to Live 3D Camera AR instead.', 'Mô hình Apple AR Quick Look (.usdz) chưa khả dụng cho sản phẩm này. Đang chuyển sang Camera AR 3D Trực Tiếp.' ),
+		'androidGlbMissing'   => despace_t( '3D model is unavailable for Google Scene Viewer.', 'Mô hình 3D chưa sẵn sàng cho Google Scene Viewer.' ),
+		'loadingProgress'     => despace_t( 'Loading 1:1 3D Studio model ({pct}%)…', 'Đang tải mô hình 3D tỷ lệ 1:1 ({pct}%)…' ),
+		'fullscreenEnter'     => despace_t( 'Fullscreen', 'Toàn màn hình' ),
+		'fullscreenExit'      => despace_t( 'Exit Fullscreen', 'Thu gọn' ),
+		'showDims'            => despace_t( 'Dimensions', 'Kích thước' ),
+		'partLeftDoor'        => despace_t( 'Left Door', 'Cánh trái' ),
+		'partRightDoor'       => despace_t( 'Right Door', 'Cánh phải' ),
+		'partSlideDoor'       => despace_t( 'Sliding Door', 'Cánh lùa' ),
+		'partDrawer'          => despace_t( 'Drawer', 'Ngăn kéo' ),
+		'partDoor'            => despace_t( 'Cabinet Door', 'Cánh tủ' ),
+		'partFallback'        => despace_t( 'Part ', 'Phần ' ),
 	);
 	echo '<script>';
 	echo 'window.AR_VISUALIZER_URL = ' . wp_json_encode( ax_get_ar_page_url(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';';

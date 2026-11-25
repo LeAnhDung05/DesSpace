@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Helper: Check whether the current user can manage 3D & AR catalog items.
  */
-function axgnud_user_can_manage_3d() {
+function despace_user_can_manage_3d() {
 	return current_user_can( 'manage_despace_3d' )
 		|| current_user_can( 'manage_woocommerce' )
 		|| current_user_can( 'manage_options' );
@@ -24,8 +24,8 @@ function axgnud_user_can_manage_3d() {
 /**
  * 1. Register Admin Menu Item (standalone fallback when unified DeSpace Cockpit is not active).
  */
-add_action( 'admin_menu', 'axgnud_register_3d_admin_menu' );
-function axgnud_register_3d_admin_menu() {
+add_action( 'admin_menu', 'despace_register_3d_admin_menu' );
+function despace_register_3d_admin_menu() {
 	if ( function_exists( 'despace_register_admin_hub_menu' ) ) {
 		return;
 	}
@@ -35,7 +35,7 @@ function axgnud_register_3d_admin_menu() {
 		'3D & AR Studio',
 		$cap,
 		'despace-3d-manager',
-		'axgnud_render_3d_manager_page',
+		'despace_render_3d_manager_page',
 		'dashicons-visibility',
 		57
 	);
@@ -44,8 +44,8 @@ function axgnud_register_3d_admin_menu() {
 /**
  * 2. Enqueue Media & Model Viewer for Admin Page
  */
-add_action( 'admin_enqueue_scripts', 'axgnud_enqueue_3d_admin_assets' );
-function axgnud_enqueue_3d_admin_assets( $hook ) {
+add_action( 'admin_enqueue_scripts', 'despace_enqueue_3d_admin_assets' );
+function despace_enqueue_3d_admin_assets( $hook ) {
 	if ( false === strpos( (string) $hook, 'despace-3d-manager' ) ) {
 		return;
 	}
@@ -70,8 +70,8 @@ function axgnud_enqueue_3d_admin_assets( $hook ) {
  * Early permission guard for admin-only tabs inside Xưởng 3D & AR Studio
  * so unauthorized requests receive a true HTTP 403 before admin headers are emitted.
  */
-add_action( 'admin_init', 'axgnud_guard_3d_manager_tabs', 4 );
-function axgnud_guard_3d_manager_tabs() {
+add_action( 'admin_init', 'despace_guard_3d_manager_tabs', 4 );
+function despace_guard_3d_manager_tabs() {
 	if ( ! is_admin() || wp_doing_ajax() ) {
 		return;
 	}
@@ -92,20 +92,20 @@ function axgnud_guard_3d_manager_tabs() {
 /**
  * 3. Handle CSV Export
  */
-add_action( 'admin_init', 'axgnud_handle_3d_csv_export' );
-function axgnud_handle_3d_csv_export() {
+add_action( 'admin_init', 'despace_handle_3d_csv_export' );
+function despace_handle_3d_csv_export() {
 	if ( ! isset( $_GET['page'] ) || 'despace-3d-manager' !== $_GET['page'] || ! isset( $_GET['action'] ) || 'export_csv' !== $_GET['action'] ) {
 		return;
 	}
 
-	if ( ! axgnud_user_can_manage_3d() ) {
+	if ( ! despace_user_can_manage_3d() ) {
 		wp_die( 'Access denied', 403 );
 	}
 
-	check_admin_referer( 'axgnud_export_csv_nonce' );
+	check_admin_referer( 'despace_export_csv_nonce' );
 
 	global $wpdb;
-	$t_despace = $wpdb->prefix . 'despace_product_3d_models'; $t_axgnud = $wpdb->prefix . 'axgnud_product_3d_models'; $table = ( $wpdb->get_var( "SHOW TABLES LIKE '$t_despace'" ) === $t_despace ) ? $t_despace : $t_axgnud;
+	$table = $wpdb->prefix . 'despace_product_3d_models';
 	$rows  = $wpdb->get_results( "SELECT * FROM $table ORDER BY product_id ASC" );
 
 	header( 'Content-Type: text/csv; charset=utf-8' );
@@ -152,17 +152,16 @@ function axgnud_handle_3d_csv_export() {
 /**
  * 4. AJAX Handlers: Save 3D Data
  */
-add_action( 'wp_ajax_despace_save_product_3d', 'axgnud_ajax_save_product_3d' );
-add_action( 'wp_ajax_axgnud_save_product_3d', 'axgnud_ajax_save_product_3d' );
-function axgnud_ajax_save_product_3d() {
-	if ( ! check_ajax_referer( 'despace_3d_manager_nonce', 'nonce', false ) && ! check_ajax_referer( 'axgnud_3d_manager_nonce', 'nonce', false ) ) { wp_send_json_error( array( 'message' => 'Invalid security token' ) ); }
+add_action( 'wp_ajax_despace_save_product_3d', 'despace_ajax_save_product_3d' );
+function despace_ajax_save_product_3d() {
+	check_ajax_referer( 'despace_3d_manager_nonce', 'nonce' );
 
-	if ( ! axgnud_user_can_manage_3d() ) {
+	if ( ! despace_user_can_manage_3d() ) {
 		wp_send_json_error( array( 'message' => 'Quyền hạn không hợp lệ.' ), 403 );
 	}
 
 	global $wpdb;
-	$t_despace = $wpdb->prefix . 'despace_product_3d_models'; $t_axgnud = $wpdb->prefix . 'axgnud_product_3d_models'; $table = ( $wpdb->get_var( "SHOW TABLES LIKE '$t_despace'" ) === $t_despace ) ? $t_despace : $t_axgnud;
+	$table = $wpdb->prefix . 'despace_product_3d_models';
 
 	$product_id   = intval( $_POST['product_id'] ?? 0 );
 	$glb_url      = sanitize_text_field( wp_unslash( $_POST['glb_url'] ?? '' ) );
@@ -191,14 +190,14 @@ function axgnud_ajax_save_product_3d() {
 
 	// Update Post Meta (WooCommerce Cache)
 	update_post_meta( $product_id, '_despace_model_glb', $glb_url );
-	update_post_meta( $product_id, '_axgnud_model_glb', $glb_url );
+	update_post_meta( $product_id, '_despace_model_glb', $glb_url );
 	update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
-	update_post_meta( $product_id, '_axgnud_model_usdz', $usdz_url );
+	update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
 	update_post_meta( $product_id, '_ar_enabled', $ar_enabled ? 'yes' : 'no' );
 	update_post_meta( $product_id, '_despace_3d_status', $model_status );
-	update_post_meta( $product_id, '_axgnud_3d_status', $model_status );
+	update_post_meta( $product_id, '_despace_3d_status', $model_status );
 	update_post_meta( $product_id, '_despace_3d_version', $version );
-	update_post_meta( $product_id, '_axgnud_3d_version', $version );
+	update_post_meta( $product_id, '_despace_3d_version', $version );
 	if ( $width > 0 ) update_post_meta( $product_id, '_length', $width );
 	if ( $depth > 0 ) update_post_meta( $product_id, '_width', $depth );
 	if ( $height > 0 ) update_post_meta( $product_id, '_height', $height );
@@ -253,17 +252,16 @@ function axgnud_ajax_save_product_3d() {
 /**
  * 5. AJAX Handlers: Sync Catalog (Auto-discover new products)
  */
-add_action( 'wp_ajax_despace_sync_catalog_3d', 'axgnud_ajax_sync_catalog_3d' );
-add_action( 'wp_ajax_axgnud_sync_catalog_3d', 'axgnud_ajax_sync_catalog_3d' );
-function axgnud_ajax_sync_catalog_3d() {
-	if ( ! check_ajax_referer( 'despace_3d_manager_nonce', 'nonce', false ) && ! check_ajax_referer( 'axgnud_3d_manager_nonce', 'nonce', false ) ) { wp_send_json_error( array( 'message' => 'Invalid security token' ) ); }
+add_action( 'wp_ajax_despace_sync_catalog_3d', 'despace_ajax_sync_catalog_3d' );
+function despace_ajax_sync_catalog_3d() {
+	check_ajax_referer( 'despace_3d_manager_nonce', 'nonce' );
 
-	if ( ! axgnud_user_can_manage_3d() ) {
+	if ( ! despace_user_can_manage_3d() ) {
 		wp_send_json_error( array( 'message' => 'Quyền hạn không hợp lệ.' ), 403 );
 	}
 
 	global $wpdb;
-	$t_despace = $wpdb->prefix . 'despace_product_3d_models'; $t_axgnud = $wpdb->prefix . 'axgnud_product_3d_models'; $table = ( $wpdb->get_var( "SHOW TABLES LIKE '$t_despace'" ) === $t_despace ) ? $t_despace : $t_axgnud;
+	$table = $wpdb->prefix . 'despace_product_3d_models';
 
 	$products = wc_get_products( array( 'limit' => -1, 'status' => 'publish' ) );
 	$inserted = 0;
@@ -276,8 +274,8 @@ function axgnud_ajax_sync_catalog_3d() {
 		$depth  = floatval( $p->get_width() ?: 0 );
 		$height = floatval( $p->get_height() ?: 0 );
 
-		$glb        = get_post_meta( $pid, '_axgnud_model_glb', true ) ?: '';
-		$usdz       = get_post_meta( $pid, '_axgnud_model_usdz', true ) ?: '';
+		$glb        = get_post_meta( $pid, '_despace_model_glb', true ) ?: '';
+		$usdz       = get_post_meta( $pid, '_despace_model_usdz', true ) ?: '';
 		$ar_meta    = get_post_meta( $pid, '_ar_enabled', true );
 		$ar_enabled = ( ! empty( $glb ) && ( 'yes' === $ar_meta || '1' === $ar_meta || true === $ar_meta ) ) ? 1 : 0;
 		$status     = ! empty( $glb ) ? 'published' : 'missing';
@@ -317,11 +315,9 @@ function axgnud_ajax_sync_catalog_3d() {
 /**
  * 6. Public REST/AJAX endpoint for Dynamic Single Product 3D fetch
  */
-add_action( 'wp_ajax_despace_get_product_3d_dynamic', 'axgnud_ajax_get_product_3d_dynamic' );
-add_action( 'wp_ajax_axgnud_get_product_3d_dynamic', 'axgnud_ajax_get_product_3d_dynamic' );
-add_action( 'wp_ajax_nopriv_despace_get_product_3d_dynamic', 'axgnud_ajax_get_product_3d_dynamic' );
-add_action( 'wp_ajax_nopriv_axgnud_get_product_3d_dynamic', 'axgnud_ajax_get_product_3d_dynamic' );
-function axgnud_ajax_get_product_3d_dynamic() {
+add_action( 'wp_ajax_despace_get_product_3d_dynamic', 'despace_ajax_get_product_3d_dynamic' );
+add_action( 'wp_ajax_nopriv_despace_get_product_3d_dynamic', 'despace_ajax_get_product_3d_dynamic' );
+function despace_ajax_get_product_3d_dynamic() {
 	$product_id = absint( $_GET['product_id'] ?? 0 );
 	if ( ! $product_id || 'product' !== get_post_type( $product_id ) ) {
 		wp_send_json_error( array( 'message' => 'Product not found' ), 404 );
@@ -337,8 +333,8 @@ function axgnud_ajax_get_product_3d_dynamic() {
 /**
  * 7. Render Admin Dashboard Page (Xưởng 3D & AR Studio: 3 tabs — catalog | desktop | ai)
  */
-function axgnud_render_3d_manager_page() {
-	if ( ! axgnud_user_can_manage_3d() ) {
+function despace_render_3d_manager_page() {
+	if ( ! despace_user_can_manage_3d() ) {
 		wp_die( 'Bạn không có quyền truy cập Xưởng 3D & AR Studio.', 403 );
 	}
 
@@ -354,7 +350,7 @@ function axgnud_render_3d_manager_page() {
 	}
 
 	$has_cockpit = function_exists( 'despace_render_admin_cockpit_header' );
-	$csv_url     = wp_nonce_url( admin_url( 'admin.php?page=despace-3d-manager&action=export_csv' ), 'axgnud_export_csv_nonce' );
+	$csv_url     = wp_nonce_url( admin_url( 'admin.php?page=despace-3d-manager&action=export_csv' ), 'despace_export_csv_nonce' );
 
 	$render_studio_shell = static function ( string $tab ) use ( $has_cockpit, $can_admin, $csv_url ) {
 		if ( $has_cockpit ) {
@@ -567,8 +563,8 @@ function axgnud_render_3d_manager_page() {
 		<div class="wrap <?php echo $has_cockpit ? 'ds-cockpit-wrap ' : ''; ?>ax-admin-wrap">
 			<?php $render_studio_shell( 'ai' ); ?>
 			<?php
-			if ( function_exists( 'axgnud_3d_ai_settings_page' ) ) {
-				axgnud_3d_ai_settings_page( true );
+			if ( function_exists( 'despace_3d_ai_settings_page' ) ) {
+				despace_3d_ai_settings_page( true );
 			} else {
 				echo '<div class="notice notice-warning"><p>Không tìm thấy module cài đặt AI 3D.</p></div>';
 			}
@@ -579,7 +575,7 @@ function axgnud_render_3d_manager_page() {
 	}
 
 	// TAB 1: Catalog 3D & AR Manager (Default)
-	$t_despace = $wpdb->prefix . 'despace_product_3d_models'; $t_axgnud = $wpdb->prefix . 'axgnud_product_3d_models'; $table = ( $wpdb->get_var( "SHOW TABLES LIKE '$t_despace'" ) === $t_despace ) ? $t_despace : $t_axgnud;
+	$table = $wpdb->prefix . 'despace_product_3d_models';
 
 	// Filters
 	$search_kw  = sanitize_text_field( $_GET['s_kw'] ?? '' );
@@ -620,7 +616,7 @@ function axgnud_render_3d_manager_page() {
 		} );
 	}
 
-	$nonce = wp_create_nonce( 'axgnud_3d_manager_nonce' );
+	$nonce = wp_create_nonce( 'despace_3d_manager_nonce' );
 	?>
 	<div class="wrap <?php echo $has_cockpit ? 'ds-cockpit-wrap ' : ''; ?>ax-admin-wrap">
 		<?php if ( $has_cockpit ) : ?>
@@ -1018,7 +1014,7 @@ function axgnud_render_3d_manager_page() {
 			var $btn = $('#axBtnSave3D');
 			$btn.prop('disabled', true).text('Đang lưu...');
 
-			var data = $(this).serialize() + '&action=axgnud_save_product_3d';
+			var data = $(this).serialize() + '&action=despace_save_product_3d';
 			$.post(ajaxurl, data, function(res) {
 				$btn.prop('disabled', false).text('Lưu Cấu Hình');
 				if (res.success) {
@@ -1041,7 +1037,7 @@ function axgnud_render_3d_manager_page() {
 			var $btn = $(this);
 			$btn.prop('disabled', true).text('Đang đồng bộ...');
 			$.post(ajaxurl, {
-				action: 'axgnud_sync_catalog_3d',
+				action: 'despace_sync_catalog_3d',
 				nonce: '<?php echo esc_js( $nonce ); ?>'
 			}, function(res) {
 				$btn.prop('disabled', false).text('Đồng Bộ Danh Mục');
@@ -1116,7 +1112,7 @@ function axgnud_render_3d_manager_page() {
 
 
 add_action( 'admin_init', function() {
-	if ( isset( $_GET['page'] ) && 'axgnud-3d-manager' === $_GET['page'] ) {
+	if ( isset( $_GET['page'] ) && 'despace-3d-manager' === $_GET['page'] ) {
 		$target = admin_url( 'admin.php?page=despace-3d-manager' );
 		if ( ! empty( $_GET['action'] ) ) {
 			$target = add_query_arg( 'action', sanitize_text_field( $_GET['action'] ), $target );

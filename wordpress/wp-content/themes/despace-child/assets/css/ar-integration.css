@@ -390,7 +390,7 @@
 /* --------------------------------------------------
    AR Toast Notification
    -------------------------------------------------- */
-#furniva-toast,
+#despace-toast,
 .ar-toast {
     position: fixed;
     bottom: 24px;
@@ -411,23 +411,23 @@
     gap: 10px;
 }
 
-#furniva-toast.show,
+#despace-toast.show,
 .ar-toast.show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
 
-#furniva-toast.success,
+#despace-toast.success,
 .ar-toast.success {
     background: #6f806c;
 }
 
-#furniva-toast.error,
+#despace-toast.error,
 .ar-toast.error {
     background: #bf5b50;
 }
 
-#furniva-toast svg,
+#despace-toast svg,
 .ar-toast svg {
     flex-shrink: 0;
 }

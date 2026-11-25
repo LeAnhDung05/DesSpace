@@ -18,7 +18,7 @@
 
 	if (!toggle || !panel || !form || !input || !messages) return;
 
-	var config = window.furnivaData || window.despaceData || {};
+	var config = window.despaceData || {};
 	var restBase = (config.restUrl || "/wp-json/despace/v1").replace(/\/+$/, "");
 	var english = /^en/i.test(document.documentElement.lang || config.language || "");
 	var isSending = false;

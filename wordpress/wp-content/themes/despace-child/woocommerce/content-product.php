@@ -15,7 +15,7 @@ if ( empty( $product ) || ! $product->is_visible() ) {
 }
 
 $id          = $product->get_id();
-$link        = furniva_url( get_permalink( $id ) );
+$link        = despace_url( get_permalink( $id ) );
 $sku         = $product->get_sku();
 $is_on_sale  = $product->is_on_sale();
 $is_in_stock = $product->is_in_stock();
@@ -43,7 +43,7 @@ if ( $is_on_sale ) {
 $gallery      = $product->get_gallery_image_ids();
 $hover_img    = $gallery ? array_shift( $gallery ) : 0;
 $product_cats = get_the_terms( $id, 'product_cat' );
-$cat_name     = ( ! empty( $product_cats ) && ! is_wp_error( $product_cats ) ) ? furniva_term_label( $product_cats[0]->name, 'product_cat' ) : '';
+$cat_name     = ( ! empty( $product_cats ) && ! is_wp_error( $product_cats ) ) ? despace_term_label( $product_cats[0]->name, 'product_cat' ) : '';
 $rating_val   = (float) $product->get_average_rating();
 $review_cnt   = (int) $product->get_review_count();
 $colors       = wc_get_product_terms( $id, 'pa_color', array( 'fields' => 'names' ) );
@@ -53,7 +53,7 @@ $raw_dims     = $product->get_dimensions( false );
 $card_dim_str = '';
 $width_chip   = '';
 if ( ! empty( $raw_dims['length'] ) && ! empty( $raw_dims['width'] ) && ! empty( $raw_dims['height'] ) ) {
-	$card_dim_str = furniva_t(
+	$card_dim_str = despace_t(
 		sprintf( 'W %s × D %s × H %s cm', $raw_dims['length'], $raw_dims['width'], $raw_dims['height'] ),
 		sprintf( 'R %s × S %s × C %s cm', $raw_dims['length'], $raw_dims['width'], $raw_dims['height'] )
 	);
@@ -62,15 +62,15 @@ if ( ! empty( $raw_dims['length'] ) && ! empty( $raw_dims['width'] ) && ! empty(
 	$card_dim_str = $card_3d['dimensions'];
 }
 
-$custom_badge   = get_post_meta( $id, '_despace_badge', true ) ?: get_post_meta( $id, '_axgnud_badge', true );
+$custom_badge   = get_post_meta( $id, '_despace_badge', true ) ?: get_post_meta( $id, '_despace_badge', true );
 $card_seasonal  = function_exists( 'despace_get_active_seasonal_config' ) ? despace_get_active_seasonal_config() : null;
 $is_winter_pick = $card_seasonal && function_exists( 'despace_get_winter_atelier_product_ids' ) && in_array( (int) $id, despace_get_winter_atelier_product_ids(), true );
 
 $wl_ready       = function_exists( 'despace_is_wishlist_backend_ready' ) && despace_is_wishlist_backend_ready();
 $wl_in_wishlist = $wl_ready && function_exists( 'despace_is_product_in_wishlist' ) && despace_is_product_in_wishlist( $id );
-$wl_label_add   = furniva_t( 'Add to wishlist', 'Thêm vào danh sách yêu thích' );
-$wl_label_rem   = furniva_t( 'Remove from wishlist', 'Bỏ khỏi danh sách yêu thích' );
-$wl_label_unav  = furniva_t( 'Wishlist temporarily unavailable', 'Tính năng yêu thích hiện chưa sẵn sàng' );
+$wl_label_add   = despace_t( 'Add to wishlist', 'Thêm vào danh sách yêu thích' );
+$wl_label_rem   = despace_t( 'Remove from wishlist', 'Bỏ khỏi danh sách yêu thích' );
+$wl_label_unav  = despace_t( 'Wishlist temporarily unavailable', 'Tính năng yêu thích hiện chưa sẵn sàng' );
 $wl_aria_label  = $wl_ready ? ( $wl_in_wishlist ? $wl_label_rem : $wl_label_add ) : $wl_label_unav;
 $wl_classes     = 'f-card-wishlist-btn' . ( $wl_in_wishlist ? ' is-active' : '' ) . ( ! $wl_ready ? ' is-unavailable' : '' );
 
@@ -94,7 +94,7 @@ $hover_srcset    = ( $hover_img && function_exists( 'despace_get_verified_image_
 	: '';
 $has_3d          = ! empty( $card_3d['glb_url'] );
 $has_ar          = $has_3d && ! empty( $card_3d['ar_enabled'] );
-$primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furniva_term_label( (string) $colors[0], 'pa_color' ) : '';
+$primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? despace_term_label( (string) $colors[0], 'pa_color' ) : '';
 ?>
 <li <?php wc_product_class( 'f-card-wrap', $product ); ?>>
 	<article class="f-card">
@@ -102,14 +102,14 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 			<!-- Single Restrained Top-Left Badge (Real DB Data Only) -->
 			<div class="f-card-badges">
 				<?php if ( ! $is_in_stock ) : ?>
-					<span class="f-badge-custom f-badge-outofstock"><?php echo esc_html( furniva_t( 'Out of stock', 'Hết hàng' ) ); ?></span>
+					<span class="f-badge-custom f-badge-outofstock"><?php echo esc_html( despace_t( 'Out of stock', 'Hết hàng' ) ); ?></span>
 				<?php elseif ( $card_seasonal && $is_winter_pick ) : ?>
 					<span class="f-badge-holiday"><?php echo esc_html( 'ATELIER' . ( $percent > 0 ? ' -' . $percent . '%' : '' ) ); ?></span>
 				<?php elseif ( $percent > 0 ) : ?>
-					<span class="<?php echo $card_seasonal ? 'f-badge-holiday f-badge-holiday--berry' : 'f-badge-sale'; ?>"><?php echo $card_seasonal ? esc_html( furniva_t( 'HOLIDAY', 'NOEL' ) . ' ' ) : esc_html( 'SALE ' ); ?>-<?php echo esc_html( $percent ); ?>%</span>
+					<span class="<?php echo $card_seasonal ? 'f-badge-holiday f-badge-holiday--berry' : 'f-badge-sale'; ?>"><?php echo $card_seasonal ? esc_html( despace_t( 'HOLIDAY', 'NOEL' ) . ' ' ) : esc_html( 'SALE ' ); ?>-<?php echo esc_html( $percent ); ?>%</span>
 				<?php elseif ( ! empty( $custom_badge ) ) :
 					$badge_slug  = sanitize_title( $custom_badge );
-					$badge_label = furniva_t( strtoupper( $custom_badge ), ( 'Best Seller' === $custom_badge ? 'BESTSELLER' : ( 'Featured' === $custom_badge ? 'NỔI BẬT' : ( 'New' === $custom_badge ? 'NEW' : strtoupper( $custom_badge ) ) ) ) );
+					$badge_label = despace_t( strtoupper( $custom_badge ), ( 'Best Seller' === $custom_badge ? 'BESTSELLER' : ( 'Featured' === $custom_badge ? 'NỔI BẬT' : ( 'New' === $custom_badge ? 'NEW' : strtoupper( $custom_badge ) ) ) ) );
 				?>
 					<span class="f-badge-custom f-badge-<?php echo esc_attr( $badge_slug ); ?>"><?php echo esc_html( $badge_label ); ?></span>
 				<?php endif; ?>
@@ -125,14 +125,14 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 					aria-pressed="<?php echo $wl_in_wishlist ? 'true' : 'false'; ?>"
 					aria-label="<?php echo esc_attr( $wl_aria_label ); ?>"
 					title="<?php echo esc_attr( $wl_aria_label ); ?>">
-					<?php echo furniva_svg( 'heart' ); ?>
+					<?php echo despace_svg( 'heart' ); ?>
 				</button>
 			</div>
 
 			<!-- Bottom Image Action Bar: 3D / AR (Left) + Quick View Pill (Right) -->
 			<div class="f-card-media-bar">
 				<?php if ( $has_3d ) : ?>
-					<div class="f-card-spatial-dock" role="group" aria-label="<?php echo esc_attr( furniva_t( '3D & AR preview controls', 'Xem thử 3D và AR' ) ); ?>">
+					<div class="f-card-spatial-dock" role="group" aria-label="<?php echo esc_attr( despace_t( '3D & AR preview controls', 'Xem thử 3D và AR' ) ); ?>">
 						<button type="button" class="f-card-3d-btn ax-open-3d-btn"
 							data-product-id="<?php echo esc_attr( $id ); ?>"
 							data-product-name="<?php echo esc_attr( $product->get_name() ); ?>"
@@ -144,8 +144,8 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 							data-ar-enabled="<?php echo $has_ar ? 'yes' : 'no'; ?>"
 							data-glb-url="<?php echo esc_url( $card_3d['glb_url'] ); ?>"
 							data-usdz-url="<?php echo esc_url( $card_3d['usdz_url'] ?? '' ); ?>" data-initial-tab="3d"
-							aria-label="<?php echo esc_attr( furniva_t( 'Inspect 360° 3D Model', 'Xem mô hình 3D 360°' ) ); ?>"
-							title="<?php echo esc_attr( furniva_t( 'Inspect 360° 3D Model', 'Xem mô hình 3D 360°' ) ); ?>">
+							aria-label="<?php echo esc_attr( despace_t( 'Inspect 360° 3D Model', 'Xem mô hình 3D 360°' ) ); ?>"
+							title="<?php echo esc_attr( despace_t( 'Inspect 360° 3D Model', 'Xem mô hình 3D 360°' ) ); ?>">
 							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 								<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
 								<polyline points="3.27 6.96 12 12.01 20.73 6.96" />
@@ -164,8 +164,8 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 								data-product-dimensions="<?php echo esc_attr( $card_dim_str ); ?>" data-has-3d="yes"
 								data-ar-enabled="yes" data-glb-url="<?php echo esc_url( $card_3d['glb_url'] ); ?>"
 								data-usdz-url="<?php echo esc_url( $card_3d['usdz_url'] ?? '' ); ?>" data-initial-tab="ar"
-								aria-label="<?php echo esc_attr( furniva_t( 'Preview AR in Your Room', 'Đặt thử AR trong phòng' ) ); ?>"
-								title="<?php echo esc_attr( furniva_t( 'Preview AR in Your Room', 'Đặt thử AR trong phòng' ) ); ?>">
+								aria-label="<?php echo esc_attr( despace_t( 'Preview AR in Your Room', 'Đặt thử AR trong phòng' ) ); ?>"
+								title="<?php echo esc_attr( despace_t( 'Preview AR in Your Room', 'Đặt thử AR trong phòng' ) ); ?>">
 								<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 									<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
 								</svg>
@@ -177,13 +177,13 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 
 				<button type="button" class="f-card-qv-pill ds-open-quickview"
 					data-product-id="<?php echo esc_attr( $id ); ?>"
-					aria-label="<?php echo esc_attr( furniva_t( 'Quick view', 'Xem nhanh' ) . ': ' . $product->get_name() ); ?>"
-					title="<?php echo esc_attr( furniva_t( 'Quick view', 'Xem nhanh' ) ); ?>">
+					aria-label="<?php echo esc_attr( despace_t( 'Quick view', 'Xem nhanh' ) . ': ' . $product->get_name() ); ?>"
+					title="<?php echo esc_attr( despace_t( 'Quick view', 'Xem nhanh' ) ); ?>">
 					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
 						<circle cx="12" cy="12" r="3" />
 					</svg>
-					<span><?php echo esc_html( furniva_t( 'Quick View', 'Xem nhanh' ) ); ?></span>
+					<span><?php echo esc_html( despace_t( 'Quick View', 'Xem nhanh' ) ); ?></span>
 				</button>
 			</div>
 
@@ -222,7 +222,7 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 				$stars_count = (int) round( $rating_val );
 			?>
 				<div class="f-card-rating">
-					<span class="f-stars" aria-label="<?php echo esc_attr( sprintf( furniva_t( 'Rated %s out of 5', 'Đánh giá %s trên 5' ), number_format( $rating_val, 1 ) ) ); ?>"><?php echo esc_html( str_repeat( '★', $stars_count ) . str_repeat( '☆', 5 - $stars_count ) ); ?></span>
+					<span class="f-stars" aria-label="<?php echo esc_attr( sprintf( despace_t( 'Rated %s out of 5', 'Đánh giá %s trên 5' ), number_format( $rating_val, 1 ) ) ); ?>"><?php echo esc_html( str_repeat( '★', $stars_count ) . str_repeat( '☆', 5 - $stars_count ) ); ?></span>
 					<span class="f-rating-count">(<?php echo esc_html( $review_cnt ); ?>)</span>
 				</div>
 			<?php endif; ?>
@@ -250,18 +250,18 @@ $primary_color   = ( ! is_wp_error( $colors ) && ! empty( $colors[0] ) ) ? furni
 				</div>
 
 				<?php if ( ! $is_in_stock ) : ?>
-					<span class="f-card-add is-disabled" aria-disabled="true"><?php echo esc_html( furniva_t( 'Out of stock', 'Hết hàng' ) ); ?></span>
+					<span class="f-card-add is-disabled" aria-disabled="true"><?php echo esc_html( despace_t( 'Out of stock', 'Hết hàng' ) ); ?></span>
 				<?php elseif ( $product->is_type( 'simple' ) && $product->is_purchasable() ) : ?>
 					<a href="<?php echo esc_url( '?add-to-cart=' . $id ); ?>" data-quantity="1"
 						data-product_id="<?php echo esc_attr( $id ); ?>"
 						class="f-card-add add_to_cart_button ajax_add_to_cart product_type_simple">
-						<?php echo furniva_svg( 'cart' ); ?>
-						<span><?php echo esc_html( furniva_t( 'Add to Cart', 'Thêm vào giỏ hàng' ) ); ?></span>
+						<?php echo despace_svg( 'cart' ); ?>
+						<span><?php echo esc_html( despace_t( 'Add to Cart', 'Thêm vào giỏ hàng' ) ); ?></span>
 					</a>
 				<?php elseif ( $product->is_type( 'variable' ) ) : ?>
 					<a href="<?php echo esc_url( $link ); ?>" class="f-card-add product_type_variable">
-						<?php echo furniva_svg( 'cart' ); ?>
-						<span><?php echo esc_html( furniva_t( 'Select Options', 'Chọn tùy chọn' ) ); ?></span>
+						<?php echo despace_svg( 'cart' ); ?>
+						<span><?php echo esc_html( despace_t( 'Select Options', 'Chọn tùy chọn' ) ); ?></span>
 					</a>
 				<?php endif; ?>
 			</div>

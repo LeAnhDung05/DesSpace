@@ -16,7 +16,7 @@ if ( ! function_exists( 'WC' ) || is_null( WC()->cart ) ) {
 }
 $cart = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart : null;
 if ( ! $cart ) {
-	echo '<div class="ax-cart-page"><div class="ax-container" style="padding:48px 16px;text-align:center;"><p>' . esc_html( furniva_t( 'Your cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) . '</p></div></div>';
+	echo '<div class="ax-cart-page"><div class="ax-container" style="padding:48px 16px;text-align:center;"><p>' . esc_html( despace_t( 'Your cart is currently unavailable.', 'Giỏ hàng hiện không khả dụng.' ) ) . '</p></div></div>';
 	get_footer();
 	return;
 }
@@ -38,9 +38,9 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
     <section class="ax-cart-hero">
         <div class="ax-container">
             <nav class="ax-breadcrumb">
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( furniva_t( 'Home', 'Trang chủ' ) ); ?></a>
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( despace_t( 'Home', 'Trang chủ' ) ); ?></a>
                 <span>/</span>
-                <span><?php echo esc_html( furniva_t( 'Shopping Cart', 'Giỏ hàng' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'Shopping Cart', 'Giỏ hàng' ) ); ?></span>
             </nav>
 
             <h1 class="ax-cart-title">
@@ -48,7 +48,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                     <circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/>
                     <path d="M2.05 2.05h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6l1.4-8H6"/>
                 </svg>
-                <?php echo esc_html( furniva_t( 'Shopping Cart', 'Giỏ hàng' ) ); ?>
+                <?php echo esc_html( despace_t( 'Shopping Cart', 'Giỏ hàng' ) ); ?>
             </h1>
 
             <?php if ( function_exists( 'despace_render_commerce_stepper' ) ) : ?>
@@ -67,10 +67,10 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                 <table class="ax-cart-table">
                     <thead>
                         <tr>
-                            <th colspan="2"><?php echo esc_html( furniva_t( 'Product', 'Sản phẩm' ) ); ?></th>
-                            <th><?php echo esc_html( furniva_t( 'Price', 'Giá' ) ); ?></th>
-                            <th><?php echo esc_html( furniva_t( 'Quantity', 'Số lượng' ) ); ?></th>
-                            <th><?php echo esc_html( furniva_t( 'Subtotal', 'Tạm tính' ) ); ?></th>
+                            <th colspan="2"><?php echo esc_html( despace_t( 'Product', 'Sản phẩm' ) ); ?></th>
+                            <th><?php echo esc_html( despace_t( 'Price', 'Giá' ) ); ?></th>
+                            <th><?php echo esc_html( despace_t( 'Quantity', 'Số lượng' ) ); ?></th>
+                            <th><?php echo esc_html( despace_t( 'Subtotal', 'Tạm tính' ) ); ?></th>
                         </tr>
                     </thead>
                     <tbody class="fv-reveal-stagger">
@@ -96,7 +96,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                                         </svg>
                                     </a>',
                                     esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
-                                    esc_attr( sprintf( furniva_t( 'Remove %s', 'Xóa %s' ), $product_name ) ),
+                                    esc_attr( sprintf( despace_t( 'Remove %s', 'Xóa %s' ), $product_name ) ),
                                     esc_attr( $cart_item_key )
                                 ), $cart_item_key );
                                 ?>
@@ -141,7 +141,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                             </td>
                             <td class="ax-item-quantity">
                                 <div class="ax-qty-control">
-                                    <button type="button" class="ax-qty-btn ax-qty-minus" aria-label="<?php echo esc_attr( furniva_t( 'Decrease quantity', 'Giảm số lượng' ) ); ?>">−</button>
+                                    <button type="button" class="ax-qty-btn ax-qty-minus" aria-label="<?php echo esc_attr( despace_t( 'Decrease quantity', 'Giảm số lượng' ) ); ?>">−</button>
                                     <?php
                                     if ( $_product->is_sold_individually() ) {
                                         $min_quantity = 1;
@@ -156,7 +156,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                                            min="<?php echo esc_attr( $min_quantity ); ?>"
                                            max="<?php echo esc_attr( $max_quantity ); ?>"
                                            data-cart-item-key="<?php echo esc_attr( $cart_item_key ); ?>" />
-                                    <button type="button" class="ax-qty-btn ax-qty-plus" aria-label="<?php echo esc_attr( furniva_t( 'Increase quantity', 'Tăng số lượng' ) ); ?>">+</button>
+                                    <button type="button" class="ax-qty-btn ax-qty-plus" aria-label="<?php echo esc_attr( despace_t( 'Increase quantity', 'Tăng số lượng' ) ); ?>">+</button>
                                 </div>
                             </td>
                             <td class="ax-item-subtotal">
@@ -173,7 +173,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M19 12H5M12 19l-7-7 7-7"/>
                         </svg>
-                        <span><?php echo esc_html( furniva_t( 'Continue Shopping', 'Tiếp tục mua sắm' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Continue Shopping', 'Tiếp tục mua sắm' ) ); ?></span>
                     </a>
 
                     <button type="button" class="ax-btn ax-btn-text" id="axUpdateCart">
@@ -181,7 +181,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                             <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
                             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
                         </svg>
-                        <span><?php echo esc_html( furniva_t( 'Update Cart', 'Cập nhật giỏ hàng' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Update Cart', 'Cập nhật giỏ hàng' ) ); ?></span>
                     </button>
                 </div>
             </div>
@@ -189,22 +189,22 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
             <!-- Cart Summary -->
             <aside class="ax-cart-summary">
                 <div class="ax-summary-card">
-                    <h2 class="ax-summary-title"><?php echo esc_html( furniva_t( 'Order Summary', 'Tóm tắt đơn hàng' ) ); ?></h2>
+                    <h2 class="ax-summary-title"><?php echo esc_html( despace_t( 'Order Summary', 'Tóm tắt đơn hàng' ) ); ?></h2>
 
                     <div class="ax-summary-rows">
                         <div class="ax-summary-row">
-                            <span><?php echo esc_html( furniva_t( 'Subtotal', 'Tạm tính' ) ); ?></span>
+                            <span><?php echo esc_html( despace_t( 'Subtotal', 'Tạm tính' ) ); ?></span>
                             <span><?php echo wp_kses_post( $cart->get_cart_subtotal() ); ?></span>
                         </div>
 
                         <?php if ( $needs_shipping ) : ?>
                         <div class="ax-summary-row">
-                            <span><?php echo esc_html( furniva_t( 'Shipping', 'Vận chuyển' ) ); ?></span>
+                            <span><?php echo esc_html( despace_t( 'Shipping', 'Vận chuyển' ) ); ?></span>
                             <span class="ax-shipping-note">
                                 <?php if ( $subtotal >= $shipping_threshold ) : ?>
-                                    <span class="ax-free-shipping"><?php echo esc_html( furniva_t( 'FREE', 'MIỄN PHÍ' ) ); ?></span>
+                                    <span class="ax-free-shipping"><?php echo esc_html( despace_t( 'FREE', 'MIỄN PHÍ' ) ); ?></span>
                                 <?php else : ?>
-                                    <?php echo esc_html( furniva_t( 'Calculated at checkout', 'Tính khi thanh toán' ) ); ?>
+                                    <?php echo esc_html( despace_t( 'Calculated at checkout', 'Tính khi thanh toán' ) ); ?>
                                 <?php endif; ?>
                             </span>
                         </div>
@@ -212,7 +212,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
 
                         <?php foreach ( $cart->get_coupons() as $code => $coupon ) : ?>
                         <div class="ax-summary-row ax-coupon-row">
-                            <span><?php echo esc_html( furniva_t( 'Coupon', 'Mã giảm giá' ) ); ?>: <strong><?php echo esc_html( $code ); ?></strong></span>
+                            <span><?php echo esc_html( despace_t( 'Coupon', 'Mã giảm giá' ) ); ?>: <strong><?php echo esc_html( $code ); ?></strong></span>
                             <span class="ax-coupon-amount">−<?php echo wp_kses_post( wc_price( $cart->get_coupon_discount_amount( $code, $cart->display_cart_ex_tax ) ) ); ?></span>
                         </div>
                         <?php endforeach; ?>
@@ -228,13 +228,13 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                     </div>
 
                     <div class="ax-summary-total">
-                        <span><?php echo esc_html( furniva_t( 'Total', 'Tổng cộng' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Total', 'Tổng cộng' ) ); ?></span>
                         <span class="ax-total-amount"><?php echo wp_kses_post( $cart->get_total() ); ?></span>
                     </div>
 
                     <?php if ( $subtotal < $shipping_threshold && $needs_shipping ) : ?>
                     <p class="ax-tax-note">
-                        <?php echo esc_html( furniva_t( 'Tax & shipping calculated at checkout', 'Thuế và vận chuyển tính khi thanh toán' ) ); ?>
+                        <?php echo esc_html( despace_t( 'Tax & shipping calculated at checkout', 'Thuế và vận chuyển tính khi thanh toán' ) ); ?>
                     </p>
                     <?php endif; ?>
 
@@ -243,9 +243,9 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                         <?php wp_nonce_field( 'woocommerce-cart', 'woocommerce-cart-nonce' ); ?>
                         <div class="ax-coupon-input-wrap">
                             <input type="text" name="coupon_code" class="ax-coupon-input"
-                                   placeholder="<?php echo esc_attr( furniva_t( 'Enter coupon code', 'Nhập mã giảm giá' ) ); ?>" />
-                            <button type="submit" class="ax-btn ax-btn-coupon" name="apply_coupon" value="<?php echo esc_attr( furniva_t( 'Apply', 'Áp dụng' ) ); ?>">
-                                <?php echo esc_html( furniva_t( 'Apply', 'Áp dụng' ) ); ?>
+                                   placeholder="<?php echo esc_attr( despace_t( 'Enter coupon code', 'Nhập mã giảm giá' ) ); ?>" />
+                            <button type="submit" class="ax-btn ax-btn-coupon" name="apply_coupon" value="<?php echo esc_attr( despace_t( 'Apply', 'Áp dụng' ) ); ?>">
+                                <?php echo esc_html( despace_t( 'Apply', 'Áp dụng' ) ); ?>
                             </button>
                         </div>
                         <?php do_action( 'woocommerce_cart_coupon' ); ?>
@@ -255,7 +255,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
                         </svg>
-                        <span><?php echo esc_html( furniva_t( 'Proceed to Checkout', 'Tiến hành thanh toán' ) ); ?></span>
+                        <span><?php echo esc_html( despace_t( 'Proceed to Checkout', 'Tiến hành thanh toán' ) ); ?></span>
                     </a>
 
                     <!-- Trust Badges -->
@@ -265,14 +265,14 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                                 <polyline points="9 12 11 14 15 10"/>
                             </svg>
-                            <span><?php echo esc_html( furniva_t( 'Secure Checkout', 'Thanh toán bảo mật' ) ); ?></span>
+                            <span><?php echo esc_html( despace_t( 'Secure Checkout', 'Thanh toán bảo mật' ) ); ?></span>
                         </div>
                         <div class="ax-trust-item">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <polyline points="9 11 12 14 22 4"/>
                                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                             </svg>
-                            <span><?php echo esc_html( furniva_t( 'White-Glove Inspection', 'Đồng kiểm khi nhận hàng' ) ); ?></span>
+                            <span><?php echo esc_html( despace_t( 'White-Glove Inspection', 'Đồng kiểm khi nhận hàng' ) ); ?></span>
                         </div>
                     </div>
                 </div>
@@ -290,14 +290,14 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
                     <path d="M2.05 2.05h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6l1.4-8H6"/>
                 </svg>
             </div>
-            <h2><?php echo esc_html( furniva_t( 'Your cart is empty', 'Giỏ hàng trống' ) ); ?></h2>
-            <p><?php echo esc_html( furniva_t( 'Looks like you haven\'t added any items yet.', 'Có vẻ như bạn chưa thêm sản phẩm nào.' ) ); ?></p>
+            <h2><?php echo esc_html( despace_t( 'Your cart is empty', 'Giỏ hàng trống' ) ); ?></h2>
+            <p><?php echo esc_html( despace_t( 'Looks like you haven\'t added any items yet.', 'Có vẻ như bạn chưa thêm sản phẩm nào.' ) ); ?></p>
             <a href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>" class="ax-btn ax-btn-primary">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/>
                     <path d="M2.05 2.05h2l2.4 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6l1.4-8H6"/>
                 </svg>
-                <span><?php echo esc_html( furniva_t( 'Start Shopping', 'Bắt đầu mua sắm' ) ); ?></span>
+                <span><?php echo esc_html( despace_t( 'Start Shopping', 'Bắt đầu mua sắm' ) ); ?></span>
             </a>
         </div>
 
@@ -309,7 +309,7 @@ $progress_percent = $needs_shipping ? min(100, ($subtotal / $shipping_threshold)
 
 <script>
 jQuery(function($) {
-    var cartNonce = '<?php echo wp_create_nonce( 'furniva_cart' ); ?>';
+    var cartNonce = '<?php echo wp_create_nonce( 'despace_cart' ); ?>';
 
     // Quantity controls (scoped to .ax-cart-item)
     $(document).on('click', '.ax-cart-item .ax-qty-minus', function() {
@@ -344,7 +344,7 @@ jQuery(function($) {
             url: '<?php echo admin_url( 'admin-ajax.php' ); ?>',
             type: 'POST',
             data: {
-                action: 'furniva_cart_update_qty',
+                action: 'despace_cart_update_qty',
                 security: cartNonce,
                 cart_item_key: itemKey,
                 quantity: quantity
@@ -376,7 +376,7 @@ jQuery(function($) {
             url: '<?php echo admin_url( 'admin-ajax.php' ); ?>',
             type: 'POST',
             data: {
-                action: 'furniva_cart_remove_item',
+                action: 'despace_cart_remove_item',
                 security: cartNonce,
                 cart_item_key: itemKey
             },
