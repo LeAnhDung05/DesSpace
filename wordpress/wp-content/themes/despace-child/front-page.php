@@ -76,8 +76,8 @@ $room_sets = array(
 		'label'        => array('Entryway & Living', 'Sảnh & Phòng khách'),
 		'cover'        => 'shoe-racks-storage',
 		'custom_image' => get_stylesheet_directory_uri() . '/assets/images/room-entryway.jpg',
-		'skus'         => array('AXG-STR-017', 'AXG-STR-016', 'AXG-STR-010', 'AXG-STR-040'),
-		'positions'    => array(array(15, 60), array(28, 60), array(41, 46), array(57, 64)),
+		'skus'         => array('AXG-STR-001', 'AXG-STR-016', 'AXG-STR-010', 'AXG-STR-040'),
+		'positions'    => array(array(16.5, 67.5), array(39.0, 65.1), array(59.5, 53.6), array(82.5, 68.0)),
 		'categories'   => array('shoe-racks-storage', 'chest-of-drawers-sideboards'),
 	),
 	array(
@@ -85,8 +85,8 @@ $room_sets = array(
 		'label'        => array('Bedroom', 'Phòng ngủ'),
 		'cover'        => 'wardrobes',
 		'custom_image' => get_stylesheet_directory_uri() . '/assets/images/room-bedroom.jpg',
-		'skus'         => array('AXG-STR-024', 'AXG-STR-038', 'AXG-STR-037', 'AXG-STR-020'),
-		'positions'    => array(array(21, 48), array(58, 65), array(70, 65), array(85, 48)),
+		'skus'         => array('AXG-STR-024', 'AXG-STR-037', 'AXG-STR-040', 'AXG-STR-020'),
+		'positions'    => array(array(16.5, 53.9), array(39.5, 66.4), array(63.0, 71.6), array(85.5, 53.6)),
 		'categories'   => array('wardrobes', 'chest-of-drawers-sideboards'),
 	),
 	array(
@@ -94,8 +94,8 @@ $room_sets = array(
 		'label'        => array('Study & Kitchen', 'Phòng làm việc & Bếp'),
 		'cover'        => 'bookshelves',
 		'custom_image' => get_stylesheet_directory_uri() . '/assets/images/room-office.jpg',
-		'skus'         => array('AXG-STR-030', 'AXG-STR-029', 'AXG-STR-034', 'AXG-STR-028'),
-		'positions'    => array(array(26, 49), array(38, 49), array(48, 56), array(61, 67)),
+		'skus'         => array('AXG-STR-030', 'AXG-STR-029', 'AXG-STR-034', 'AXG-STR-036'),
+		'positions'    => array(array(16.5, 54.2), array(38.0, 53.6), array(59.5, 55.3), array(83.0, 66.5)),
 		'categories'   => array('bookshelves', 'kitchen-cabinets'),
 	),
 );
@@ -432,7 +432,7 @@ $hero_products = array(
 									<div class="fv-room-card__recommend-heading"><span><?php echo esc_html(furniva_t('Popular in this collection', 'Được yêu thích trong danh mục')); ?></span><a href="<?php echo esc_url(furniva_url(get_term_link($category))); ?>"><?php echo esc_html(furniva_t('View all', 'Xem tất cả')); ?> <span aria-hidden="true">↗</span></a></div>
 									<?php foreach ($room_recommendations as $room_product) : ?>
 										<a class="fv-room-card__product" href="<?php echo esc_url(furniva_url(get_permalink($room_product->get_id()))); ?>">
-											<span class="fv-room-card__product-image"><?php echo wp_kses_post($room_product->get_image('woocommerce_thumbnail')); ?></span>
+											<span class="fv-room-card__product-image"><?php echo wp_kses_post('<img src="' . esc_url( despace_get_verified_image_url( (int) $room_product->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) ) . '" alt="" loading="lazy" />'); ?></span>
 											<span class="fv-room-card__product-copy"><strong><?php echo esc_html($room_product->get_name()); ?></strong><span><?php echo wp_kses_post($room_product->get_price_html()); ?></span></span>
 											<span class="fv-room-card__product-arrow" aria-hidden="true">↗</span>
 										</a>
@@ -475,7 +475,7 @@ $hero_products = array(
 						<?php foreach (array_slice($room_set['products'], 0, 4) as $product_index => $room_product) :
 							$position = $room_set['positions'][$product_index] ?? ($fallback_positions[$product_index] ?? array(50, 50));
 							$popover_id = 'fv-look-popover-' . $room_set['key'] . '-' . $product_index;
-							$product_image = $room_product->get_image_id() ? wp_get_attachment_image_url($room_product->get_image_id(), 'woocommerce_thumbnail') : $room_set['image'];
+							$product_image = $room_product->get_image_id() ? despace_get_verified_image_url( (int) $room_product->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) : $room_set['image'];
 						?>
 							<button class="fv-look-spot" type="button" style="left:<?php echo esc_attr($position[0]); ?>%;top:<?php echo esc_attr($position[1]); ?>%" data-fv-look-spot aria-label="<?php echo esc_attr($room_product->get_name()); ?>" aria-controls="<?php echo esc_attr($popover_id); ?>" aria-pressed="false"><span aria-hidden="true"></span></button>
 							<aside class="fv-look-popover" id="<?php echo esc_attr($popover_id); ?>" style="left:<?php echo esc_attr($position[0]); ?>%;top:<?php echo esc_attr($position[1]); ?>%" data-fv-look-popover hidden>
@@ -489,7 +489,7 @@ $hero_products = array(
 						<div class="fv-lookbook__items">
 							<?php foreach (array_slice($room_set['products'], 0, 4) as $room_product) : ?>
 								<a class="fv-look-item" href="<?php echo esc_url(furniva_url(get_permalink($room_product->get_id()))); ?>">
-									<?php echo $room_product->get_image('woocommerce_thumbnail', array('alt' => '', 'loading' => 'lazy')); ?>
+									<?php echo '<img src="' . esc_url( despace_get_verified_image_url( (int) $room_product->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) ) . '" alt="" loading="lazy" />'; ?>
 									<span><strong><?php echo esc_html($room_product->get_name()); ?></strong><small><?php echo wp_kses_post($room_product->get_price_html()); ?></small></span><span aria-hidden="true">↗</span>
 								</a>
 							<?php endforeach; ?>
@@ -883,7 +883,7 @@ $hero_products = array(
 							<div class="fv-review-card__top"><span class="fv-stars" aria-label="<?php echo esc_attr(sprintf(furniva_t('%d out of 5 stars', '%d trên 5 sao'), $rating)); ?>"><?php echo esc_html(str_repeat('★', max(0, min(5, $rating))) . str_repeat('☆', max(0, 5 - min(5, $rating)))); ?></span><time datetime="<?php echo esc_attr(get_comment_date('c', $review)); ?>"><?php echo esc_html(get_comment_date('', $review)); ?></time></div>
 							<div class="fv-review-card__body">
 								<div><?php if ($product) : ?><h3><?php echo esc_html($product->get_name()); ?></h3><?php endif; ?><blockquote><?php echo esc_html(wp_trim_words(wp_strip_all_tags($review->comment_content), 32)); ?></blockquote>
-								</div><?php if ($product) : ?><a href="<?php echo esc_url(furniva_url(get_permalink($product->get_id()))); ?>" aria-label="<?php echo esc_attr($product->get_name()); ?>"><?php echo $product->get_image('woocommerce_thumbnail', array('alt' => '', 'loading' => 'lazy')); ?></a><?php endif; ?>
+								</div><?php if ($product) : ?><a href="<?php echo esc_url(furniva_url(get_permalink($product->get_id()))); ?>" aria-label="<?php echo esc_attr($product->get_name()); ?>"><?php echo '<img src="' . esc_url( despace_get_verified_image_url( (int) $product->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) ) . '" alt="" loading="lazy" />'; ?></a><?php endif; ?>
 							</div>
 							<div class="fv-review-card__foot"><span class="fv-review-avatar" aria-hidden="true"><?php echo esc_html(mb_substr($review->comment_author, 0, 1)); ?></span>
 								<div><strong><?php echo esc_html($review->comment_author); ?></strong><span><?php echo esc_html(furniva_t('Verified customer', 'Khách hàng đã mua')); ?></span></div><span class="fv-verified">✓ <?php echo esc_html(furniva_t('Verified', 'Đã xác thực')); ?></span>
