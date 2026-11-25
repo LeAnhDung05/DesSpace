@@ -603,6 +603,68 @@ add_action( 'pre_get_posts', function ( $query ) {
 		$meta_query[] = array( 'key' => '_price', 'value' => max( 0.0, (float) $raw_max ), 'compare' => '<=', 'type' => 'NUMERIC' );
 	}
 
+	// Filter: Room space (?room=living-room,bedroom)
+	$room_raw  = isset( $_GET['room'] ) ? sanitize_text_field( wp_unslash( $_GET['room'] ) ) : '';
+	$room_list = array_filter( array_map( 'trim', explode( ',', $room_raw ) ) );
+	if ( ! empty( $room_list ) && function_exists( 'despace_resolve_room_values' ) ) {
+		$room_vals = despace_resolve_room_values( $room_list );
+		if ( ! empty( $room_vals ) ) {
+			$meta_query[] = array( 'key' => '_axgnud_room_space', 'value' => $room_vals, 'compare' => 'IN' );
+		}
+	}
+
+	// Filter: Size bucket (?size_bucket=compact,medium,large) based on real _length (cm)
+	$sb_raw  = isset( $_GET['size_bucket'] ) ? sanitize_text_field( wp_unslash( $_GET['size_bucket'] ) ) : '';
+	$sb_list = array_filter( array_map( 'trim', explode( ',', $sb_raw ) ) );
+	if ( ! empty( $sb_list ) && function_exists( 'despace_build_size_bucket_meta_query' ) ) {
+		$sb_mq = despace_build_size_bucket_meta_query( $sb_list );
+		if ( ! empty( $sb_mq ) ) {
+			$meta_query[] = $sb_mq;
+		}
+	}
+
+	// Filter: Material group (?material_group=melamine,laminate,moisture-resistant,oak-walnut,glass)
+	$mg_raw  = isset( $_GET['material_group'] ) ? sanitize_text_field( wp_unslash( $_GET['material_group'] ) ) : '';
+	$mg_list = array_filter( array_map( 'sanitize_title', explode( ',', $mg_raw ) ) );
+	if ( ! empty( $mg_list ) && function_exists( 'despace_resolve_material_group_term_ids' ) ) {
+		$mg_term_ids = despace_resolve_material_group_term_ids( $mg_list );
+		if ( ! empty( $mg_term_ids ) ) {
+			$tax_query = (array) $query->get( 'tax_query' );
+			$tax_query[] = array( 'taxonomy' => 'pa_material', 'field' => 'term_id', 'terms' => $mg_term_ids );
+			$query->set( 'tax_query', $tax_query );
+		}
+	}
+
+	// Filter: Badge / Promotion (?badge=new,bestseller,featured)
+	$badge_raw  = isset( $_GET['badge'] ) ? sanitize_text_field( wp_unslash( $_GET['badge'] ) ) : '';
+	$badge_list = array_filter( array_map( 'sanitize_title', explode( ',', $badge_raw ) ) );
+	if ( ! empty( $badge_list ) && function_exists( 'despace_get_product_ids_by_badges' ) ) {
+		$badge_ids = despace_get_product_ids_by_badges( $badge_list );
+		$badge_ids = ! empty( $badge_ids ) ? $badge_ids : array( 0 );
+		$post_in   = ! empty( $post_in ) ? array_values( array_intersect( $post_in, $badge_ids ) ) : $badge_ids;
+		if ( empty( $post_in ) ) {
+			$post_in = array( 0 );
+		}
+	}
+
+	// Filter: Category multi-select via URL (?category=shoe-racks-storage,wardrobes)
+	$cat_raw  = isset( $_GET['category'] ) ? sanitize_text_field( wp_unslash( $_GET['category'] ) ) : '';
+	$cat_list = array_filter( array_map( 'sanitize_title', explode( ',', $cat_raw ) ) );
+	if ( ! empty( $cat_list ) ) {
+		$tax_query = (array) $query->get( 'tax_query' );
+		$tax_query[] = array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => $cat_list );
+		$query->set( 'tax_query', $tax_query );
+	}
+
+	// Filter: Color via URL (?color=go-soi-sonoma,nau-wenge)
+	$color_raw  = isset( $_GET['color'] ) ? sanitize_text_field( wp_unslash( $_GET['color'] ) ) : '';
+	$color_list = array_filter( array_map( 'sanitize_title', explode( ',', $color_raw ) ) );
+	if ( ! empty( $color_list ) && taxonomy_exists( 'pa_color' ) ) {
+		$tax_query = (array) $query->get( 'tax_query' );
+		$tax_query[] = array( 'taxonomy' => 'pa_color', 'field' => 'slug', 'terms' => $color_list );
+		$query->set( 'tax_query', $tax_query );
+	}
+
 	if ( ! empty( $post_in ) ) {
 		$query->set( 'post__in', $post_in );
 	}
@@ -774,6 +836,20 @@ function furniva_assets() {
 				get_stylesheet_directory_uri() . '/assets/css/woocommerce-modern.css',
 				$wc_modern_deps,
 				(string) filemtime($wc_modern_css) . '-' . (string) filesize($wc_modern_css)
+			);
+		}
+		// Scandinavian Editorial Luxury Shop & Quick View UI System
+		$shop_editorial_css = get_stylesheet_directory() . '/assets/css/shop-editorial.css';
+		if (file_exists($shop_editorial_css)) {
+			$shop_deps = array('despace-woocommerce-modern');
+			if (wp_style_is('despace-noel-theme', 'enqueued') || wp_style_is('despace-noel-theme', 'registered')) {
+				$shop_deps[] = 'despace-noel-theme';
+			}
+			wp_enqueue_style(
+				'despace-shop-editorial',
+				get_stylesheet_directory_uri() . '/assets/css/shop-editorial.css',
+				$shop_deps,
+				(string) filemtime($shop_editorial_css) . '-' . (string) filesize($shop_editorial_css)
 			);
 		}
 	}
@@ -989,17 +1065,33 @@ function furniva_assets() {
 			'selected'          => furniva_t('Selected', 'Đã chọn'),
 			'save'              => furniva_t('Save', 'Tiết kiệm'),
 			'filterGroups'      => array(
-				'category' => furniva_t('Category', 'Danh mục'),
-				'brand' => furniva_t('Brand', 'Thương hiệu'),
-				'color' => furniva_t('Color', 'Màu sắc'),
-				'size' => furniva_t('Size', 'Kích thước'),
-				'material' => furniva_t('Material', 'Chất liệu'),
-				'availability' => furniva_t('Availability', 'Tình trạng'),
-				'has_3d' => furniva_t('3D View', 'Mô hình 3D'),
-				'has_ar' => furniva_t('AR Room', 'Đặt phòng AR'),
-				'collection' => furniva_t('Collection', 'Bộ sưu tập'),
-				'price' => furniva_t('Price', 'Giá'),
-				'search' => furniva_t('Search', 'Tìm kiếm'),
+				'category'       => furniva_t('Category', 'Danh mục'),
+				'brand'          => furniva_t('Brand', 'Thương hiệu'),
+				'color'          => furniva_t('Color', 'Màu sắc'),
+				'size'           => furniva_t('Size', 'Kích thước'),
+				'size_bucket'    => furniva_t('Size', 'Kích thước'),
+				'material'       => furniva_t('Material', 'Chất liệu'),
+				'material_group' => furniva_t('Material', 'Chất liệu'),
+				'room'           => furniva_t('Room', 'Không gian'),
+				'badge'          => furniva_t('Promotion', 'Ưu đãi'),
+				'availability'   => furniva_t('Availability', 'Tình trạng'),
+				'has_3d'         => furniva_t('3D View', 'Mô hình 3D'),
+				'has_ar'         => furniva_t('AR Room', 'Đặt phòng AR'),
+				'collection'     => furniva_t('Collection', 'Bộ sưu tập'),
+				'price'          => furniva_t('Price', 'Giá'),
+				'search'         => furniva_t('Search', 'Tìm kiếm'),
+			),
+			'qvStrings'         => array(
+				'addToCart'  => furniva_t('Add to Cart', 'Thêm vào giỏ hàng'),
+				'adding'     => furniva_t('Adding…', 'Đang thêm…'),
+				'added'      => furniva_t('Added to cart ✓', 'Đã thêm vào giỏ ✓'),
+				'outOfStock' => furniva_t('Out of stock', 'Hết hàng'),
+				'color'      => furniva_t('Color & Finish', 'Màu sắc & Vân gỗ'),
+				'material'   => furniva_t('Material', 'Chất liệu'),
+				'dimensions' => furniva_t('Dimensions', 'Kích thước'),
+				'room'       => furniva_t('Space', 'Không gian'),
+				'reviews'    => furniva_t('reviews', 'đánh giá'),
+				'loadError'  => furniva_t('Could not load product details.', 'Không thể tải thông tin sản phẩm.'),
 			),
 			'searchLabel'       => furniva_t('Search', 'Tìm kiếm'),
 			'has3dLabel'        => furniva_t('3D/AR Available', 'Xem được 3D/AR'),
@@ -1046,6 +1138,7 @@ function furniva_assets() {
 		),
 		'wishlistReady' => despace_is_wishlist_backend_ready(),
 		'wishlistNonce' => wp_create_nonce('furniva_wishlist'),
+		'priceBounds'   => function_exists('despace_get_price_range_data') ? despace_get_price_range_data() : array('min' => 0, 'max' => 5000000),
 	);
 	wp_localize_script('furniva', 'furnivaData', $despace_js_data);
 	wp_localize_script('furniva', 'despaceData', $despace_js_data);
@@ -1287,11 +1380,41 @@ function furniva_ajax_filter()
 		}
 	}
 
+	// Material groups (mapped dynamically to real pa_material terms)
+	$material_groups = array_filter(array_map('sanitize_title', (array) ($_POST['material_group'] ?? array())));
+	if (! empty($material_groups) && function_exists('despace_resolve_material_group_term_ids')) {
+		$mg_ids = despace_resolve_material_group_term_ids($material_groups);
+		if (! empty($mg_ids)) {
+			$tax_query[] = array('taxonomy' => 'pa_material', 'field' => 'term_id', 'terms' => $mg_ids);
+		}
+	}
+
+	// Room space (_axgnud_room_space real postmeta)
+	$rooms = array_filter(array_map('sanitize_text_field', (array) ($_POST['room'] ?? array())));
+	if (! empty($rooms) && function_exists('despace_resolve_room_values')) {
+		$room_vals = despace_resolve_room_values($rooms);
+		if (! empty($room_vals)) {
+			$meta_query[] = array('key' => '_axgnud_room_space', 'value' => $room_vals, 'compare' => 'IN');
+		}
+	}
+
+	// Dimension width buckets (_length real postmeta in cm)
+	$size_buckets = array_filter(array_map('sanitize_title', (array) ($_POST['size_bucket'] ?? array())));
+	if (! empty($size_buckets) && function_exists('despace_build_size_bucket_meta_query')) {
+		$sb_mq = despace_build_size_bucket_meta_query($size_buckets);
+		if (! empty($sb_mq)) {
+			$meta_query[] = $sb_mq;
+		}
+	}
+
 	// Availability: in stock / on sale
 	$availability = array_map('sanitize_text_field', (array) ($_POST['availability'] ?? array()));
 	if (in_array('instock', $availability, true)) {
 		$meta_query[] = array('key' => '_stock_status', 'value' => 'instock');
 	}
+
+	// Promotion badges (new / bestseller / featured)
+	$badges = array_filter(array_map('sanitize_title', (array) ($_POST['badge'] ?? array())));
 
 	// 3D Model, AR Room Preview & Winter Atelier Collection filters (distinct authoritative sets)
 	$has_3d_only   = ! empty($_POST['has_3d']) && 'no' !== sanitize_text_field(wp_unslash($_POST['has_3d']));
@@ -1325,6 +1448,9 @@ function furniva_ajax_filter()
 	}
 	if ('winter-atelier' === $collection) {
 		$intersect_post_in($query_args, despace_get_winter_atelier_product_ids());
+	}
+	if (! empty($badges) && function_exists('despace_get_product_ids_by_badges')) {
+		$intersect_post_in($query_args, despace_get_product_ids_by_badges($badges));
 	}
 
 	// Search keyword filter (by product name or SKU)
@@ -1442,7 +1568,7 @@ function furniva_ajax_filter()
 
 	ob_start();
 	if ($wp_query->have_posts()) {
-		echo '<ul class="f-products columns-4">';
+		echo '<ul class="f-products columns-3">';
 		while ($wp_query->have_posts()) {
 			$wp_query->the_post();
 			wc_get_template_part('content', 'product');
@@ -1462,8 +1588,8 @@ function furniva_ajax_filter()
 	wp_send_json_success(array(
 		'grid'  => $grid,
 		'found' => $total,
-		'text'  => sprintf(furniva_t('%d products found', '%d sản phẩm được tìm thấy'), $total),
-		'range' => $total ? ('en' === substr(furniva_current_language(), 0, 2) ? sprintf('Showing %d–%d of %d', $from, $to, $total) : sprintf('Đang hiển thị %d–%d trong số %d', $from, $to, $total)) : '',
+		'text'  => sprintf(furniva_t('%d products', '%d sản phẩm'), $total),
+		'range' => $total ? ('en' === substr(furniva_current_language(), 0, 2) ? sprintf('Showing %d–%d of %d', $from, $to, $total) : sprintf('Hiển thị %d–%d / %d', $from, $to, $total)) : '',
 		'more'  => $to < $total,
 		'next'  => $to < $total ? $paged + 1 : null,
 	));
@@ -2451,3 +2577,411 @@ function axgnud_account_endpoint_url($url, $endpoint, $value, $permalink)
 	return despace_account_endpoint_url($url, $endpoint, $value, $permalink);
 }
 add_filter('woocommerce_get_endpoint_url', 'despace_account_endpoint_url', 10, 4);
+
+// ---------------------------------------------------------------- Editorial Shop Filter Helpers & Quick View AJAX
+/**
+ * Map WooCommerce catalog sorting dropdown to DeSpace editorial labels (6 verified sort modes).
+ */
+add_filter( 'woocommerce_catalog_orderby', function () {
+	return array(
+		'menu_order' => furniva_t( 'Sort: Featured', 'Sắp xếp: Nổi bật' ),
+		'date'       => furniva_t( 'Newest', 'Mới nhất' ),
+		'popularity' => furniva_t( 'Best Selling', 'Bán chạy' ),
+		'price'      => furniva_t( 'Price: Low to High', 'Giá thấp đến cao' ),
+		'price-desc' => furniva_t( 'Price: High to Low', 'Giá cao đến thấp' ),
+		'rating'     => furniva_t( 'Top Rated', 'Đánh giá cao nhất' ),
+	);
+}, 30 );
+
+/**
+ * Group live DB pa_material terms into clean, non-redundant material buckets.
+ * Every bucket's count & term IDs come directly from real WooCommerce terms.
+ *
+ * @return array<string, array{slug:string,label:string,term_ids:int[],count:int}>
+ */
+function despace_get_material_groups(): array {
+	static $cached = null;
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	$terms = get_terms( array( 'taxonomy' => 'pa_material', 'hide_empty' => true ) );
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		$cached = array();
+		return $cached;
+	}
+
+	$defs = array(
+		'moisture-resistant' => array(
+			'label'    => furniva_t( 'Moisture-Resistant Wood', 'Gỗ công nghiệp chống ẩm' ),
+			'patterns' => array( 'chong-am', 'khang-am', 'loi-xanh', 'cao-cap', 'ty-trong-cao', 'chiu-luc' ),
+		),
+		'melamine'           => array(
+			'label'    => furniva_t( 'Melamine Coated MFC', 'Phủ Melamine chống trầy' ),
+			'patterns' => array( 'melamine' ),
+		),
+		'laminate'           => array(
+			'label'    => furniva_t( 'Matte Laminate', 'Phủ Laminate mờ' ),
+			'patterns' => array( 'laminate' ),
+		),
+		'wood-grain'         => array(
+			'label'    => furniva_t( 'Oak / Walnut Wood Grain', 'Vân gỗ Sồi / Óc chó / Wenge' ),
+			'patterns' => array( 'van-soi', 'van-go', 'van-oc-cho', 'oc-cho', 'wenge', 'anh-dao', 'sonoma' ),
+		),
+		'glass-metal'        => array(
+			'label'    => furniva_t( 'Tempered Glass & Steel', 'Kính cường lực & Kim loại' ),
+			'patterns' => array( 'kinh', 'guong', 'thep', 'inox', 'sat', 'hop-kim' ),
+		),
+	);
+
+	global $wpdb;
+	$out = array();
+	foreach ( $defs as $slug => $def ) {
+		$matched_ids = array();
+		foreach ( $terms as $term ) {
+			foreach ( $def['patterns'] as $pat ) {
+				if ( false !== strpos( $term->slug, $pat ) ) {
+					$matched_ids[] = (int) $term->term_id;
+					break;
+				}
+			}
+		}
+		$matched_ids = array_values( array_unique( $matched_ids ) );
+		if ( empty( $matched_ids ) ) {
+			continue;
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $matched_ids ), '%d' ) );
+		$sql          = $wpdb->prepare(
+			"SELECT COUNT(DISTINCT p.ID)
+			 FROM {$wpdb->posts} p
+			 INNER JOIN {$wpdb->term_relationships} tr ON p.ID = tr.object_id
+			 INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
+			 WHERE p.post_type = 'product' AND p.post_status = 'publish'
+			   AND tt.taxonomy = 'pa_material' AND tt.term_id IN ({$placeholders})",
+			...$matched_ids
+		);
+		$cnt = (int) $wpdb->get_var( $sql );
+		if ( $cnt > 0 ) {
+			$out[ $slug ] = array(
+				'slug'     => $slug,
+				'label'    => $def['label'],
+				'term_ids' => $matched_ids,
+				'count'    => $cnt,
+			);
+		}
+	}
+	$cached = $out;
+	return $cached;
+}
+
+function despace_resolve_material_group_term_ids( array $group_slugs ): array {
+	$groups = despace_get_material_groups();
+	$ids    = array();
+	foreach ( $group_slugs as $slug ) {
+		if ( isset( $groups[ $slug ]['term_ids'] ) ) {
+			$ids = array_merge( $ids, $groups[ $slug ]['term_ids'] );
+		}
+	}
+	return array_values( array_unique( array_map( 'absint', $ids ) ) );
+}
+
+/**
+ * Real room spaces from _axgnud_room_space postmeta.
+ *
+ * @return array<int, array{slug:string,raw:string,label:string,count:int}>
+ */
+function despace_get_room_space_counts(): array {
+	static $cached = null;
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	global $wpdb;
+	$rows = $wpdb->get_results(
+		"SELECT pm.meta_value AS room_name, COUNT(DISTINCT p.ID) AS cnt
+		 FROM {$wpdb->posts} p
+		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
+		   AND pm.meta_key = '_axgnud_room_space' AND pm.meta_value != ''
+		 GROUP BY pm.meta_value
+		 ORDER BY cnt DESC"
+	);
+	$labels_vi = array(
+		'living-room' => 'Phòng khách',
+		'bedroom'     => 'Phòng ngủ',
+		'study-room'  => 'Phòng làm việc',
+		'kitchen'     => 'Phòng bếp',
+		'hallway'     => 'Hành lang & Sảnh',
+	);
+	$out = array();
+	foreach ( (array) $rows as $row ) {
+		$raw  = trim( (string) $row->room_name );
+		$slug = sanitize_title( $raw );
+		$cnt  = (int) $row->cnt;
+		if ( '' === $raw || $cnt <= 0 ) {
+			continue;
+		}
+		$out[] = array(
+			'slug'  => $slug,
+			'raw'   => $raw,
+			'label' => furniva_t( $raw, $labels_vi[ $slug ] ?? $raw ),
+			'count' => $cnt,
+		);
+	}
+	$cached = $out;
+	return $cached;
+}
+
+function despace_resolve_room_values( array $slugs ): array {
+	$all  = despace_get_room_space_counts();
+	$vals = array();
+	foreach ( $all as $item ) {
+		if ( in_array( $item['slug'], $slugs, true ) || in_array( $item['raw'], $slugs, true ) ) {
+			$vals[] = $item['raw'];
+		}
+	}
+	return array_values( array_unique( $vals ) );
+}
+
+/**
+ * Real dimension width buckets derived from WooCommerce _length (cm).
+ *
+ * @return array<int, array{slug:string,label:string,count:int}>
+ */
+function despace_get_size_bucket_counts(): array {
+	static $cached = null;
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	global $wpdb;
+	$rows = $wpdb->get_col(
+		"SELECT CAST(pm.meta_value AS DECIMAL(10,2))
+		 FROM {$wpdb->posts} p
+		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
+		   AND pm.meta_key = '_length' AND pm.meta_value != ''"
+	);
+	$c_small = 0;
+	$c_med   = 0;
+	$c_large = 0;
+	foreach ( (array) $rows as $len ) {
+		$v = (float) $len;
+		if ( $v <= 0 ) {
+			continue;
+		}
+		if ( $v < 80 ) {
+			$c_small++;
+		} elseif ( $v <= 100 ) {
+			$c_med++;
+		} else {
+			$c_large++;
+		}
+	}
+	$out = array();
+	if ( $c_small > 0 ) {
+		$out[] = array( 'slug' => 'compact', 'label' => furniva_t( 'Compact (< 80 cm)', 'Tiêu chuẩn (< 80 cm)' ), 'count' => $c_small );
+	}
+	if ( $c_med > 0 ) {
+		$out[] = array( 'slug' => 'medium', 'label' => furniva_t( 'Medium (80 – 100 cm)', 'Vừa (80 – 100 cm)' ), 'count' => $c_med );
+	}
+	if ( $c_large > 0 ) {
+		$out[] = array( 'slug' => 'large', 'label' => furniva_t( 'Large (> 100 cm)', 'Lớn (> 100 cm)' ), 'count' => $c_large );
+	}
+	$cached = $out;
+	return $cached;
+}
+
+function despace_build_size_bucket_meta_query( array $buckets ): array {
+	$clauses = array( 'relation' => 'OR' );
+	foreach ( $buckets as $b ) {
+		if ( 'compact' === $b ) {
+			$clauses[] = array( 'key' => '_length', 'value' => array( 1, 79.99 ), 'compare' => 'BETWEEN', 'type' => 'DECIMAL(10,2)' );
+		} elseif ( 'medium' === $b ) {
+			$clauses[] = array( 'key' => '_length', 'value' => array( 80, 100 ), 'compare' => 'BETWEEN', 'type' => 'DECIMAL(10,2)' );
+		} elseif ( 'large' === $b ) {
+			$clauses[] = array( 'key' => '_length', 'value' => 100.01, 'compare' => '>=', 'type' => 'DECIMAL(10,2)' );
+		}
+	}
+	return count( $clauses ) > 1 ? $clauses : array();
+}
+
+/**
+ * Real badge counts (_despace_badge / _axgnud_badge).
+ *
+ * @return array<string, int>
+ */
+function despace_get_badge_counts(): array {
+	static $cached = null;
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	global $wpdb;
+	$rows = $wpdb->get_results(
+		"SELECT pm.meta_value AS val, COUNT(DISTINCT p.ID) AS cnt
+		 FROM {$wpdb->posts} p
+		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
+		   AND pm.meta_key IN ('_despace_badge', '_axgnud_badge') AND pm.meta_value != ''
+		 GROUP BY pm.meta_value"
+	);
+	$counts = array( 'new' => 0, 'bestseller' => 0, 'featured' => 0 );
+	foreach ( (array) $rows as $r ) {
+		$s = sanitize_title( (string) $r->val );
+		if ( 'new' === $s ) {
+			$counts['new'] = (int) $r->cnt;
+		} elseif ( 'best-seller' === $s || 'bestseller' === $s ) {
+			$counts['bestseller'] = (int) $r->cnt;
+		} elseif ( 'featured' === $s ) {
+			$counts['featured'] = (int) $r->cnt;
+		}
+	}
+	$cached = $counts;
+	return $cached;
+}
+
+function despace_get_product_ids_by_badges( array $badges ): array {
+	$map  = array(
+		'new'        => array( 'New' ),
+		'bestseller' => array( 'Best Seller' ),
+		'featured'   => array( 'Featured' ),
+	);
+	$vals = array();
+	foreach ( $badges as $b ) {
+		if ( isset( $map[ $b ] ) ) {
+			$vals = array_merge( $vals, $map[ $b ] );
+		}
+	}
+	$vals = array_values( array_unique( $vals ) );
+	if ( empty( $vals ) ) {
+		return array();
+	}
+	global $wpdb;
+	$ph  = implode( ',', array_fill( 0, count( $vals ), '%s' ) );
+	$sql = $wpdb->prepare(
+		"SELECT DISTINCT p.ID
+		 FROM {$wpdb->posts} p
+		 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+		 WHERE p.post_type = 'product' AND p.post_status = 'publish'
+		   AND pm.meta_key IN ('_despace_badge', '_axgnud_badge')
+		   AND pm.meta_value IN ({$ph})",
+		...$vals
+	);
+	return array_map( 'absint', (array) $wpdb->get_col( $sql ) );
+}
+
+/**
+ * Native DeSpace Editorial Quick View AJAX endpoint (100% live WooCommerce product data).
+ */
+function despace_ajax_quick_view() {
+	check_ajax_referer( 'furniva_filter', 'nonce' );
+	$product_id = absint( $_POST['product_id'] ?? $_GET['product_id'] ?? 0 );
+	if ( $product_id <= 0 || ! function_exists( 'wc_get_product' ) ) {
+		wp_send_json_error( array( 'message' => furniva_t( 'Product not found.', 'Không tìm thấy sản phẩm.' ) ), 404 );
+	}
+	$product = wc_get_product( $product_id );
+	if ( ! $product || 'publish' !== $product->get_status() ) {
+		wp_send_json_error( array( 'message' => furniva_t( 'Product unavailable.', 'Sản phẩm không khả dụng.' ) ), 404 );
+	}
+
+	// Gallery images (real attachments only)
+	$images   = array();
+	$main_id  = $product->get_image_id();
+	$seen_ids = array();
+	if ( $main_id ) {
+		$seen_ids[] = $main_id;
+		$images[]   = array(
+			'full'  => wp_get_attachment_image_url( $main_id, 'large' ) ?: wc_placeholder_img_src( 'woocommerce_single' ),
+			'thumb' => wp_get_attachment_image_url( $main_id, 'woocommerce_thumbnail' ) ?: wc_placeholder_img_src( 'woocommerce_thumbnail' ),
+			'alt'   => get_post_meta( $main_id, '_wp_attachment_image_alt', true ) ?: $product->get_name(),
+		);
+	}
+	foreach ( (array) $product->get_gallery_image_ids() as $gid ) {
+		$gid = absint( $gid );
+		if ( ! $gid || in_array( $gid, $seen_ids, true ) ) {
+			continue;
+		}
+		$full = wp_get_attachment_image_url( $gid, 'large' );
+		if ( ! $full ) {
+			continue;
+		}
+		$seen_ids[] = $gid;
+		$images[]   = array(
+			'full'  => $full,
+			'thumb' => wp_get_attachment_image_url( $gid, 'woocommerce_thumbnail' ) ?: $full,
+			'alt'   => get_post_meta( $gid, '_wp_attachment_image_alt', true ) ?: $product->get_name(),
+		);
+	}
+	if ( empty( $images ) ) {
+		$ph       = wc_placeholder_img_src( 'woocommerce_single' );
+		$images[] = array( 'full' => $ph, 'thumb' => $ph, 'alt' => $product->get_name() );
+	}
+
+	$cats     = get_the_terms( $product_id, 'product_cat' );
+	$cat_name = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? furniva_term_label( $cats[0]->name, 'product_cat' ) : '';
+
+	$regular = (float) $product->get_regular_price();
+	$sale    = (float) $product->get_sale_price();
+	$is_sale = $product->is_on_sale() && $regular > 0 && $sale > 0 && $sale < $regular;
+	$percent = $is_sale ? (int) round( ( ( $regular - $sale ) / $regular ) * 100 ) : 0;
+
+	$colors    = wc_get_product_terms( $product_id, 'pa_color', array( 'fields' => 'names' ) );
+	$materials = wc_get_product_terms( $product_id, 'pa_material', array( 'fields' => 'names' ) );
+	$raw_dims  = $product->get_dimensions( false );
+	$dim_str   = '';
+	if ( ! empty( $raw_dims['length'] ) && ! empty( $raw_dims['width'] ) && ! empty( $raw_dims['height'] ) ) {
+		$dim_str = furniva_t(
+			sprintf( 'W %s × D %s × H %s cm', $raw_dims['length'], $raw_dims['width'], $raw_dims['height'] ),
+			sprintf( 'R %s × S %s × C %s cm', $raw_dims['length'], $raw_dims['width'], $raw_dims['height'] )
+		);
+	}
+	$room_raw  = (string) get_post_meta( $product_id, '_axgnud_room_space', true );
+	$room_vi   = array( 'Living Room' => 'Phòng khách', 'Bedroom' => 'Phòng ngủ', 'Study Room' => 'Phòng làm việc' );
+	$room_lbl  = '' !== $room_raw ? furniva_t( $room_raw, $room_vi[ $room_raw ] ?? $room_raw ) : '';
+
+	$info_3d   = function_exists( 'ax_get_product_3d_info' ) ? ax_get_product_3d_info( $product_id ) : array();
+	$short_raw = wp_strip_all_tags( $product->get_short_description() ?: $product->get_description() );
+	$excerpt   = '' !== trim( $short_raw ) ? wp_trim_words( $short_raw, 28, '…' ) : '';
+
+	$badge_txt = '';
+	if ( ! $product->is_in_stock() ) {
+		$badge_txt = furniva_t( 'OUT OF STOCK', 'HẾT HÀNG' );
+	} elseif ( $percent > 0 ) {
+		$badge_txt = 'SALE -' . $percent . '%';
+	} else {
+		$cb = get_post_meta( $product_id, '_despace_badge', true ) ?: get_post_meta( $product_id, '_axgnud_badge', true );
+		if ( ! empty( $cb ) ) {
+			$badge_txt = strtoupper( (string) $cb );
+		}
+	}
+
+	wp_send_json_success( array(
+		'id'              => $product_id,
+		'name'            => $product->get_name(),
+		'sku'             => $product->get_sku(),
+		'category'        => $cat_name,
+		'permalink'       => furniva_url( get_permalink( $product_id ) ),
+		'images'          => $images,
+		'badge'           => $badge_txt,
+		'rating'          => (float) $product->get_average_rating(),
+		'review_count'    => (int) $product->get_review_count(),
+		'is_on_sale'      => $is_sale,
+		'price_html'      => $is_sale
+			? '<ins>' . wp_kses_post( wc_price( $sale ) ) . '</ins><del>' . wp_kses_post( wc_price( $regular ) ) . '</del>'
+			: '<ins>' . wp_kses_post( wc_price( $product->get_price() ) ) . '</ins>',
+		'price_text'      => wp_strip_all_tags( wc_price( $product->get_price() ) ),
+		'regular_text'    => $is_sale ? wp_strip_all_tags( wc_price( $regular ) ) : '',
+		'raw_price'       => (string) $product->get_price(),
+		'in_stock'        => $product->is_in_stock(),
+		'is_simple'       => $product->is_type( 'simple' ) && $product->is_purchasable(),
+		'max_qty'         => $product->get_max_purchase_quantity() > 0 ? (int) $product->get_max_purchase_quantity() : 99,
+		'excerpt'         => $excerpt,
+		'colors'          => ! is_wp_error( $colors ) ? array_slice( (array) $colors, 0, 4 ) : array(),
+		'material'        => ( ! is_wp_error( $materials ) && ! empty( $materials ) ) ? (string) $materials[0] : '',
+		'dimensions'      => $dim_str,
+		'room'            => $room_lbl,
+		'has_3d'          => ! empty( $info_3d['glb_url'] ),
+		'ar_enabled'      => ! empty( $info_3d['ar_enabled'] ),
+		'glb_url'         => (string) ( $info_3d['glb_url'] ?? '' ),
+		'usdz_url'        => (string) ( $info_3d['usdz_url'] ?? '' ),
+	) );
+}
+add_action( 'wp_ajax_despace_quick_view', 'despace_ajax_quick_view' );
+add_action( 'wp_ajax_nopriv_despace_quick_view', 'despace_ajax_quick_view' );

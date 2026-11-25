@@ -27,161 +27,81 @@ if ( is_singular( 'product' ) ) {
 		'parent'     => 0,
 		'exclude'    => $default_cat_id ? array( $default_cat_id ) : array(),
 	) );
-	?>
-	<?php
-	// Determine curated hero image for Shop / Category
-	$hero_image_url = '';
-	if ( is_product_category() ) {
-		$thumbnail_id = get_term_meta( $current_cat_id, 'thumbnail_id', true );
-		if ( $thumbnail_id ) {
-			$hero_image_url = wp_get_attachment_image_url( $thumbnail_id, 'large' );
-		}
+	// Canonical editorial category ordering matching DeSpace catalogue architecture
+	$cat_priority = array( 'shoe-racks-storage', 'wardrobes', 'bookshelves', 'kitchen-cabinets', 'chest-of-drawers-sideboards' );
+	if ( ! is_wp_error( $top_cats ) && is_array( $top_cats ) ) {
+		usort( $top_cats, static function ( $a, $b ) use ( $cat_priority ) {
+			$pa = array_search( $a->slug, $cat_priority, true );
+			$pb = array_search( $b->slug, $cat_priority, true );
+			$pa = false === $pa ? 99 : $pa;
+			$pb = false === $pb ? 99 : $pb;
+			return $pa === $pb ? ( (int) $b->count <=> (int) $a->count ) : ( $pa <=> $pb );
+		} );
 	}
-	if ( empty( $hero_image_url ) ) {
-		$shop_seasonal  = function_exists( 'despace_get_active_seasonal_config' ) ? despace_get_active_seasonal_config() : null;
-		$hero_image_url = get_stylesheet_directory_uri() . '/assets/images/' . ( $shop_seasonal ? 'hero-winter-atelier.webp' : 'hero-scandinavian.webp' );
-	}
+
+	$hero_webp = get_stylesheet_directory_uri() . '/assets/images/hero-shop-editorial.webp';
+	$hero_jpg  = get_stylesheet_directory_uri() . '/assets/images/hero-shop-editorial.jpg';
+	$hero_h1   = is_product_category() ? $title : furniva_t( 'Explore Furniture', 'Khám phá nội thất' );
+	$hero_sub  = ( is_product_category() && term_description() )
+		? wp_strip_all_tags( term_description() )
+		: furniva_t( 'Minimal designs crafted for inspiring living spaces.', 'Những thiết kế tinh giản cho không gian sống đầy cảm hứng.' );
+
+	// Subtle architectural category SVG icons (16x16)
+	$cat_icons = array(
+		'shoe-racks-storage'          => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="6" y1="18" x2="6" y2="21"/><line x1="18" y1="18" x2="18" y2="21"/></svg>',
+		'wardrobes'                   => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="9" y1="11" x2="9" y2="13"/><line x1="15" y1="11" x2="15" y2="13"/></svg>',
+		'bookshelves'                 => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="10" y2="9"/><line x1="14" y1="9" x2="14" y2="15"/></svg>',
+		'kitchen-cabinets'            => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><line x1="3" y1="11" x2="21" y2="11"/><line x1="12" y1="11" x2="12" y2="20"/><line x1="9" y1="7.5" x2="15" y2="7.5"/></svg>',
+		'chest-of-drawers-sideboards' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="1.5"/><line x1="3" y1="11.5" x2="21" y2="11.5"/><line x1="10" y1="8.2" x2="14" y2="8.2"/><line x1="10" y1="14.8" x2="14" y2="14.8"/><line x1="6" y1="18" x2="6" y2="21"/><line x1="18" y1="18" x2="18" y2="21"/></svg>',
+	);
+	$default_cat_icon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>';
+	$active_cat_param = isset( $_GET['category'] ) ? sanitize_text_field( wp_unslash( $_GET['category'] ) ) : '';
+	$active_cat_slugs = array_filter( array_map( 'sanitize_title', explode( ',', $active_cat_param ) ) );
+	$all_is_active    = is_shop() && empty( $active_cat_slugs );
 	?>
-	<section class="f-shop-hero <?php echo is_shop() ? 'f-shop-hero--no-split' : ''; ?> fv-reveal fv-reveal-up" aria-label="<?php echo esc_attr( furniva_t( 'Shop Catalogue Header', 'Tiêu đề danh mục cửa hàng' ) ); ?>">
-		<div class="f-wrap">
-			<?php if ( ! is_shop() ) : ?>
-			<div class="f-shop-hero-split">
-				<!-- Left: 40% Editorial Copy -->
-				<div class="f-shop-hero-left">
-					<div class="f-breadcrumbs">
-						<?php woocommerce_breadcrumb( array( 'delimiter' => '<span class="sep">/</span>', 'wrap_before' => '<nav class="f-crumb-nav" aria-label="' . esc_attr( furniva_t( 'Breadcrumb', 'Điều hướng' ) ) . '">', 'wrap_after' => '</nav>' ) ); ?>
-					</div>
-					<div class="f-hero-eyebrow-row">
-						<span class="f-shop-eyebrow"><?php echo esc_html( furniva_t( 'OUR COLLECTION', 'BỘ SƯU TẬP CỦA CHÚNG TÔI' ) ); ?></span>
-						<span class="f-hero-eyebrow-line"></span>
-					</div>
-					<h1 class="f-shop-title"><?php echo esc_html( $title ?: 'Shop' ); ?></h1>
-					<p class="f-shop-lede">
-						<?php
-						if ( is_product_category() && term_description() ) {
-							echo wp_kses_post( wp_strip_all_tags( term_description() ) );
-						} else {
-							echo esc_html( furniva_t( 'Timeless Scandinavian furniture crafted from sustainable solid woods, tactile linen, and mouth-blown glass.', 'Nội thất Bắc Âu vượt thời gian, chế tác từ gỗ tự nhiên bền vững, vải linen giàu xúc cảm và thủy tinh thổi thủ công.' ) );
-						}
-						?>
-					</p>
-				</div>
 
-				<!-- Right: 60% Lifestyle Image -->
-				<div class="f-shop-hero-right">
-					<div class="f-shop-hero-media">
-						<img src="<?php echo esc_url( $hero_image_url ); ?>" alt="<?php echo esc_attr( $title ?: 'DeSpace Living' ); ?>" class="f-shop-hero-img" loading="eager" />
-						
-						<!-- Floating Trust Card matching user mockup -->
-						<div class="f-hero-trust-card">
-							<div class="f-trust-card-item">
-								<svg class="f-trust-card-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-									<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-									<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-								</svg>
-								<div class="f-trust-card-text">
-									<strong class="f-trust-card-val">100%</strong>
-									<span class="f-trust-card-lbl"><?php echo esc_html( furniva_t( 'SUSTAINABLE SOLID WOOD', 'GỖ TỰ NHIÊN BỀN VỮNG' ) ); ?></span>
-								</div>
-							</div>
-							<div class="f-trust-card-item">
-								<svg class="f-trust-card-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-									<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-									<path d="m9 12 2 2 4-4"></path>
-								</svg>
-								<div class="f-trust-card-text">
-									<strong class="f-trust-card-val"><?php echo esc_html( furniva_t( 'QUALITY', 'CHẤT LƯỢNG' ) ); ?></strong>
-									<span class="f-trust-card-lbl"><?php echo esc_html( furniva_t( 'CRAFT WARRANTY (MOCK)', 'BẢO HÀNH CHẾ TÁC (ĐỒ ÁN)' ) ); ?></span>
-								</div>
-							</div>
-							<div class="f-trust-card-item">
-								<svg class="f-trust-card-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-									<rect x="1" y="3" width="15" height="13" rx="2"></rect>
-									<polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-									<circle cx="5.5" cy="18.5" r="2.5"></circle>
-									<circle cx="18.5" cy="18.5" r="2.5"></circle>
-								</svg>
-								<div class="f-trust-card-text">
-									<strong class="f-trust-card-val"><?php echo esc_html( furniva_t( 'WHITE-GLOVE', 'CHU ĐÁO' ) ); ?></strong>
-									<span class="f-trust-card-lbl"><?php echo esc_html( furniva_t( 'DELIVERY & SETUP', 'GIAO HÀNG & BÀI TRÍ' ) ); ?></span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<?php else : ?>
-			<h1 class="screen-reader-text"><?php echo esc_html( $title ?: 'Shop' ); ?></h1>
-			<?php endif; ?>
-
-			<!-- Editorial Catalogue Navigation -->
-			<?php if ( ! empty( $top_cats ) && ! is_wp_error( $top_cats ) ) : ?>
-			<nav class="f-shop-cat-nav" aria-label="<?php echo esc_attr( furniva_t( 'Browse by category', 'Khám phá theo danh mục' ) ); ?>">
-				<div class="f-shop-cat-heading">
-					<span class="f-shop-cat-kicker"><?php echo esc_html( furniva_t( 'BROWSE BY TYPE', 'KHÁM PHÁ THEO DANH MỤC' ) ); ?></span>
-					<h2><?php echo esc_html( furniva_t( 'Find the piece for your space', 'Tìm món đồ phù hợp với không gian của bạn' ) ); ?></h2>
-				</div>
-				<ul class="f-shop-cat-list">
-					<?php $all_is_active = is_shop() && empty( $_GET['category'] ); ?>
-					<li class="f-shop-cat-item <?php echo $all_is_active ? 'is-active' : ''; ?>">
-						<a href="<?php echo esc_url( $shop_url ); ?>" class="f-shop-cat-link" <?php echo $all_is_active ? 'aria-current="page"' : ''; ?>>
-							<span class="f-cat-image f-cat-image--all" aria-hidden="true">
-								<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="8" height="8" rx="1"></rect><rect x="19" y="5" width="8" height="8" rx="1"></rect><rect x="5" y="19" width="8" height="8" rx="1"></rect><rect x="19" y="19" width="8" height="8" rx="1"></rect></svg>
-							</span>
-							<span class="f-cat-copy">
-								<span class="f-cat-name"><?php echo esc_html( furniva_t( 'All pieces', 'Tất cả sản phẩm' ) ); ?></span>
-								<span class="f-cat-count"><?php echo esc_html( sprintf( furniva_t( '%d pieces', '%d sản phẩm' ), (int) $total_all_products ) ); ?></span>
-							</span>
-							<span class="f-cat-arrow" aria-hidden="true">↗</span>
-						</a>
-					</li>
-					<?php foreach ( $top_cats as $cat ) :
-						$cat_link = furniva_url( get_term_link( $cat ) );
-						$is_active = ( $current_cat_id === $cat->term_id );
-						$cat_thumb_id = absint( get_term_meta( $cat->term_id, 'thumbnail_id', true ) );
-						if ( ! $cat_thumb_id ) {
-							$first_p = get_posts( array(
-								'post_type'      => 'product',
-								'posts_per_page' => 1,
-								'tax_query'      => array(
-									array(
-										'taxonomy' => 'product_cat',
-										'field'    => 'term_id',
-										'terms'    => $cat->term_id,
-									),
-								),
-								'fields'         => 'ids',
-							) );
-							if ( ! empty( $first_p[0] ) ) {
-								$cat_thumb_id = absint( get_post_thumbnail_id( $first_p[0] ) );
-							}
-						}
-					?>
-					<li class="f-shop-cat-item <?php echo $is_active ? 'is-active' : ''; ?>">
-						<a href="<?php echo esc_url( $cat_link ); ?>" class="f-shop-cat-link" <?php echo $is_active ? 'aria-current="page"' : ''; ?>>
-							<span class="f-cat-image" aria-hidden="true">
-								<?php if ( $cat_thumb_id ) : ?>
-									<?php echo wp_get_attachment_image( $cat_thumb_id, 'woocommerce_thumbnail', false, array( 'class' => 'f-cat-thumb-image', 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
-								<?php else : ?>
-									<span class="f-cat-image-fallback"><?php echo esc_html( mb_substr( furniva_term_label( $cat->name, 'product_cat' ), 0, 1 ) ); ?></span>
-								<?php endif; ?>
-							</span>
-							<span class="f-cat-copy">
-								<span class="f-cat-name"><?php echo esc_html( furniva_term_label( $cat->name, 'product_cat' ) ); ?></span>
-								<span class="f-cat-count"><?php echo esc_html( sprintf( furniva_t( '%d pieces', '%d sản phẩm' ), (int) $cat->count ) ); ?></span>
-							</span>
-							<span class="f-cat-arrow" aria-hidden="true">↗</span>
-						</a>
-					</li>
-					<?php endforeach; ?>
-				</ul>
-			</nav>
-			<?php endif; ?>
+	<!-- Compact Scandinavian Editorial Shop Hero -->
+	<section class="ds-shop-hero" aria-label="<?php echo esc_attr( furniva_t( 'DeSpace Furniture Shop Header', 'Tiêu đề cửa hàng nội thất DeSpace' ) ); ?>">
+		<picture class="ds-shop-hero__media" aria-hidden="true">
+			<source srcset="<?php echo esc_url( $hero_webp ); ?>" type="image/webp" />
+			<img src="<?php echo esc_url( $hero_jpg ); ?>" alt="" width="1376" height="768" loading="eager" fetchpriority="high" decoding="async" />
+		</picture>
+		<div class="ds-shop-hero__veil" aria-hidden="true"></div>
+		<div class="ds-shop-hero__content f-wrap">
+			<span class="ds-shop-hero__eyebrow"><?php echo esc_html( furniva_t( 'DESPACE FURNITURE SHOP', 'CỬA HÀNG NỘI THẤT DESPACE' ) ); ?></span>
+			<h1 class="ds-shop-hero__title"><?php echo esc_html( $hero_h1 ); ?></h1>
+			<p class="ds-shop-hero__sub"><?php echo esc_html( $hero_sub ); ?></p>
 		</div>
 	</section>
 
-	<div class="f-wrap">
-		<div class="f-shop-layout">
+	<!-- Single Clean Horizontal Category Navigation Strip (Zero Duplicate Rows) -->
+	<?php if ( ! empty( $top_cats ) && ! is_wp_error( $top_cats ) ) : ?>
+	<nav class="ds-shop-catbar" aria-label="<?php echo esc_attr( furniva_t( 'Product categories', 'Danh mục sản phẩm' ) ); ?>">
+		<div class="ds-shop-catbar__inner f-wrap">
+			<a href="<?php echo esc_url( $shop_url ); ?>" class="ds-cat-pill <?php echo $all_is_active ? 'is-active' : ''; ?>" data-ds-cat-pill="" <?php echo $all_is_active ? 'aria-current="page"' : ''; ?>>
+				<?php echo $default_cat_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span><?php echo esc_html( furniva_t( 'All Products', 'Tất cả sản phẩm' ) ); ?></span>
+				<span class="ds-cat-pill__count">(<?php echo (int) $total_all_products; ?>)</span>
+			</a>
+			<?php foreach ( $top_cats as $cat ) :
+				$cat_link  = furniva_url( get_term_link( $cat ) );
+				$is_active = ( $current_cat_id === $cat->term_id ) || ( 1 === count( $active_cat_slugs ) && $active_cat_slugs[0] === $cat->slug );
+				$cat_icon  = $cat_icons[ $cat->slug ] ?? $default_cat_icon;
+				$cat_label = furniva_term_label( $cat->name, 'product_cat' );
+				$cat_short = str_replace( 'Tủ ngăn kéo & Tủ Sideboard', 'Tủ ngăn kéo & Sideboard', $cat_label );
+			?>
+			<a href="<?php echo esc_url( $cat_link ); ?>" class="ds-cat-pill <?php echo $is_active ? 'is-active' : ''; ?>" data-ds-cat-pill="<?php echo esc_attr( $cat->slug ); ?>" <?php echo $is_active ? 'aria-current="page"' : ''; ?>>
+				<?php echo $cat_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span><?php echo esc_html( $cat_short ); ?></span>
+				<span class="ds-cat-pill__count">(<?php echo (int) $cat->count; ?>)</span>
+			</a>
+			<?php endforeach; ?>
+		</div>
+	</nav>
+	<?php endif; ?>
+
+	<div class="f-wrap ds-shop-container">
+		<div class="f-shop-layout ds-shop-layout">
 			<?php
 			if ( function_exists( 'despace_filter_sidebar' ) ) {
 				despace_filter_sidebar();
@@ -190,54 +110,43 @@ if ( is_singular( 'product' ) ) {
 			}
 			?>
 
-			<div class="f-shop-main">
-				<div class="f-shop-head">
-					<div class="f-shop-head-left">
-						<button type="button" class="f-filter-toggle" id="furniva-filter-toggle" aria-controls="furniva-filters" aria-expanded="false" aria-label="<?php echo esc_attr( furniva_t( 'Open filter sidebar', 'Mở bộ lọc sản phẩm' ) ); ?>">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-							<span><?php echo esc_html( furniva_t( 'Filter', 'Lọc' ) ); ?></span>
+			<div class="f-shop-main ds-shop-main">
+				<div class="f-shop-head ds-shop-toolbar">
+					<div class="f-shop-head-left ds-toolbar-left">
+						<button type="button" class="f-filter-toggle ds-filter-drawer-btn" id="furniva-filter-toggle" aria-controls="furniva-filters" aria-expanded="false" aria-label="<?php echo esc_attr( furniva_t( 'Open filter sidebar', 'Mở bộ lọc sản phẩm' ) ); ?>">
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+							<span><?php echo esc_html( furniva_t( 'Filter', 'Bộ lọc' ) ); ?></span>
 							<span class="f-filter-active-count" id="furniva-filter-badge" style="display:none">0</span>
 						</button>
-						<span class="f-result-count" id="furniva-result-count">
+						<span class="f-result-count ds-result-count" id="furniva-result-count">
 							<?php
 							$total = (int) ( $GLOBALS['wp_query']->found_posts ?? 0 );
-							printf( wp_kses_post( furniva_t( '<strong>%d</strong> products found', '<strong>%d</strong> sản phẩm được tìm thấy' ) ), $total );
+							printf( wp_kses_post( furniva_t( '<strong>%d</strong> products', '<strong>%d</strong> sản phẩm' ) ), $total );
 							?>
 						</span>
+						<div class="f-active-filters-bar ds-toolbar-chips" id="furniva-active-filters" style="display:none">
+							<div class="f-active-tags-list"></div>
+							<button type="button" class="f-clear-all-tag" id="furniva-clear-all-tags"><?php echo esc_html( furniva_t( 'Clear all', 'Xóa tất cả' ) ); ?></button>
+						</div>
 					</div>
 
-					<div class="f-shop-head-right">
+					<div class="f-shop-head-right ds-toolbar-right">
+						<?php woocommerce_catalog_ordering(); ?>
 						<div class="f-grid-switcher" role="group" aria-label="<?php echo esc_attr( furniva_t( 'Product grid layout', 'Bố cục lưới sản phẩm' ) ); ?>">
-							<button type="button" class="f-grid-btn" data-cols="3" title="<?php echo esc_attr( furniva_t( '3 Columns View', 'Xem 3 cột' ) ); ?>" aria-label="3 columns">
-								<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-									<rect x="2" y="3" width="5.3" height="18" rx="1.2"></rect>
-									<rect x="9.3" y="3" width="5.3" height="18" rx="1.2"></rect>
-									<rect x="16.7" y="3" width="5.3" height="18" rx="1.2"></rect>
-								</svg>
+							<button type="button" class="f-grid-btn is-active" data-cols="3" title="<?php echo esc_attr( furniva_t( '3 Columns Grid', 'Lưới 3 cột' ) ); ?>" aria-label="3 columns">
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 							</button>
-							<button type="button" class="f-grid-btn is-active" data-cols="4" title="<?php echo esc_attr( furniva_t( '4 Columns View', 'Xem 4 cột' ) ); ?>" aria-label="4 columns">
-								<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-									<rect x="2" y="3" width="3.7" height="18" rx="0.8"></rect>
-									<rect x="7.7" y="3" width="3.7" height="18" rx="0.8"></rect>
-									<rect x="13.4" y="3" width="3.7" height="18" rx="0.8"></rect>
-									<rect x="19" y="3" width="3.7" height="18" rx="0.8"></rect>
-								</svg>
+							<button type="button" class="f-grid-btn" data-cols="2" title="<?php echo esc_attr( furniva_t( '2 Columns Spacious', 'Lưới 2 cột rộng' ) ); ?>" aria-label="2 columns">
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="7" height="16" rx="1.2"/><rect x="14" y="4" width="7" height="16" rx="1.2"/></svg>
 							</button>
 						</div>
-						<?php woocommerce_catalog_ordering(); ?>
 					</div>
-				</div>
-
-				<div class="f-active-filters-bar" id="furniva-active-filters" style="display:none">
-					<span class="f-active-label"><?php echo esc_html( furniva_t( 'Active:', 'Đang lọc:' ) ); ?></span>
-					<div class="f-active-tags-list"></div>
-					<button type="button" class="f-clear-all-tag" id="furniva-clear-all-tags"><?php echo esc_html( furniva_t( 'Clear all', 'Xóa tất cả' ) ); ?></button>
 				</div>
 
 				<div id="furniva-shop-results">
 					<?php
 					if ( have_posts() ) {
-						echo '<ul class="f-products columns-4">';
+						echo '<ul class="f-products columns-3">';
 						while ( have_posts() ) {
 							the_post();
 							wc_get_template_part( 'content', 'product' );

@@ -566,7 +566,11 @@ jQuery(function ($) {
 			brand: [],
 			color: [],
 			size: [],
+			size_bucket: [],
 			material: [],
+			material_group: [],
+			room: [],
+			badge: [],
 			availability: []
 		};
 		f.language = furnivaData.language;
@@ -633,8 +637,13 @@ jQuery(function ($) {
 		if ((min !== "" && !isNaN(min)) || (max !== "" && !isNaN(max))) {
 			count++;
 			var currSym = (window.furnivaData && furnivaData.currencySymbol) || "₫";
+			var $pBox = $(".ds-price-box");
+			var minBound = Number($pBox.attr("data-min-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.min)) || 0;
+			var maxBound = Number($pBox.attr("data-max-bound")) || (window.furnivaData && furnivaData.priceBounds && Number(furnivaData.priceBounds.max)) || 0;
 			var fmtPrice = function (v) { return Number(v).toLocaleString("vi-VN") + " " + currSym; };
-			var priceLabel = (min !== "" && !isNaN(min) ? fmtPrice(min) : "0 " + currSym) + " – " + (max !== "" && !isNaN(max) ? fmtPrice(max) : "∞");
+			var dispMin = (min !== "" && !isNaN(min)) ? fmtPrice(min) : fmtPrice(minBound);
+			var dispMax = (max !== "" && !isNaN(max)) ? fmtPrice(max) : (maxBound > 0 ? fmtPrice(maxBound) : "∞");
+			var priceLabel = dispMin + " – " + dispMax;
 			tags.push('<button type="button" class="f-active-tag" data-filter-type="price">' +
 				'<span class="f-active-tag-group">' + escapeHtml(furnivaData.strings.priceLabel) + ':</span> ' +
 				'<span class="f-active-tag-val">' + escapeHtml(priceLabel) + '</span>' +
@@ -656,7 +665,7 @@ jQuery(function ($) {
 
 		if (count > 0) {
 			$list.html(tags.join(""));
-			$bar.show();
+			$bar.css("display", "inline-flex");
 			$("#furniva-filter-badge").text(count).show();
 		} else {
 			$list.empty();
@@ -665,22 +674,136 @@ jQuery(function ($) {
 		}
 	}
 
+	function syncSwatchSelectedNote() {
+		var $note = $("#ds-swatch-selected-note");
+		if (!$note.length) return;
+		var names = [];
+		$('#furniva-filter-form input[name="color"]:checked').each(function () {
+			var nm = $(this).data("name");
+			if (nm) names.push(nm);
+		});
+		if (names.length) {
+			$note.text(names.join(", ")).prop("hidden", false);
+		} else {
+			$note.text("").prop("hidden", true);
+		}
+	}
+
+	function syncCategoryPillsFromSidebar() {
+		var $pills = $(".ds-cat-pill[data-ds-cat-pill]");
+		if (!$pills.length) return;
+		var checked = [];
+		$('#furniva-filter-form input[name="category"]:checked').each(function () {
+			checked.push(String($(this).val()));
+		});
+		$pills.removeClass("is-active").removeAttr("aria-current");
+		if (checked.length === 0 && !baseCat) {
+			$pills.filter('[data-ds-cat-pill=""]').addClass("is-active").attr("aria-current", "page");
+		} else if (checked.length === 1) {
+			$pills.filter('[data-ds-cat-pill="' + checked[0] + '"]').addClass("is-active").attr("aria-current", "page");
+		} else if (checked.length === 0 && baseCat) {
+			$pills.filter('[data-ds-cat-pill="' + baseCat + '"]').addClass("is-active").attr("aria-current", "page");
+		}
+	}
+
+	function syncPriceRangeUI(fromInputs) {
+		var $box = $(".ds-price-box");
+		if (!$box.length) return;
+		var minBound = Number($box.attr("data-min-bound")) || 0;
+		var maxBound = Number($box.attr("data-max-bound")) || 5000000;
+		var $rMin = $("#f-price-range-min");
+		var $rMax = $("#f-price-range-max");
+		var $iMin = $("#f-price-min");
+		var $iMax = $("#f-price-max");
+		var vMin, vMax;
+
+		if (fromInputs) {
+			vMin = $iMin.val() !== "" && !isNaN($iMin.val()) ? Number($iMin.val()) : minBound;
+			vMax = $iMax.val() !== "" && !isNaN($iMax.val()) ? Number($iMax.val()) : maxBound;
+			vMin = Math.max(minBound, Math.min(maxBound, vMin));
+			vMax = Math.max(minBound, Math.min(maxBound, vMax));
+			if (vMin > vMax) { var tmp = vMin; vMin = vMax; vMax = tmp; }
+			$rMin.val(vMin);
+			$rMax.val(vMax);
+		} else {
+			vMin = Number($rMin.val());
+			vMax = Number($rMax.val());
+			if (vMin > vMax) {
+				var t = vMin; vMin = vMax; vMax = t;
+			}
+		}
+
+		var span = Math.max(1, maxBound - minBound);
+		var leftPct = ((vMin - minBound) / span) * 100;
+		var rightPct = ((vMax - minBound) / span) * 100;
+		$("#ds-price-range-fill").css({ left: leftPct + "%", width: Math.max(0, rightPct - leftPct) + "%" });
+
+		var currSym = (window.furnivaData && furnivaData.currencySymbol) || "₫";
+		$("#f-price-min-val").text(vMin.toLocaleString("vi-VN") + " " + currSym);
+		$("#f-price-max-val").text(vMax.toLocaleString("vi-VN") + " " + currSym);
+	}
+
 	function applyGridCols(cols) {
-		cols = (cols == "3") ? "3" : "4";
+		cols = (cols == "2") ? "2" : "3";
 		try { localStorage.setItem("furniva_grid_cols", cols); } catch (e) { }
 		$(".f-grid-btn").each(function () {
-			$(this).toggleClass("is-active", $(this).data("cols") == cols);
+			$(this).toggleClass("is-active", String($(this).data("cols")) === cols);
 		});
 		var $grid = $results.find("ul.f-products");
-		if (cols === "3") {
-			$grid.removeClass("columns-4").addClass("columns-3");
-		} else {
-			$grid.removeClass("columns-3").addClass("columns-4");
-		}
+		$grid.removeClass("columns-2 columns-3 columns-4").addClass("columns-" + cols);
 	}
 
 	$(document).on("click", ".f-grid-btn", function () {
 		applyGridCols($(this).data("cols"));
+	});
+
+	// Category pill bar AJAX selection (keeps SEO href for no-JS / middle-click)
+	$(document).on("click", ".ds-cat-pill[data-ds-cat-pill]", function (e) {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.which === 2) return;
+		if (!$("#furniva-filter-form").length) return;
+		var slug = String($(this).attr("data-ds-cat-pill") || "");
+		// If currently on a taxonomy archive and clicking "All" or another category, navigate cleanly to canonical URL
+		if (baseCat && slug !== baseCat) {
+			return;
+		}
+		e.preventDefault();
+		$('#furniva-filter-form input[name="category"]').prop("checked", false);
+		if (slug) {
+			$('#furniva-filter-form input[name="category"][value="' + slug + '"]').prop("checked", true);
+		}
+		syncCategoryPillsFromSidebar();
+		runFilter(false);
+	});
+
+	// Expand/collapse extra wood swatches
+	$(document).on("click", "#ds-swatch-toggle-more", function () {
+		var $btn = $(this);
+		var expanded = $btn.attr("aria-expanded") === "true";
+		$btn.attr("aria-expanded", expanded ? "false" : "true").text(expanded ? "+" : "−");
+		$("#ds-color-swatch-grid .is-extra-swatch").prop("hidden", expanded);
+	});
+
+	// Dual-thumb price range slider handlers
+	$(document).on("input", "#f-price-range-min, #f-price-range-max", function () {
+		var vMin = Number($("#f-price-range-min").val());
+		var vMax = Number($("#f-price-range-max").val());
+		if (vMin > vMax) {
+			if (this.id === "f-price-range-min") {
+				vMin = vMax;
+				$("#f-price-range-min").val(vMin);
+			} else {
+				vMax = vMin;
+				$("#f-price-range-max").val(vMax);
+			}
+		}
+		var $box = $(".ds-price-box");
+		var minBound = Number($box.attr("data-min-bound")) || 0;
+		var maxBound = Number($box.attr("data-max-bound")) || 5000000;
+		$("#f-price-min").val(vMin > minBound ? vMin : "");
+		$("#f-price-max").val(vMax < maxBound ? vMax : "");
+		syncPriceRangeUI(false);
+		clearTimeout(filterTimer);
+		filterTimer = setTimeout(function () { runFilter(false); }, 320);
 	});
 
 	function runFilter(append, skipHistory) {
@@ -695,13 +818,18 @@ jQuery(function ($) {
 		if (append) data.paged = currentPage;
 
 		updateActiveFilterTags();
+		syncSwatchSelectedNote();
+		syncCategoryPillsFromSidebar();
 		$results.addClass("is-busy").attr("aria-busy", "true");
 
-		var currentCols = "4";
-		try { currentCols = localStorage.getItem("furniva_grid_cols") || "4"; } catch (e) { }
+		var currentCols = "3";
+		try {
+			var storedCols = localStorage.getItem("furniva_grid_cols");
+			currentCols = (storedCols === "2") ? "2" : "3";
+		} catch (e) { }
 
-		var skCols = (currentCols == "3") ? "3" : "4";
-		var colClass = (skCols === "3") ? "columns-3" : "columns-4";
+		var skCols = currentCols;
+		var colClass = "columns-" + skCols;
 
 		if (!append) {
 			var skHtml = window.DeSpaceSkeleton
@@ -786,10 +914,7 @@ jQuery(function ($) {
 				currentPage = res.data.next - 1;
 				$results.append('<div class="f-load-more-wrap" style="text-align:center;padding:34px 0 8px"><button type="button" class="f-btn f-btn--ghost" id="furniva-load-more">' + furnivaData.strings.loadMore + '</button></div>');
 			}
-			$count.text(res.data.text);
-			if (res.data.range) {
-				$count.append(" · ").append($("<span style='opacity:.7'></span>").text(res.data.range));
-			}
+			$count.html("<strong>" + escapeHtml(String(res.data.found != null ? res.data.found : 0)) + "</strong> " + escapeHtml((furnivaData.language && furnivaData.language.indexOf("en") === 0) ? "products" : "sản phẩm"));
 
 			// preserve grid columns selection on dynamic content
 			applyGridCols(currentCols);
@@ -835,6 +960,7 @@ jQuery(function ($) {
 		var type = $(this).data("filter-type");
 		if (type === "price") {
 			$("#f-price-min, #f-price-max").val("");
+			syncPriceRangeUI(true);
 		} else if (type === "search") {
 			var qs = new URLSearchParams(window.location.search);
 			qs.delete("s");
@@ -862,8 +988,9 @@ jQuery(function ($) {
 		runFilter(false);
 	});
 	$(document).on("input", "#f-price-min, #f-price-max", function () {
+		syncPriceRangeUI(true);
 		clearTimeout(filterTimer);
-		filterTimer = setTimeout(function () { runFilter(false); }, 600);
+		filterTimer = setTimeout(function () { runFilter(false); }, 500);
 	});
 	$(document).on("submit", "#furniva-filter-form", function (e) {
 		e.preventDefault();
@@ -888,6 +1015,9 @@ jQuery(function ($) {
 			qs.has("s") || qs.has("q") || qs.has("on_sale") || qs.has("orderby");
 		$("#furniva-filter-form input[type=checkbox]").prop("checked", false);
 		$("#f-price-min, #f-price-max").val("");
+		syncPriceRangeUI(true);
+		syncSwatchSelectedNote();
+		syncCategoryPillsFromSidebar();
 		if ($orderbySelect.length) {
 			$orderbySelect.val("menu_order");
 		}
@@ -935,7 +1065,7 @@ jQuery(function ($) {
 			var qs = new URLSearchParams(window.location.search);
 			$("#furniva-filter-form input[type=checkbox]").prop("checked", false);
 			$("#f-price-min, #f-price-max").val("");
-			$.each(["category", "brand", "color", "size", "material", "availability"], function (i, key) {
+			$.each(["category", "brand", "color", "size", "size_bucket", "material", "material_group", "room", "badge", "availability"], function (i, key) {
 				var allowedSlugs = [];
 				qs.getAll(key).forEach(function (v) {
 					if (v) {
@@ -997,12 +1127,250 @@ jQuery(function ($) {
 
 	// initial load state
 	if ($("#furniva-filter-form").length) {
+		syncPriceRangeUI(true);
+		syncSwatchSelectedNote();
+		syncCategoryPillsFromSidebar();
 		updateActiveFilterTags();
 		try {
 			var savedCols = localStorage.getItem("furniva_grid_cols");
-			if (savedCols) applyGridCols(savedCols);
+			if (savedCols === "2" || savedCols === "3") {
+				applyGridCols(savedCols);
+			} else {
+				applyGridCols("3");
+			}
 		} catch (e) { }
 	}
+
+	/* ---------------------------------------------------------------- Native Editorial Quick View Modal */
+	var qvXhr = null, qvProduct = null, qvReturnFocus = null;
+	var $qvModal = $("#dsQuickViewModal");
+
+	function closeQuickView() {
+		if (!$qvModal.length) return;
+		$qvModal.removeClass("is-open").attr("aria-hidden", "true");
+		$("body").css("overflow", "");
+		setTimeout(function () {
+			if (!$qvModal.hasClass("is-open")) {
+				$qvModal.prop("hidden", true);
+			}
+		}, 240);
+		if (qvReturnFocus && typeof qvReturnFocus.focus === "function") {
+			qvReturnFocus.focus();
+		}
+		qvReturnFocus = null;
+	}
+
+	function renderQuickViewData(d) {
+		qvProduct = d;
+		var qvS = (furnivaData && furnivaData.strings && furnivaData.strings.qvStrings) || {};
+		$("#dsQvCat").text((d.category || "").toUpperCase());
+		$("#dsQvSku").text(d.sku || "");
+		$("#dsQvTitle").text(d.name || "");
+		$("#dsQvFullLink").attr("href", d.permalink || "#");
+
+		if (d.badge) {
+			$("#dsQvBadge").text(d.badge).prop("hidden", false);
+		} else {
+			$("#dsQvBadge").prop("hidden", true);
+		}
+
+		var imgs = Array.isArray(d.images) && d.images.length ? d.images : [];
+		if (imgs.length) {
+			$("#dsQvMainImg").attr("src", imgs[0].full).attr("alt", imgs[0].alt || d.name || "");
+			var thumbsHtml = "";
+			if (imgs.length > 1) {
+				imgs.forEach(function (img, idx) {
+					thumbsHtml += '<button type="button" class="ds-qv-thumb' + (idx === 0 ? ' is-active' : '') + '" data-full="' + escapeHtml(img.full) + '" aria-label="Image ' + (idx + 1) + '"><img src="' + escapeHtml(img.thumb) + '" alt="" /></button>';
+				});
+			}
+			$("#dsQvThumbs").html(thumbsHtml);
+		}
+
+		if (d.review_count && Number(d.review_count) > 0) {
+			var stars = Math.round(Number(d.rating) || 0);
+			$("#dsQvStars").text("★".repeat(stars) + "☆".repeat(Math.max(0, 5 - stars)));
+			$("#dsQvReviewCount").text("(" + d.review_count + " " + (qvS.reviews || "đánh giá") + ")");
+			$("#dsQvRating").prop("hidden", false);
+		} else {
+			$("#dsQvRating").prop("hidden", true);
+		}
+
+		$("#dsQvPriceWrap").html(d.price_html || "");
+		if (d.excerpt) {
+			$("#dsQvExcerpt").text(d.excerpt).prop("hidden", false);
+		} else {
+			$("#dsQvExcerpt").prop("hidden", true);
+		}
+
+		var specsHtml = "";
+		if (d.colors && d.colors.length) {
+			specsHtml += '<div class="ds-qv-spec"><small>' + escapeHtml(qvS.color || "Màu sắc") + '</small><strong>' + escapeHtml(d.colors.join(", ")) + '</strong></div>';
+		}
+		if (d.dimensions) {
+			specsHtml += '<div class="ds-qv-spec"><small>' + escapeHtml(qvS.dimensions || "Kích thước") + '</small><strong>' + escapeHtml(d.dimensions) + '</strong></div>';
+		}
+		if (d.material) {
+			specsHtml += '<div class="ds-qv-spec"><small>' + escapeHtml(qvS.material || "Chất liệu") + '</small><strong>' + escapeHtml(d.material) + '</strong></div>';
+		}
+		if (d.room) {
+			specsHtml += '<div class="ds-qv-spec"><small>' + escapeHtml(qvS.room || "Không gian") + '</small><strong>' + escapeHtml(d.room) + '</strong></div>';
+		}
+		$("#dsQvSpecs").html(specsHtml).prop("hidden", !specsHtml);
+
+		$("#dsQvQtyInput").val(1).attr("max", d.max_qty || 99);
+		var $addBtn = $("#dsQvAddBtn");
+		if (d.in_stock && d.is_simple) {
+			$addBtn.prop("disabled", false).data("product-id", d.id);
+			$("#dsQvAddLabel").text(qvS.addToCart || "Thêm vào giỏ hàng");
+		} else if (!d.in_stock) {
+			$addBtn.prop("disabled", true);
+			$("#dsQvAddLabel").text(qvS.outOfStock || "Hết hàng");
+		} else {
+			$addBtn.prop("disabled", false).data("product-id", 0).data("redirect", d.permalink);
+			$("#dsQvAddLabel").text((furnivaData.language && furnivaData.language.indexOf("en") === 0) ? "Select Options" : "Chọn tùy chọn");
+		}
+
+		var $btn3d = $("#dsQv3dBtn");
+		if (d.has_3d && d.glb_url) {
+			$btn3d.prop("hidden", false).attr({
+				"data-product-id": d.id,
+				"data-product-name": d.name,
+				"data-product-price": d.price_text || "",
+				"data-product-regular-price": d.regular_text || "",
+				"data-product-raw-price": d.raw_price || "",
+				"data-product-image": imgs.length ? imgs[0].full : "",
+				"data-product-dimensions": d.dimensions || "",
+				"data-has-3d": "yes",
+				"data-ar-enabled": d.ar_enabled ? "yes" : "no",
+				"data-glb-url": d.glb_url,
+				"data-usdz-url": d.usdz_url || "",
+				"data-initial-tab": "3d"
+			});
+		} else {
+			$btn3d.prop("hidden", true);
+		}
+
+		$("#dsQvLoading").prop("hidden", true);
+		$("#dsQvBody").prop("hidden", false);
+	}
+
+	$(document).on("click", ".ds-open-quickview", function (e) {
+		e.preventDefault();
+		if (!$qvModal.length) return;
+		var pid = $(this).attr("data-product-id") || $(this).attr("data-product_id");
+		if (!pid) return;
+		qvReturnFocus = this;
+
+		$("#dsQvBody").prop("hidden", true);
+		$("#dsQvLoading").prop("hidden", false);
+		$qvModal.prop("hidden", false);
+		$("body").css("overflow", "hidden");
+		requestAnimationFrame(function () {
+			$qvModal.addClass("is-open").attr("aria-hidden", "false");
+		});
+
+		if (qvXhr && qvXhr.readyState !== 4) qvXhr.abort();
+		qvXhr = $.post(furnivaData.ajaxUrl, {
+			action: "despace_quick_view",
+			nonce: furnivaData.nonce,
+			product_id: pid,
+			language: furnivaData.language
+		}).done(function (res) {
+			if (res && res.success && res.data) {
+				renderQuickViewData(res.data);
+			} else {
+				closeQuickView();
+				toast((furnivaData.strings && furnivaData.strings.qvStrings && furnivaData.strings.qvStrings.loadError) || "Không thể tải sản phẩm.");
+			}
+		}).fail(function (xhr, status) {
+			if (status === "abort") return;
+			closeQuickView();
+			toast(furnivaData.strings.connectionError || "Lỗi kết nối.");
+		});
+	});
+
+	$(document).on("click", "[data-ds-qv-close]", function () {
+		closeQuickView();
+	});
+
+	$(document).on("keydown", function (e) {
+		if (e.key === "Escape" && $qvModal.hasClass("is-open")) {
+			closeQuickView();
+		}
+	});
+
+	$(document).on("click", ".ds-qv-thumb", function () {
+		var full = $(this).attr("data-full");
+		if (full) {
+			$("#dsQvMainImg").attr("src", full);
+			$(".ds-qv-thumb").removeClass("is-active");
+			$(this).addClass("is-active");
+		}
+	});
+
+	$(document).on("click", ".ds-qv-qty-btn", function () {
+		var delta = parseInt($(this).attr("data-ds-qv-qty"), 10) || 0;
+		var $inp = $("#dsQvQtyInput");
+		var cur = parseInt($inp.val(), 10) || 1;
+		var max = parseInt($inp.attr("max"), 10) || 99;
+		$inp.val(Math.max(1, Math.min(max, cur + delta)));
+	});
+
+	$(document).on("click", "#dsQvAddBtn", function () {
+		var $btn = $(this);
+		var redir = $btn.data("redirect");
+		if (redir) {
+			window.location.href = redir;
+			return;
+		}
+		var pid = $btn.data("product-id");
+		if (!pid) return;
+		var qty = Math.max(1, parseInt($("#dsQvQtyInput").val(), 10) || 1);
+		var qvS = (furnivaData && furnivaData.strings && furnivaData.strings.qvStrings) || {};
+		$btn.prop("disabled", true);
+		$("#dsQvAddLabel").text(qvS.adding || "Đang thêm…");
+
+		var wcAjax = (window.wc_add_to_cart_params && window.wc_add_to_cart_params.wc_ajax_url)
+			? window.wc_add_to_cart_params.wc_ajax_url.replace("%%endpoint%%", "add_to_cart")
+			: "/?wc-ajax=add_to_cart";
+
+		$.post(wcAjax, { product_id: pid, quantity: qty }).done(function (res) {
+			if (res && res.error && res.product_url) {
+				window.location.href = res.product_url;
+				return;
+			}
+			$("#dsQvAddLabel").text(qvS.added || "Đã thêm vào giỏ ✓");
+			if (res && res.fragments) {
+				$.each(res.fragments, function (key, value) {
+					$(key).replaceWith(value);
+				});
+			}
+			$(document.body).trigger("added_to_cart", [res && res.fragments, res && res.cart_hash, $btn]);
+			$(document.body).trigger("wc_fragment_refresh");
+			setTimeout(function () {
+				$btn.prop("disabled", false);
+				$("#dsQvAddLabel").text(qvS.addToCart || "Thêm vào giỏ hàng");
+				closeQuickView();
+			}, 650);
+		}).fail(function () {
+			$btn.prop("disabled", false);
+			$("#dsQvAddLabel").text(qvS.addToCart || "Thêm vào giỏ hàng");
+			toast(furnivaData.strings.couldNotAdd || "Không thể thêm sản phẩm.");
+		});
+	});
+
+	$(document).on("click", "#dsQv3dBtn", function () {
+		var attrs = {};
+		$.each(this.attributes, function () {
+			if (this.name.indexOf("data-") === 0) attrs[this.name] = this.value;
+		});
+		closeQuickView();
+		var $trigger = $('<button type="button" class="ax-open-3d-btn" style="display:none"></button>').attr(attrs).appendTo("body");
+		setTimeout(function () {
+			$trigger.trigger("click");
+			setTimeout(function () { $trigger.remove(); }, 500);
+		}, 180);
+	});
 
 	/* ---------------------------------------------------------------- filter toggle (mobile off-canvas) */
 	function openFilterDrawer() {

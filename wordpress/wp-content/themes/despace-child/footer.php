@@ -348,8 +348,9 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 </div>
 
 <?php
-// Global 3D Product & Real AR Interactive Studio Modal
+// Global 3D Product & Real AR Interactive Studio Modal + Editorial Quick View Modal
 get_template_part( 'template-parts/modal-room-visualizer' );
+get_template_part( 'template-parts/modal-quick-view' );
 ?>
 
 <?php wp_footer(); ?>

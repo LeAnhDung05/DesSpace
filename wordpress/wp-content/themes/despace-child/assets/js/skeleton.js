@@ -704,7 +704,8 @@
 				link.classList.contains("add_to_wishlist") ||
 				link.classList.contains("f-cart-btn") ||
 				link.classList.contains("f-copy-coupon") ||
-				link.classList.contains("ax-open-3d-btn")
+				link.classList.contains("ax-open-3d-btn") ||
+				(link.classList.contains("ds-cat-pill") && document.getElementById("furniva-filter-form"))
 			) {
 				return;
 			}
