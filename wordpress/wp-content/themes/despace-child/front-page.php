@@ -75,27 +75,21 @@ $room_sets = array(
 		'key'          => 'entryway',
 		'label'        => array('Entryway & Living', 'Sảnh & Phòng khách'),
 		'cover'        => 'shoe-racks-storage',
-		'custom_image' => get_stylesheet_directory_uri() . '/assets/images/room-entryway.jpg',
-		'skus'         => array('AXG-STR-001', 'AXG-STR-016', 'AXG-STR-010', 'AXG-STR-040'),
-		'positions'    => array(array(16.5, 67.5), array(39.0, 65.1), array(59.5, 53.6), array(82.5, 68.0)),
+		'skus'         => array('AXG-STR-010', 'AXG-STR-001', 'AXG-STR-016', 'AXG-STR-040'),
 		'categories'   => array('shoe-racks-storage', 'chest-of-drawers-sideboards'),
 	),
 	array(
 		'key'          => 'bedroom',
 		'label'        => array('Bedroom', 'Phòng ngủ'),
 		'cover'        => 'wardrobes',
-		'custom_image' => get_stylesheet_directory_uri() . '/assets/images/room-bedroom.jpg',
-		'skus'         => array('AXG-STR-024', 'AXG-STR-037', 'AXG-STR-040', 'AXG-STR-020'),
-		'positions'    => array(array(16.5, 53.9), array(39.5, 66.4), array(63.0, 71.6), array(85.5, 53.6)),
+		'skus'         => array('AXG-STR-020', 'AXG-STR-024', 'AXG-STR-037', 'AXG-STR-040'),
 		'categories'   => array('wardrobes', 'chest-of-drawers-sideboards'),
 	),
 	array(
 		'key'          => 'study',
 		'label'        => array('Study & Kitchen', 'Phòng làm việc & Bếp'),
 		'cover'        => 'bookshelves',
-		'custom_image' => get_stylesheet_directory_uri() . '/assets/images/room-office.jpg',
 		'skus'         => array('AXG-STR-030', 'AXG-STR-029', 'AXG-STR-034', 'AXG-STR-036'),
-		'positions'    => array(array(16.5, 54.2), array(38.0, 53.6), array(59.5, 55.3), array(83.0, 66.5)),
 		'categories'   => array('bookshelves', 'kitchen-cabinets'),
 	),
 );
@@ -458,43 +452,74 @@ $hero_products = array(
 						<?php endforeach; ?>
 					</div>
 					<div class="fv-lookbook__arrows" aria-label="<?php echo esc_attr(despace_t('Browse rooms', 'Duyệt không gian')); ?>">
-						<button type="button" data-fv-look-step="-1" aria-label="<?php echo esc_attr(despace_t('Previous room', 'Không gian trước')); ?>">‹</button>
-						<button type="button" data-fv-look-step="1" aria-label="<?php echo esc_attr(despace_t('Next room', 'Không gian tiếp theo')); ?>">›</button>
+						<button type="button" data-fv-look-step="-1" aria-label="<?php echo esc_attr(despace_t('Previous room', 'Không gian trước')); ?>">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+						</button>
+						<button type="button" data-fv-look-step="1" aria-label="<?php echo esc_attr(despace_t('Next room', 'Không gian tiếp theo')); ?>">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+						</button>
 					</div>
 				</div>
 			</div>
 			<?php
-			$fallback_positions = array(array(29, 48), array(54, 62), array(77, 48), array(72, 75));
 			foreach ($room_sets as $room_index => $room_set) :
 				$room_term = $home_category_by_slug[$room_set['cover']] ?? null;
 				$room_link = $room_term ? despace_url(get_term_link($room_term)) : $shop_url;
+				$panel_products = array_slice($room_set['products'], 0, 4);
 			?>
 				<div class="fv-lookbook__panel" id="fv-look-panel-<?php echo esc_attr($room_set['key']); ?>" role="tabpanel" aria-labelledby="fv-look-tab-<?php echo esc_attr($room_set['key']); ?>" data-fv-look-panel <?php echo 0 === $room_index ? '' : 'hidden'; ?> tabindex="0">
-					<div class="fv-look-stage">
-						<img src="<?php echo esc_url($room_set['image']); ?>" alt="<?php echo esc_attr(sprintf(despace_t('%s furniture collection', 'Bộ sưu tập nội thất %s'), despace_t($room_set['label'][0], $room_set['label'][1]))); ?>" loading="lazy" />
-						<?php foreach (array_slice($room_set['products'], 0, 4) as $product_index => $room_product) :
-							$position = $room_set['positions'][$product_index] ?? ($fallback_positions[$product_index] ?? array(50, 50));
-							$popover_id = 'fv-look-popover-' . $room_set['key'] . '-' . $product_index;
-							$product_image = $room_product->get_image_id() ? despace_get_verified_image_url( (int) $room_product->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) : $room_set['image'];
+					<div class="fv-look-stage fv-look-mosaic">
+						<?php foreach ($panel_products as $product_index => $room_product) :
+							$num_label = str_pad((string) ($product_index + 1), 2, '0', STR_PAD_LEFT);
+							$tile_sizes = array('large', 'full', 'woocommerce_single');
+							$tile_img = $room_product->get_image_id() ? despace_get_verified_image_url((int) $room_product->get_image_id(), $tile_sizes) : $room_set['image'];
+							$product_permalink = despace_url(get_permalink($room_product->get_id()));
+							$short_title = $room_product->get_name();
+							$short_title_parts = explode(' - ', $short_title, 2);
+							$tile_caption = $short_title_parts[0];
 						?>
-							<button class="fv-look-spot" type="button" style="left:<?php echo esc_attr($position[0]); ?>%;top:<?php echo esc_attr($position[1]); ?>%" data-fv-look-spot aria-label="<?php echo esc_attr($room_product->get_name()); ?>" aria-controls="<?php echo esc_attr($popover_id); ?>" aria-pressed="false"><span aria-hidden="true"></span></button>
-							<aside class="fv-look-popover" id="<?php echo esc_attr($popover_id); ?>" style="left:<?php echo esc_attr($position[0]); ?>%;top:<?php echo esc_attr($position[1]); ?>%" data-fv-look-popover hidden>
-								<img src="<?php echo esc_url($product_image); ?>" alt="" loading="lazy" />
-								<div><strong><?php echo esc_html($room_product->get_name()); ?></strong><span><?php echo wp_kses_post($room_product->get_price_html()); ?></span><a href="<?php echo esc_url(despace_url(get_permalink($room_product->get_id()))); ?>"><?php echo esc_html(despace_t('View product', 'Xem sản phẩm')); ?> <span aria-hidden="true">→</span></a></div>
-							</aside>
+							<a class="fv-look-tile fv-look-tile--<?php echo esc_attr((string) ($product_index + 1)); ?>"
+								href="<?php echo esc_url($product_permalink); ?>"
+								data-fv-look-index="<?php echo esc_attr((string) $product_index); ?>"
+								aria-label="<?php echo esc_attr($num_label . ' · ' . $room_product->get_name()); ?>">
+								<img src="<?php echo esc_url($tile_img); ?>" alt="<?php echo esc_attr($room_product->get_name()); ?>" loading="lazy" decoding="async" />
+								<span class="fv-look-tile__scrim" aria-hidden="true"></span>
+								<span class="fv-look-tile__pin" aria-hidden="true">
+									<span class="fv-look-tile__num"><?php echo esc_html($num_label); ?></span>
+									<span class="fv-look-tile__cap"><?php echo esc_html($tile_caption); ?></span>
+								</span>
+							</a>
 						<?php endforeach; ?>
 					</div>
 					<div class="fv-lookbook__detail">
-						<span class="fv-lookbook__room-name"><?php echo esc_html(despace_t($room_set['label'][0], $room_set['label'][1])); ?></span>
+						<div class="fv-lookbook__detail-head">
+							<span class="fv-lookbook__room-name"><?php echo esc_html(despace_t($room_set['label'][0], $room_set['label'][1])); ?></span>
+							<span class="fv-lookbook__room-count"><?php echo esc_html(sprintf(despace_t('%d curated pieces', '%d thiết kế hài hòa'), count($panel_products))); ?></span>
+						</div>
 						<div class="fv-lookbook__items">
-							<?php foreach (array_slice($room_set['products'], 0, 4) as $room_product) : ?>
-								<a class="fv-look-item" href="<?php echo esc_url(despace_url(get_permalink($room_product->get_id()))); ?>">
-									<?php echo '<img src="' . esc_url( despace_get_verified_image_url( (int) $room_product->get_image_id(), array( 'woocommerce_single', 'large', 'full' ) ) ) . '" alt="" loading="lazy" />'; ?>
-									<span><strong><?php echo esc_html($room_product->get_name()); ?></strong><small><?php echo wp_kses_post($room_product->get_price_html()); ?></small></span><span aria-hidden="true">↗</span>
+							<?php foreach ($panel_products as $product_index => $room_product) :
+								$num_label = str_pad((string) ($product_index + 1), 2, '0', STR_PAD_LEFT);
+								$card_img = $room_product->get_image_id() ? despace_get_verified_image_url((int) $room_product->get_image_id(), array('woocommerce_single', 'large', 'full')) : $room_set['image'];
+							?>
+								<a class="fv-look-item"
+									href="<?php echo esc_url(despace_url(get_permalink($room_product->get_id()))); ?>"
+									data-fv-look-index="<?php echo esc_attr((string) $product_index); ?>">
+									<span class="fv-look-item__thumb">
+										<img src="<?php echo esc_url($card_img); ?>" alt="" loading="lazy" decoding="async" />
+										<span class="fv-look-item__num" aria-hidden="true"><?php echo esc_html($num_label); ?></span>
+									</span>
+									<span class="fv-look-item__meta">
+										<strong><?php echo esc_html($room_product->get_name()); ?></strong>
+										<small><?php echo wp_kses_post($room_product->get_price_html()); ?></small>
+									</span>
+									<span class="fv-look-item__arrow" aria-hidden="true">↗</span>
 								</a>
 							<?php endforeach; ?>
 						</div>
-						<div class="fv-lookbook__total"><span><?php echo esc_html(despace_t('Explore this room', 'Khám phá không gian')); ?></span><a class="fv-text-link" href="<?php echo esc_url($room_link); ?>"><?php echo esc_html(despace_t('See all', 'Xem tất cả')); ?> →</a></div>
+						<div class="fv-lookbook__total">
+							<span><?php echo esc_html(despace_t('Explore full collection', 'Khám phá trọn bộ sưu tập')); ?></span>
+							<a class="fv-text-link" href="<?php echo esc_url($room_link); ?>"><?php echo esc_html(despace_t('See all', 'Xem tất cả')); ?> <span aria-hidden="true">→</span></a>
+						</div>
 					</div>
 				</div>
 			<?php endforeach; ?>

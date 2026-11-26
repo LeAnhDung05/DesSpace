@@ -248,8 +248,21 @@ jQuery(function ($) {
 			$(this).prop("hidden", !active);
 			if (!active) $(this).find("[data-fv-look-spot]").attr("aria-pressed", "false");
 			if (!active) $(this).find("[data-fv-look-popover]").prop("hidden", true);
+			if (!active) $(this).find("[data-fv-look-index]").removeClass("is-highlighted");
 		});
 	}
+
+	$(document).on("mouseenter focusin", "[data-fv-look-panel] [data-fv-look-index]", function () {
+		var $el = $(this),
+			$panel = $el.closest("[data-fv-look-panel]"),
+			idx = $el.attr("data-fv-look-index");
+		$panel.find("[data-fv-look-index]").removeClass("is-highlighted");
+		$panel.find('[data-fv-look-index="' + idx + '"]').addClass("is-highlighted");
+	});
+
+	$(document).on("mouseleave focusout", "[data-fv-look-panel] [data-fv-look-index]", function () {
+		$(this).closest("[data-fv-look-panel]").find("[data-fv-look-index]").removeClass("is-highlighted");
+	});
 
 	$(document).on("click", "[data-fv-look-tab]", function () {
 		var $tab = $(this),

@@ -9962,28 +9962,36 @@ button.single_add_to_cart_button:active {
 }
 
 .ax-chat-link--zalo {
-	background: #2b1f17;
-	border-color: rgba(197, 160, 89, 0.35);
+	background: #0068ff !important;
+	border-color: rgba(255, 255, 255, 0.72) !important;
+	box-shadow: 0 6px 18px rgba(0, 104, 255, 0.28);
+	color: #ffffff;
 }
 
 .ax-chat-link--zalo:hover {
-	background: #3a291f;
-	border-color: #c5a059;
+	background: #0054d1 !important;
+	border-color: #ffffff !important;
+	box-shadow: 0 10px 24px rgba(0, 104, 255, 0.38);
+	color: #ffffff;
 }
 
 .ax-chat-link--facebook {
-	background: #2b1f17;
-	border-color: rgba(197, 160, 89, 0.35);
+	background: #1877f2 !important;
+	border-color: rgba(255, 255, 255, 0.72) !important;
+	box-shadow: 0 6px 18px rgba(24, 119, 242, 0.28);
+	color: #ffffff;
 }
 
 .ax-chat-link--facebook:hover {
-	background: #3a291f;
-	border-color: #c5a059;
+	background: #0e63d6 !important;
+	border-color: #ffffff !important;
+	box-shadow: 0 10px 24px rgba(24, 119, 242, 0.38);
+	color: #ffffff;
 }
 
 .ax-chat-link svg {
-	width: 26px;
-	height: 26px;
+	width: 100%;
+	height: 100%;
 	display: block;
 }
 

@@ -274,10 +274,12 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 		<?php else : ?>
 		<button type="button" class="ax-chat-link ax-chat-link--zalo is-unconfigured" data-despace-unconfigured-channel="Zalo" aria-label="<?php echo esc_attr( despace_t( 'Zalo (Project simulation — URL not configured)', 'Zalo DeSpace (Mô phỏng đồ án — chưa cấu hình liên kết)' ) ); ?>" title="<?php echo esc_attr( despace_t( 'Zalo (Not configured)', 'Zalo DeSpace (Chưa cấu hình URL)' ) ); ?>">
 		<?php endif; ?>
-			<svg viewBox="0 0 48 48" width="24" height="24" fill="none" aria-hidden="true">
-				<rect width="48" height="48" rx="14" fill="#2d2017"/>
-				<path d="M11 26.5C11 20.15 16.37 15 23 15C29.63 15 35 20.15 35 26.5C35 32.85 29.63 38 23 38C20.85 38 18.83 37.46 17.07 36.51L11.5 38L13.13 33.15C11.79 31.25 11 28.98 11 26.5Z" fill="#c5a059"/>
-				<path fill="#2d2017" d="M19.49 24.272v-.45h1.347v6.322h-.77a.576.576 0 0 1-.577-.573v.001a3.27 3.27 0 0 1-1.938.632a3.284 3.284 0 0 1-3.284-3.282a3.284 3.284 0 0 1 3.284-3.282a3.27 3.27 0 0 1 1.937.632zM13.919 21.79v.205c0 .382-.051.694-.3 1.06l-.03.034a8 8 0 0 0-.242.285L9.024 28.8h4.895v.768a.576.576 0 0 1-.577.576H7v-.362c0-.444.11-.642.25-.848L11.858 23.23H7.192V21.79h6.727zm8.551 8.355a.48.48 0 0 1-.48-.48v-7.875h1.442v8.355h-1.442zM27.693 23.6c1.826 0 3.307 1.481 3.307 3.304c0 1.826-1.48 3.306-3.307 3.306c-1.826 0-3.306-1.48-3.306-3.306c0-1.824 1.48-3.304 3.306-3.304zm-10.141 5.253c1.068 0 1.933-.865 1.933-1.931c0-1.065-.865-1.93-1.933-1.93s-1.932.865-1.932 1.93c0 1.067.865 1.931 1.932 1.931zm10.141-.003c1.074 0 1.945-.87 1.945-1.945c0-1.073-.871-1.944-1.945-1.944c-1.075 0-1.945.871-1.945 1.944c0 1.075.87 1.945 1.945 1.945z"/>
+			<svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+				<circle cx="24" cy="24" r="24" fill="#0068FF"/>
+				<path d="M8.5 23.8C8.5 17.5 15.4 12.5 24 12.5C32.6 12.5 39.5 17.5 39.5 23.8C39.5 30.1 32.6 35.1 24 35.1C21.5 35.1 19.1 34.7 16.9 33.9L10.2 36.6L12.2 31.0C9.9 29.0 8.5 26.5 8.5 23.8Z" fill="#FFFFFF"/>
+				<g transform="translate(5.0, -0.9)">
+					<path fill="#0068FF" d="M21.49 23.02v-.45h1.347v6.322h-.77a.576.576 0 0 1-.577-.573v.001a3.27 3.27 0 0 1-1.938.632a3.284 3.284 0 0 1-3.284-3.282a3.284 3.284 0 0 1 3.284-3.282a3.27 3.27 0 0 1 1.937.632zM15.919 20.54v.205c0 .382-.051.694-.3 1.06l-.03.034a8 8 0 0 0-.242.285L11.024 27.55h4.895v.768a.576.576 0 0 1-.577.576H9v-.362c0-.444.11-.642.25-.848l4.608-5.704H9.192V20.54h6.727zm8.551 8.355a.48.48 0 0 1-.48-.48V20.54h1.442v8.355h-1.442zm5.223-6.545c1.826 0 3.307 1.481 3.307 3.304c0 1.826-1.48 3.306-3.307 3.306c-1.826 0-3.306-1.48-3.306-3.306c0-1.824 1.48-3.304 3.306-3.304zm-10.141 5.253c1.068 0 1.933-.865 1.933-1.931c0-1.065-.865-1.93-1.933-1.93s-1.932.865-1.932 1.93c0 1.067.865 1.931 1.932 1.931zm10.141-.003c1.074 0 1.945-.87 1.945-1.945c0-1.073-.871-1.944-1.945-1.944c-1.075 0-1.945.871-1.945 1.944c0 1.075.87 1.945 1.945 1.945z"/>
+				</g>
 			</svg>
 		<?php echo ! empty( $contact_info['zalo_url'] ) ? '</a>' : '</button>'; ?>
 
@@ -286,9 +288,9 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 		<?php else : ?>
 		<button type="button" class="ax-chat-link ax-chat-link--facebook is-unconfigured" data-despace-unconfigured-channel="Facebook" aria-label="<?php echo esc_attr( despace_t( 'Facebook (Project simulation — URL not configured)', 'Facebook DeSpace (Mô phỏng đồ án — chưa cấu hình liên kết)' ) ); ?>" title="<?php echo esc_attr( despace_t( 'Facebook (Not configured)', 'Facebook DeSpace (Chưa cấu hình URL)' ) ); ?>">
 		<?php endif; ?>
-			<svg viewBox="0 0 48 48" width="24" height="24" fill="none" aria-hidden="true">
-				<circle cx="24" cy="24" r="23" fill="#2d2017"/>
-				<path d="M29.5 25.1l.8-5.3h-5.1v-3.4c0-1.5.7-2.9 3.1-2.9h2.4V9c-.4-.1-1.9-.3-3.7-.3-3.8 0-6.3 2.3-6.3 6.5v3.6h-4.7v5.3h4.7v12.8c.9.1 1.9.2 2.9.2s2-.1 2.9-.2V25.1h4.1z" fill="#c5a059"/>
+			<svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+				<circle cx="24" cy="24" r="24" fill="#1877F2"/>
+				<path d="M29.8 25.3l.8-5.3h-5.1v-3.4c0-1.5.7-2.9 3.1-2.9h2.4V9.2c-.4-.1-1.9-.3-3.7-.3-3.8 0-6.3 2.3-6.3 6.5V20h-4.7v5.3H21v12.8c.9.1 1.9.2 2.9.2s2-.1 2.9-.2V25.3h3z" fill="#FFFFFF"/>
 			</svg>
 		<?php echo ! empty( $facebook_url ) ? '</a>' : '</button>'; ?>
 	</div>
