@@ -1181,25 +1181,34 @@ class RestApiModule {
 		$items     = array();
 
 		$lookup_table = $wpdb->prefix . 'wc_order_product_lookup';
+		$stats_table  = $wpdb->prefix . 'wc_order_stats';
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $lookup_table ) ) ) === $lookup_table ) {
-			$where = array( '1=1' );
-			$vals  = array();
+			$has_stats_table = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $stats_table ) ) ) === $stats_table );
+			$where           = array( '1=1' );
+			$vals            = array();
+			if ( $has_stats_table ) {
+				// Enforce identical valid-revenue contract as DashboardMetricsController:
+				// ONLY count processing and completed orders (exclude on-hold, pending, cancelled, refunded, failed).
+				$where[] = "os.status IN ('wc-processing', 'wc-completed')";
+			}
 			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date_from ) ) {
-				$where[] = 'date_created >= %s';
+				$where[] = 'opl.date_created >= %s';
 				$vals[]  = $date_from . ' 00:00:00';
 			}
 			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date_to ) ) {
-				$where[] = 'date_created <= %s';
+				$where[] = 'opl.date_created <= %s';
 				$vals[]  = $date_to . ' 23:59:59';
 			}
-			$vals[] = $limit;
-			$sql    = "SELECT product_id, SUM(product_qty) AS units_sold, SUM(product_net_revenue) AS net_revenue
-				FROM {$lookup_table}
+			$vals[]   = $limit;
+			$join_sql = $has_stats_table ? "INNER JOIN {$stats_table} AS os ON opl.order_id = os.order_id" : '';
+			$sql      = "SELECT opl.product_id, SUM(opl.product_qty) AS units_sold, SUM(opl.product_net_revenue) AS net_revenue
+				FROM {$lookup_table} AS opl
+				{$join_sql}
 				WHERE " . implode( ' AND ', $where ) . '
-				GROUP BY product_id
+				GROUP BY opl.product_id
 				ORDER BY units_sold DESC, net_revenue DESC
 				LIMIT %d';
-			$rows = $wpdb->get_results( $wpdb->prepare( $sql, $vals ), ARRAY_A );
+			$rows     = $wpdb->get_results( $wpdb->prepare( $sql, $vals ), ARRAY_A );
 			foreach ( (array) $rows as $row ) {
 				$pid  = absint( $row['product_id'] ?? 0 );
 				$prod = ( $pid && function_exists( 'wc_get_product' ) ) ? wc_get_product( $pid ) : null;

@@ -8,10 +8,10 @@
  * Author URI:        https://github.com/LeAnhDung05/DesSpace
  * Text Domain:       despace-core
  * Domain Path:       /languages
- * Requires at least: 6.0
- * Requires PHP:      7.4
- * WC requires at least: 7.0
- * WC tested up to:   9.0
+ * Requires at least: 6.4
+ * Requires PHP:      8.1
+ * WC requires at least: 8.0
+ * WC tested up to:   11.1.2
  *
  * @package DeSpace
  */

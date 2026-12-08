@@ -18,6 +18,7 @@ jobs:
       - name: Run Standalone PHP Unit Test Suites
         run: |
           php tests/test-rbac-matrix.php
+          php tests/test-dashboard-matrix.php
           php tests/test-inventory-matrix.php
           php tests/test-desktop-3d-sync.php
           for f in tests/test-*-unit.php; do php "$f"; done

@@ -811,14 +811,12 @@ class Desktop3DSyncModule {
 			array( '%s' )
 		);
 
-		// 2. Update WooCommerce product postmeta
+		// 2. Update WooCommerce product postmeta (clean single writes; also register Media attachment ID for local GLB files)
 		update_post_meta( $product_id, '_despace_model_glb', $glb_url );
 		update_post_meta( $product_id, '_despace_glb_url', $glb_url );
-		update_post_meta( $product_id, '_despace_model_glb', $glb_url );
 		update_post_meta( $product_id, '_glb_file', $glb_url );
 		update_post_meta( $product_id, '_ar_glb_url', $glb_url );
 		if ( $usdz_url ) {
-			update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
 			update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
 			update_post_meta( $product_id, '_usdz_file', $usdz_url );
 			update_post_meta( $product_id, '_ar_usdz_url', $usdz_url );
@@ -826,9 +824,41 @@ class Desktop3DSyncModule {
 		update_post_meta( $product_id, '_ar_enabled', 'yes' );
 		update_post_meta( $product_id, '_despace_enable_ar', 'yes' );
 		update_post_meta( $product_id, '_despace_3d_status', 'published' );
-		update_post_meta( $product_id, '_despace_3d_status', 'published' );
 		update_post_meta( $product_id, '_despace_3d_sync_status', 'completed' );
 		update_post_meta( $product_id, '_has_3d_model', 'yes' );
+
+		// Ensure canonical _despace_glb_attachment_id is linked so M5 Reports & Media Library stay in sync.
+		if ( $glb_url && function_exists( 'wp_upload_dir' ) && function_exists( 'wp_insert_attachment' ) ) {
+			$existing_att_id = absint( get_post_meta( $product_id, '_despace_glb_attachment_id', true ) );
+			$upload_dir      = wp_upload_dir();
+			$baseurl         = (string) ( $upload_dir['baseurl'] ?? '' );
+			$basedir         = (string) ( $upload_dir['basedir'] ?? '' );
+			if ( '' !== $baseurl && '' !== $basedir && 0 === strpos( $glb_url, $baseurl ) ) {
+				$rel_path  = ltrim( substr( $glb_url, strlen( $baseurl ) ), '/' );
+				$disk_path = $basedir . '/' . $rel_path;
+				if ( file_exists( $disk_path ) ) {
+					$current_att_url = $existing_att_id > 0 && function_exists( 'wp_get_attachment_url' )
+						? (string) wp_get_attachment_url( $existing_att_id )
+						: '';
+					if ( $existing_att_id <= 0 || $current_att_url !== $glb_url ) {
+						$att_id = (int) wp_insert_attachment(
+							array(
+								'guid'           => esc_url_raw( $glb_url ),
+								'post_mime_type' => 'model/gltf-binary',
+								'post_title'     => sanitize_text_field( $sku . ' 3D Model (.glb)' ),
+								'post_content'   => '',
+								'post_status'    => 'inherit',
+							),
+							$disk_path,
+							$product_id
+						);
+						if ( $att_id > 0 ) {
+							update_post_meta( $product_id, '_despace_glb_attachment_id', $att_id );
+						}
+					}
+				}
+			}
+		}
 
 		// 3. Update or Insert into wp_despace_product_3d_models
 		$dims   = json_decode( $job['dimensions_json'] ?? '{}', true );

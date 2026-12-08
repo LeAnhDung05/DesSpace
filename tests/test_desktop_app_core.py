@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DeSpace 3D Studio Desktop Core Test Suite (TC-PY01 - TC-PY10).
+DeSpace 3D Studio Desktop Core Test Suite (TC-PY01 - TC-PY19).
 
 Validates:
 1. ReconstructionEngine: GLB format validity, vertex/index buffer, PBR material embedding.
@@ -32,11 +32,11 @@ from desktop_app.core.local_server import DesktopLocalServer
 from desktop_app.core.excel_processor import ExcelProcessor
 
 print("=" * 72)
-print("  DeSpace 3D Studio Desktop — Core Engine Test Suite (TC-PY01 - TC-PY10) ")
+print("  DeSpace 3D Studio Desktop — Core Engine Test Suite (TC-PY01 - TC-PY19) ")
 print("=" * 72)
 
 passed = 0
-total = 18
+total = 19
 
 def check(name: str, condition: bool):
     global passed
@@ -347,6 +347,40 @@ with tempfile.TemporaryDirectory(prefix="despace_tc18_") as tc18_dir:
 check(
     "TC-PY18: Door-only cabinets/wardrobes (003/005/019/021) have 0 phantom drawers; Vault (023) keeps 1 inner drawer",
     tc18_ok
+)
+
+# TC-PY19: Cloud AI calibrated GLB extracts exact scaled mesh & texture for matching iOS USDZ
+with tempfile.TemporaryDirectory(prefix="despace_tc19_") as tc19_dir:
+    tc19_eng = ReconstructionEngine(output_dir=tc19_dir)
+    # Build a 1x1x1 unit cube GLB, calibrate it to 1.2m x 0.4m x 0.8m, then extract for USDZ
+    p_u, n_u, uv_u, idx_u = [], [], [], []
+    tc19_eng._add_box(p_u, n_u, uv_u, idx_u, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0))
+    tex_u = tc19_eng._synthesize_pbr_texture({}, "Cloud Test", "cabinet")
+    raw_unit_glb = tc19_eng._pack_glb(p_u, n_u, uv_u, idx_u, tex_u, "UnitMesh")
+    cal_glb, _, _ = tc19_eng._calibrate_glb_scale(raw_unit_glb, 1.2, 0.4, 0.8)
+    extracted = tc19_eng._extract_mesh_from_glb(cal_glb)
+    tc19_ok = False
+    if extracted is not None:
+        e_pos, e_norm, e_uv, e_idx, e_tex = extracted
+        xs = e_pos[0::3]
+        ys = e_pos[1::3]
+        zs = e_pos[2::3]
+        w_span = max(xs) - min(xs)
+        h_span = max(ys) - min(ys)
+        d_span = max(zs) - min(zs)
+        y_min = min(ys)
+        usdz_cal = tc19_eng._pack_usdz(e_pos, e_norm, e_uv, e_idx, e_tex or tex_u, "CLOUD-CAL")
+        tc19_ok = (
+            abs(w_span - 1.2) < 1e-3
+            and abs(h_span - 0.8) < 1e-3
+            and abs(d_span - 0.4) < 1e-3
+            and abs(y_min) < 1e-3
+            and usdz_cal[:4] == b"PK\x03\x04"
+            and e_tex is not None
+        )
+check(
+    "TC-PY19: Cloud AI calibrated GLB extracts exact scaled bounds (Y=0) & texture for matching USDZ",
+    tc19_ok
 )
 
 pct = round((passed / total) * 100, 1) if total else 0.0

@@ -285,7 +285,7 @@ class ConciergeService {
 		$wc_items = wc_get_products(
 			array(
 				'status' => 'publish',
-				'limit'  => 60,
+				'limit'  => -1,
 			)
 		);
 

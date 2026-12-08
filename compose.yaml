@@ -60,6 +60,7 @@ services:
       - ./wordpress/wp-content/plugins/despace-core:/var/www/html/wp-content/plugins/despace-core
       - ./wordpress/wp-content/themes/despace-child:/var/www/html/wp-content/themes/despace-child
       - ./wordpress/wp-content/uploads:/var/www/html/wp-content/uploads
+      - ./database:/var/www/database:ro
 
   wpcli:
     image: wordpress:cli-php8.3
@@ -81,6 +82,7 @@ services:
       - ./wordpress/wp-content/plugins/despace-core:/var/www/html/wp-content/plugins/despace-core
       - ./wordpress/wp-content/themes/despace-child:/var/www/html/wp-content/themes/despace-child
       - ./wordpress/wp-content/uploads:/var/www/html/wp-content/uploads
+      - ./database:/var/www/database:ro
     entrypoint: ["wp"]
 
 volumes:

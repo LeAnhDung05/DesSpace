@@ -133,8 +133,6 @@ function despace_save_registration_fields( $customer_id ) {
 
 	// Set initial membership level & audit info
 	update_user_meta( $customer_id, 'despace_membership_tier', 'Silver Privilege' );
-	update_user_meta( $customer_id, 'despace_membership_tier', 'Silver Privilege' );
-	update_user_meta( $customer_id, 'despace_registered_via', 'web_luxury_register' );
 	update_user_meta( $customer_id, 'despace_registered_via', 'web_luxury_register' );
 }
 add_action( 'woocommerce_created_customer', 'despace_save_registration_fields', 10, 1 );
@@ -272,7 +270,7 @@ function despace_render_auth_modal() {
 			<h3 class="ax-auth-gate-title" id="axAuthGateTitle"><?php echo esc_html( despace_t( 'Sign In to Unlock Full Features', 'Vui Lòng Đăng Nhập Để Tiếp Tục' ) ); ?></h3>
 			
 			<p class="ax-auth-gate-desc" id="axAuthGateDesc">
-				<?php echo esc_html( despace_t( 'To add items to your cart, save favorites, or proceed to checkout, please sign in or register an DeSpace account.', 'Để thêm sản phẩm vào giỏ hàng, lưu danh sách yêu thích và tiến hành thanh toán, quý khách vui lòng đăng nhập hoặc gia nhập hội viên DeSpace.' ) ); ?>
+				<?php echo esc_html( despace_t( 'To add items to your cart, save favorites, or proceed to checkout, please sign in or register a DeSpace account.', 'Để thêm sản phẩm vào giỏ hàng, lưu danh sách yêu thích và tiến hành thanh toán, quý khách vui lòng đăng nhập hoặc gia nhập hội viên DeSpace.' ) ); ?>
 			</p>
 
 			<div class="ax-auth-gate-perk">

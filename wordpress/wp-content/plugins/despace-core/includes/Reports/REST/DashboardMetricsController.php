@@ -273,9 +273,13 @@ class DashboardMetricsController {
 				$image_url = wc_placeholder_img_src();
 			}
 
-			// Check for 3D model attachment ID.
+			// Check for 3D model via canonical attachment ID or published GLB URL meta (supports Desktop 3D Studio sync).
 			$glb_attachment_id = (int) get_post_meta( $product_id, '_despace_glb_attachment_id', true );
-			$has_3d            = $glb_attachment_id > 0;
+			$meta_model_glb    = get_post_meta( $product_id, '_despace_model_glb', true );
+			$meta_glb_url      = get_post_meta( $product_id, '_despace_glb_url', true );
+			$has_3d            = $glb_attachment_id > 0
+				|| ( is_string( $meta_model_glb ) && '' !== trim( $meta_model_glb ) )
+				|| ( is_string( $meta_glb_url ) && '' !== trim( $meta_glb_url ) );
 
 			$enriched[] = array(
 				'product_id'              => $product_id,
@@ -294,7 +298,7 @@ class DashboardMetricsController {
 	}
 
 	/**
-	 * Count published products with a valid 3D model (_despace_glb_attachment_id).
+	 * Count published products with a valid 3D model (attachment ID or published GLB URL meta).
 	 *
 	 * @return int
 	 */
@@ -309,16 +313,27 @@ class DashboardMetricsController {
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'meta_query'     => array(
+				'relation' => 'OR',
 				array(
 					'key'     => '_despace_glb_attachment_id',
 					'value'   => 0,
 					'compare' => '>',
 					'type'    => 'NUMERIC',
 				),
+				array(
+					'key'     => '_despace_model_glb',
+					'value'   => '',
+					'compare' => '!=',
+				),
+				array(
+					'key'     => '_despace_glb_url',
+					'value'   => '',
+					'compare' => '!=',
+				),
 			),
 		) );
 
-		return is_array( $ids ) ? count( $ids ) : 0;
+		return is_array( $ids ) ? count( array_unique( $ids ) ) : 0;
 	}
 
 	/**
