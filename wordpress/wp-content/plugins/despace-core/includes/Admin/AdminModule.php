@@ -15,7 +15,10 @@ defined( 'ABSPATH' ) || exit;
 class AdminModule {
 
 	public static function init(): void {
-		// Registered and coordinated via despace-store-admin and DeSpace Core.
+		// Load contact inquiries, showroom settings, and policy page sync handlers.
+		if ( function_exists( 'add_action' ) && file_exists( __DIR__ . '/contact-inquiries.php' ) ) {
+			require_once __DIR__ . '/contact-inquiries.php';
+		}
 	}
 
 	public static function get_status(): array {

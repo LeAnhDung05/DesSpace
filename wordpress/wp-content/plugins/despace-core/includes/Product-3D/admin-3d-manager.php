@@ -5,7 +5,7 @@
  * Provides a unified admin interface for managing 3D models (GLB, glTF, USDZ),
  * AR configurations, physical dimensions, and status across the entire product catalog.
  *
- * @package DeSpace_Child
+ * @package DeSpace\Product3D
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,13 +51,21 @@ function despace_enqueue_3d_admin_assets( $hook ) {
 	}
 
 	wp_enqueue_media();
-	wp_enqueue_script(
-		'google-model-viewer',
-		get_stylesheet_directory_uri() . '/assets/vendor/model-viewer/model-viewer.min.js',
-		array(),
-		'3.5.0',
-		true
-	);
+	$mv_url = '';
+	if ( defined( 'DESPACE_CORE_PATH' ) && defined( 'DESPACE_CORE_URL' ) && file_exists( DESPACE_CORE_PATH . 'assets/vendor/model-viewer/model-viewer.min.js' ) ) {
+		$mv_url = DESPACE_CORE_URL . 'assets/vendor/model-viewer/model-viewer.min.js';
+	} elseif ( file_exists( get_stylesheet_directory() . '/assets/vendor/model-viewer/model-viewer.min.js' ) ) {
+		$mv_url = get_stylesheet_directory_uri() . '/assets/vendor/model-viewer/model-viewer.min.js';
+	}
+	if ( '' !== $mv_url ) {
+		wp_enqueue_script(
+			'google-model-viewer',
+			$mv_url,
+			array(),
+			'3.5.0',
+			true
+		);
+	}
 	add_filter( 'script_loader_tag', function( $tag, $handle, $src ) {
 		if ( 'google-model-viewer' === $handle ) {
 			return '<script type="module" src="' . esc_url( $src ) . '"></script>';
@@ -190,17 +198,24 @@ function despace_ajax_save_product_3d() {
 
 	// Update Post Meta (WooCommerce Cache)
 	update_post_meta( $product_id, '_despace_model_glb', $glb_url );
-	update_post_meta( $product_id, '_despace_model_glb', $glb_url );
-	update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
+	update_post_meta( $product_id, '_despace_glb_url', $glb_url );
 	update_post_meta( $product_id, '_despace_model_usdz', $usdz_url );
 	update_post_meta( $product_id, '_ar_enabled', $ar_enabled ? 'yes' : 'no' );
-	update_post_meta( $product_id, '_despace_3d_status', $model_status );
+	update_post_meta( $product_id, '_despace_enable_ar', $ar_enabled ? 'yes' : 'no' );
 	update_post_meta( $product_id, '_despace_3d_status', $model_status );
 	update_post_meta( $product_id, '_despace_3d_version', $version );
-	update_post_meta( $product_id, '_despace_3d_version', $version );
-	if ( $width > 0 ) update_post_meta( $product_id, '_length', $width );
-	if ( $depth > 0 ) update_post_meta( $product_id, '_width', $depth );
-	if ( $height > 0 ) update_post_meta( $product_id, '_height', $height );
+	if ( $width > 0 ) {
+		update_post_meta( $product_id, '_length', $width );
+		update_post_meta( $product_id, 'despace_dim_width', $width );
+	}
+	if ( $depth > 0 ) {
+		update_post_meta( $product_id, '_width', $depth );
+		update_post_meta( $product_id, 'despace_dim_depth', $depth );
+	}
+	if ( $height > 0 ) {
+		update_post_meta( $product_id, '_height', $height );
+		update_post_meta( $product_id, 'despace_dim_height', $height );
+	}
 
 	// Update Custom Table
 	$existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE product_id = %d", $product_id ) );

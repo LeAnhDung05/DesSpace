@@ -2,7 +2,7 @@
 /**
  * DeSpace Studio — 3D Model & AI Render Pipeline
  *
- * @package DeSpace_Child
+ * @package DeSpace\Product3D
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,7 +42,7 @@ function despace_render_3d_metabox_html( $post ) {
 		return;
 	}
 
-	wp_nonce_field( 'despace_save_3d_meta', 'despace_3d_nonce' );
+	wp_nonce_field( 'despace_save_3d_ai_meta', 'despace_3d_ai_nonce' );
 	
 	$glb_url   = get_post_meta( $post->ID, '_despace_model_glb', true )
 		?: get_post_meta( $post->ID, '_glb_file', true )
@@ -67,9 +67,20 @@ function despace_render_3d_metabox_html( $post ) {
 	
 	$model_status = get_post_meta( $post->ID, '_despace_3d_status', true ) ?: ( ! empty( $glb_url ) ? 'published' : 'draft' );
 	
-	$width  = get_post_meta( $post->ID, '_width', true );
-	$depth  = get_post_meta( $post->ID, '_length', true );
+	// Follow DeSpace / WooCommerce dimension convention consistently across Desktop Sync, Admin 3D Manager, Quick View & Concierge:
+	// _length = Width (Chiều rộng mặt ngang), _width = Depth (Chiều sâu), _height = Height (Chiều cao).
+	$width  = get_post_meta( $post->ID, '_length', true );
+	if ( '' === $width ) {
+		$width = get_post_meta( $post->ID, 'despace_dim_width', true );
+	}
+	$depth  = get_post_meta( $post->ID, '_width', true );
+	if ( '' === $depth ) {
+		$depth = get_post_meta( $post->ID, 'despace_dim_depth', true );
+	}
 	$height = get_post_meta( $post->ID, '_height', true );
+	if ( '' === $height ) {
+		$height = get_post_meta( $post->ID, 'despace_dim_height', true );
+	}
 
 	$full_glb = ( $glb_url && strpos( $glb_url, 'http' ) !== 0 ) ? home_url( '/' . ltrim( $glb_url, '/' ) ) : $glb_url;
 	?>
@@ -202,7 +213,10 @@ add_action( 'save_post_product', function( $post_id ) {
 	if ( ! current_user_can( 'edit_products' ) ) {
 		return;
 	}
-	if ( ! isset( $_POST['despace_3d_nonce'] ) || ! wp_verify_nonce( $_POST['despace_3d_nonce'], 'despace_save_3d_meta' ) ) {
+	if ( ! isset( $_POST['despace_3d_ai_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['despace_3d_ai_nonce'] ) ), 'despace_save_3d_ai_meta' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 		return;
 	}
 
@@ -231,13 +245,19 @@ add_action( 'save_post_product', function( $post_id ) {
 	}
 
 	if ( isset( $_POST['despace_dim_width'] ) && '' !== $_POST['despace_dim_width'] ) {
-		update_post_meta( $post_id, '_width', wc_clean( $_POST['despace_dim_width'] ) );
+		$clean_w = wc_clean( wp_unslash( $_POST['despace_dim_width'] ) );
+		update_post_meta( $post_id, '_length', $clean_w );
+		update_post_meta( $post_id, 'despace_dim_width', $clean_w );
 	}
 	if ( isset( $_POST['despace_dim_depth'] ) && '' !== $_POST['despace_dim_depth'] ) {
-		update_post_meta( $post_id, '_length', wc_clean( $_POST['despace_dim_depth'] ) );
+		$clean_d = wc_clean( wp_unslash( $_POST['despace_dim_depth'] ) );
+		update_post_meta( $post_id, '_width', $clean_d );
+		update_post_meta( $post_id, 'despace_dim_depth', $clean_d );
 	}
 	if ( isset( $_POST['despace_dim_height'] ) && '' !== $_POST['despace_dim_height'] ) {
-		update_post_meta( $post_id, '_height', wc_clean( $_POST['despace_dim_height'] ) );
+		$clean_h = wc_clean( wp_unslash( $_POST['despace_dim_height'] ) );
+		update_post_meta( $post_id, '_height', $clean_h );
+		update_post_meta( $post_id, 'despace_dim_height', $clean_h );
 	}
 
 	if ( isset( $_POST['despace_fal_api_key'] ) && current_user_can( 'manage_options' ) ) {
@@ -471,7 +491,8 @@ add_action( 'wp_ajax_despace_generate_3d_model', function() {
 	}
 
 	$local_glb_url = wp_get_attachment_url( $attach_id );
-	update_post_meta( $product_id, '_despace_model_glb', esc_url_raw( $local_glb_url ) );
+	update_post_meta( $product_id, '_despace_glb_attachment_id', (int) $attach_id );
+	update_post_meta( $product_id, '_despace_glb_url', esc_url_raw( $local_glb_url ) );
 	update_post_meta( $product_id, '_despace_model_glb', esc_url_raw( $local_glb_url ) );
 	update_post_meta( $product_id, '_despace_3d_status', 'ai_glb_ready' );
 
@@ -491,9 +512,13 @@ function despace_get_product_3d_data( $product_id ) {
 	$glb_url  = '';
 	$usdz_url = '';
 
-	// 1. First priority: Check centralized wp_despace_product_3d_models
+	// 1. First priority: Check centralized wp_despace_product_3d_models (memoized table check)
+	static $has_3d_table = null;
 	$target_table = $wpdb->prefix . 'despace_product_3d_models';
-	if ( $wpdb->get_var( "SHOW TABLES LIKE '$target_table'" ) === $target_table ) {
+	if ( null === $has_3d_table ) {
+		$has_3d_table = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $target_table ) ) ) === $target_table );
+	}
+	if ( $has_3d_table ) {
 		$db_model = $wpdb->get_row( $wpdb->prepare( "SELECT glb_url, usdz_url, ar_enabled, model_status FROM $target_table WHERE product_id = %d LIMIT 1", $product_id ) );
 		if ( $db_model && $db_model->model_status === 'published' && ! empty( $db_model->glb_url ) ) {
 			$glb_url  = $db_model->glb_url;

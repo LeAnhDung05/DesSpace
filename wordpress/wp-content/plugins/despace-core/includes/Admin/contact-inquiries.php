@@ -5,9 +5,38 @@
  * Implements configurable contact settings, server-side validation,
  * nonce verification, honeypot spam protection, rate limiting,
  * safe email dispatch, and inquiry logging.
+ *
+ * @package DeSpace\Admin
  */
 
-if ( ! defined( 'ABSPATH' ) ) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! function_exists( 'despace_core_t' ) ) {
+	/**
+	 * Theme-independent bilingual helper (delegates to despace_t when active).
+	 *
+	 * @param string $en English text.
+	 * @param string $vi Vietnamese text.
+	 * @return string
+	 */
+	function despace_core_t( $en, $vi ) {
+		return function_exists( 'despace_t' ) ? despace_t( $en, $vi ) : $vi;
+	}
+}
+
+if ( ! function_exists( 'despace_core_url' ) ) {
+	/**
+	 * Theme-independent URL helper (delegates to despace_url when active).
+	 *
+	 * @param string $path Relative path.
+	 * @return string
+	 */
+	function despace_core_url( $path ) {
+		return function_exists( 'despace_url' ) ? despace_url( $path ) : home_url( $path );
+	}
+}
 
 /**
  * Get verified contact & showroom information with fallback defaults.
@@ -44,7 +73,7 @@ function despace_ajax_contact_submit() {
 	$nonce = $_POST['nonce'] ?? '';
 	if ( ! wp_verify_nonce( $nonce, 'despace_contact_nonce' ) ) {
 		wp_send_json_error( array(
-			'message' => despace_t( 'Your session has expired. Please refresh the page and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.' ),
+			'message' => despace_core_t( 'Your session has expired. Please refresh the page and try again.', 'Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.' ),
 		), 403 );
 	}
 
@@ -53,7 +82,7 @@ function despace_ajax_contact_submit() {
 		// Bot detected: respond with generic success silently
 		wp_send_json_success( array(
 			'status'  => 'silent',
-			'message' => despace_t( 'Your inquiry has been received.', 'Yêu cầu của bạn đã được ghi nhận.' ),
+			'message' => despace_core_t( 'Your inquiry has been received.', 'Yêu cầu của bạn đã được ghi nhận.' ),
 		) );
 	}
 
@@ -62,7 +91,7 @@ function despace_ajax_contact_submit() {
 	$rate_limit_key = 'despace_contact_rl_' . md5( $ip );
 	if ( get_transient( $rate_limit_key ) ) {
 		wp_send_json_error( array(
-			'message' => despace_t( 'You submitted an inquiry recently. Please wait a moment before sending another.', 'Bạn vừa gửi yêu cầu gần đây. Vui lòng đợi 1 phút trước khi gửi lại.' ),
+			'message' => despace_core_t( 'You submitted an inquiry recently. Please wait a moment before sending another.', 'Bạn vừa gửi yêu cầu gần đây. Vui lòng đợi 1 phút trước khi gửi lại.' ),
 		), 429 );
 	}
 
@@ -78,20 +107,20 @@ function despace_ajax_contact_submit() {
 	$errors = array();
 
 	if ( mb_strlen( trim( $name ) ) < 2 ) {
-		$errors[] = despace_t( 'Please enter your full name (minimum 2 characters).', 'Vui lòng nhập họ và tên (tối thiểu 2 ký tự).' );
+		$errors[] = despace_core_t( 'Please enter your full name (minimum 2 characters).', 'Vui lòng nhập họ và tên (tối thiểu 2 ký tự).' );
 	}
 
 	$digits = preg_replace( '/\D/', '', $phone );
 	if ( strlen( $digits ) < 9 || strlen( $digits ) > 12 ) {
-		$errors[] = despace_t( 'Please enter a valid phone number (9 to 11 digits).', 'Vui lòng nhập số điện thoại hợp lệ (9 – 11 chữ số).' );
+		$errors[] = despace_core_t( 'Please enter a valid phone number (9 to 11 digits).', 'Vui lòng nhập số điện thoại hợp lệ (9 – 11 chữ số).' );
 	}
 
 	if ( ! empty( $_POST['contact_email'] ) && ! is_email( $email ) ) {
-		$errors[] = despace_t( 'Invalid email address format.', 'Địa chỉ email không đúng định dạng.' );
+		$errors[] = despace_core_t( 'Invalid email address format.', 'Địa chỉ email không đúng định dạng.' );
 	}
 
 	if ( mb_strlen( trim( $message ) ) < 3 ) {
-		$errors[] = despace_t( 'Please provide a message or details regarding your consultation request.', 'Vui lòng nhập lời nhắn hoặc ghi chú yêu cầu tư vấn.' );
+		$errors[] = despace_core_t( 'Please provide a message or details regarding your consultation request.', 'Vui lòng nhập lời nhắn hoặc ghi chú yêu cầu tư vấn.' );
 	}
 
 	if ( ! empty( $errors ) ) {
@@ -158,14 +187,14 @@ function despace_ajax_contact_submit() {
 	if ( $mail_sent ) {
 		wp_send_json_success( array(
 			'status'  => 'sent',
-			'message' => despace_t( 'Thank you! Your consultation request has been sent successfully. The DeSpace interior team will contact you within 24 working hours.', 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Đội ngũ thiết kế DeSpace sẽ liên hệ với bạn trong vòng 24 giờ làm việc.' ),
+			'message' => despace_core_t( 'Thank you! Your consultation request has been sent successfully. The DeSpace interior team will contact you within 24 working hours.', 'Cảm ơn bạn! Yêu cầu tư vấn đã được gửi thành công. Đội ngũ thiết kế DeSpace sẽ liên hệ với bạn trong vòng 24 giờ làm việc.' ),
 		) );
 	} else {
 		// Mail transport failed or not configured locally: inform customer clearly that inquiry is logged in the system
 		wp_send_json_success( array(
 			'status'  => 'recorded',
 			'message' => sprintf(
-				despace_t(
+				despace_core_t(
 					'Thank you! Your consultation request has been recorded in the DeSpace system. Our design specialist will reach out to you via phone/Zalo (%s) as soon as possible.',
 					'Cảm ơn bạn! Yêu cầu tư vấn của bạn đã được ghi nhận trên hệ thống DeSpace. Chuyên viên thiết kế sẽ chủ động liên hệ lại qua số điện thoại/Zalo (%s) trong thời gian sớm nhất.'
 				),
@@ -194,70 +223,72 @@ function despace_render_contact_form_html() {
 
 		<!-- Anti-spam Honeypot Trap (invisible to real human users) -->
 		<div style="position:absolute;left:-9999px;top:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
-			<label for="despace_hp"><?php echo esc_html( despace_t( 'Leave this field empty if you are human:', 'Bỏ trống trường này nếu bạn là người dùng thật:' ) ); ?></label>
+			<label for="despace_hp"><?php echo esc_html( despace_core_t( 'Leave this field empty if you are human:', 'Bỏ trống trường này nếu bạn là người dùng thật:' ) ); ?></label>
 			<input type="text" id="despace_hp" name="despace_hp" tabindex="-1" autocomplete="off" />
 		</div>
 
 		<div class="ds-form-row">
 			<label class="f-contact-field">
-				<span><?php echo esc_html( despace_t( 'Full name', 'Họ và tên' ) ); ?> <strong class="req" style="color:#BF5B50;">*</strong></span>
-				<input type="text" name="contact_name" id="contact_name" required placeholder="<?php echo esc_attr( despace_t( 'e.g., Alex Nguyen', 'Ví dụ: Nguyễn Văn A' ) ); ?>" autocomplete="name" />
+				<span><?php echo esc_html( despace_core_t( 'Full name', 'Họ và tên' ) ); ?> <strong class="req" style="color:#BF5B50;">*</strong></span>
+				<input type="text" name="contact_name" id="contact_name" required placeholder="<?php echo esc_attr( despace_core_t( 'e.g., Alex Nguyen', 'Ví dụ: Nguyễn Văn A' ) ); ?>" autocomplete="name" />
 			</label>
 			<label class="f-contact-field">
-				<span><?php echo esc_html( despace_t( 'Phone number', 'Số điện thoại' ) ); ?> <strong class="req" style="color:#BF5B50;">*</strong></span>
-				<input type="tel" name="contact_phone" id="contact_phone" required placeholder="<?php echo esc_attr( despace_t( 'Enter your contact phone number', 'Nhập số điện thoại liên hệ' ) ); ?>" autocomplete="tel" />
+				<span><?php echo esc_html( despace_core_t( 'Phone number', 'Số điện thoại' ) ); ?> <strong class="req" style="color:#BF5B50;">*</strong></span>
+				<input type="tel" name="contact_phone" id="contact_phone" required placeholder="<?php echo esc_attr( despace_core_t( 'Enter your contact phone number', 'Nhập số điện thoại liên hệ' ) ); ?>" autocomplete="tel" />
 			</label>
 		</div>
 
 		<div class="ds-form-row">
 			<label class="f-contact-field">
-				<span><?php echo esc_html( despace_t( 'Email for reply', 'Email nhận phản hồi' ) ); ?></span>
+				<span><?php echo esc_html( despace_core_t( 'Email for reply', 'Email nhận phản hồi' ) ); ?></span>
 				<input type="email" name="contact_email" id="contact_email" placeholder="example@domain.com" autocomplete="email" />
 			</label>
 			<label class="f-contact-field">
-				<span><?php echo esc_html( despace_t( 'Space type', 'Loại hình không gian' ) ); ?></span>
+				<span><?php echo esc_html( despace_core_t( 'Space type', 'Loại hình không gian' ) ); ?></span>
 				<select name="space_type" id="space_type" class="ds-select">
-					<option value=""><?php echo esc_html( despace_t( '-- Select space type --', '-- Chọn loại hình không gian --' ) ); ?></option>
-					<option value="Căn hộ chung cư"><?php echo esc_html( despace_t( 'Apartment', 'Căn hộ chung cư' ) ); ?></option>
-					<option value="Biệt thự / Liền kề"><?php echo esc_html( despace_t( 'Villa / Townhouse', 'Biệt thự / Liền kề' ) ); ?></option>
-					<option value="Nhà phố"><?php echo esc_html( despace_t( 'City house', 'Nhà phố' ) ); ?></option>
-					<option value="Showroom / Văn phòng"><?php echo esc_html( despace_t( 'Showroom / Office', 'Showroom / Văn phòng' ) ); ?></option>
-					<option value="Mua lẻ sản phẩm nội thất"><?php echo esc_html( despace_t( 'Individual furniture purchase', 'Mua lẻ sản phẩm nội thất' ) ); ?></option>
+					<option value=""><?php echo esc_html( despace_core_t( '-- Select space type --', '-- Chọn loại hình không gian --' ) ); ?></option>
+					<option value="Căn hộ chung cư"><?php echo esc_html( despace_core_t( 'Apartment', 'Căn hộ chung cư' ) ); ?></option>
+					<option value="Biệt thự / Liền kề"><?php echo esc_html( despace_core_t( 'Villa / Townhouse', 'Biệt thự / Liền kề' ) ); ?></option>
+					<option value="Nhà phố"><?php echo esc_html( despace_core_t( 'City house', 'Nhà phố' ) ); ?></option>
+					<option value="Showroom / Văn phòng"><?php echo esc_html( despace_core_t( 'Showroom / Office', 'Showroom / Văn phòng' ) ); ?></option>
+					<option value="Mua lẻ sản phẩm nội thất"><?php echo esc_html( despace_core_t( 'Individual furniture purchase', 'Mua lẻ sản phẩm nội thất' ) ); ?></option>
 				</select>
 			</label>
 		</div>
 
 		<div class="ds-form-row">
 			<label class="f-contact-field">
-				<span><?php echo esc_html( despace_t( 'Requested service', 'Dịch vụ mong muốn' ) ); ?></span>
+				<span><?php echo esc_html( despace_core_t( 'Requested service', 'Dịch vụ mong muốn' ) ); ?></span>
 				<select name="service_type" id="service_type" class="ds-select">
-					<option value="Trải nghiệm Showroom & 3D/AR"><?php echo esc_html( despace_t( 'Showroom & 3D/AR Experience', 'Trải nghiệm Showroom & 3D/AR' ) ); ?></option>
-					<option value="Khảo sát & đo đạc tại nhà"><?php echo esc_html( despace_t( 'On-site space measurement', 'Khảo sát & đo đạc tại nhà' ) ); ?></option>
-					<option value="Đóng đồ theo kích thước thiết kế riêng"><?php echo esc_html( despace_t( 'Custom-sized furniture', 'Đóng đồ theo kích thước thiết kế riêng' ) ); ?></option>
-					<option value="Thiết kế & thi công nội thất trọn gói"><?php echo esc_html( despace_t( 'Full interior design & fit-out', 'Thiết kế & thi công nội thất trọn gói' ) ); ?></option>
+					<option value="Trải nghiệm Showroom & 3D/AR"><?php echo esc_html( despace_core_t( 'Showroom & 3D/AR Experience', 'Trải nghiệm Showroom & 3D/AR' ) ); ?></option>
+					<option value="Khảo sát & đo đạc tại nhà"><?php echo esc_html( despace_core_t( 'On-site space measurement', 'Khảo sát & đo đạc tại nhà' ) ); ?></option>
+					<option value="Đóng đồ theo kích thước thiết kế riêng"><?php echo esc_html( despace_core_t( 'Custom-sized furniture', 'Đóng đồ theo kích thước thiết kế riêng' ) ); ?></option>
+					<option value="Thiết kế & thi công nội thất trọn gói"><?php echo esc_html( despace_core_t( 'Full interior design & fit-out', 'Thiết kế & thi công nội thất trọn gói' ) ); ?></option>
 				</select>
 			</label>
 			<label class="f-contact-field">
-				<span><?php echo esc_html( despace_t( 'Preferred visit time', 'Thời gian dự kiến ghé thăm' ) ); ?></span>
-				<input type="text" name="visit_time" id="visit_time" placeholder="<?php echo esc_attr( despace_t( 'e.g., This Saturday, 10:00 AM', 'Ví dụ: Thứ 7 tuần này, 10:00 sáng' ) ); ?>" />
+				<span><?php echo esc_html( despace_core_t( 'Preferred visit time', 'Thời gian dự kiến ghé thăm' ) ); ?></span>
+				<input type="text" name="visit_time" id="visit_time" placeholder="<?php echo esc_attr( despace_core_t( 'e.g., This Saturday, 10:00 AM', 'Ví dụ: Thứ 7 tuần này, 10:00 sáng' ) ); ?>" />
 			</label>
 		</div>
 
 		<label class="f-contact-field">
-			<span><?php echo esc_html( despace_t( 'Message & detailed request', 'Lời nhắn & yêu cầu chi tiết' ) ); ?> <strong class="req" style="color:#BF5B50;">*</strong></span>
-			<textarea name="contact_message" id="contact_message" rows="4" required placeholder="<?php echo esc_attr( despace_t( 'Share your space needs, dimensions, or furniture pieces of interest...', 'Chia sẻ với chúng tôi về nhu cầu không gian sống, kích thước hoặc mẫu nội thất bạn quan tâm...' ) ); ?>"></textarea>
+			<span><?php echo esc_html( despace_core_t( 'Message & detailed request', 'Lời nhắn & yêu cầu chi tiết' ) ); ?> <strong class="req" style="color:#BF5B50;">*</strong></span>
+			<textarea name="contact_message" id="contact_message" rows="4" required placeholder="<?php echo esc_attr( despace_core_t( 'Share your space needs, dimensions, or furniture pieces of interest...', 'Chia sẻ với chúng tôi về nhu cầu không gian sống, kích thước hoặc mẫu nội thất bạn quan tâm...' ) ); ?>"></textarea>
 		</label>
 
 		<div id="despace-contact-status" class="ds-contact-status" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:12px 16px;border-radius:6px;font-size:13px;line-height:1.6;"></div>
 
 		<button class="f-btn f-btn--primary ds-submit-btn" type="submit" id="despace-contact-submit-btn">
-			<span class="btn-text"><?php echo esc_html( despace_t( 'Submit Consultation Request', 'Gửi Đăng Ký Tư Vấn Trực Tiếp' ) ); ?></span>
+			<span class="btn-text"><?php echo esc_html( despace_core_t( 'Submit Consultation Request', 'Gửi Đăng Ký Tư Vấn Trực Tiếp' ) ); ?></span>
 		</button>
 	</form>
 	<?php
 	return ob_get_clean();
 }
-add_shortcode( 'despace_contact_form', 'despace_render_contact_form_html' );
+if ( function_exists( 'add_shortcode' ) ) {
+	add_shortcode( 'despace_contact_form', 'despace_render_contact_form_html' );
+}
 
 /**
  * Register admin menu (standalone fallback when unified DeSpace Admin Cockpit is inactive).
@@ -676,25 +707,25 @@ function despace_render_checkout_policy_notice() {
 		return;
 	}
 	$rendered     = true;
-	$shipping_url = despace_url( '/chinh-sach-giao-hang/' );
-	$returns_url  = despace_url( '/chinh-sach-doi-tra-bao-hanh/' );
-	$privacy_url  = despace_url( '/chinh-sach-bao-mat/' );
-	$terms_url    = despace_url( '/dieu-khoan-mua-ban/' );
+	$shipping_url = despace_core_url( '/chinh-sach-giao-hang/' );
+	$returns_url  = despace_core_url( '/chinh-sach-doi-tra-bao-hanh/' );
+	$privacy_url  = despace_core_url( '/chinh-sach-bao-mat/' );
+	$terms_url    = despace_core_url( '/dieu-khoan-mua-ban/' );
 	?>
 	<div class="ds-checkout-policy-notice" style="margin: 20px 0; padding: 16px 20px; background: #faf7f2; border: 1px solid #e7e0d7; border-radius: 8px; font-size: 13px; color: #69645D; line-height: 1.65;">
 		<span style="display:block; font-weight: 600; color: #1c1917; margin-bottom: 6px; font-size: 13.5px;">
-			✦ <?php echo esc_html( despace_t( 'DeSpace Service Commitments & Customer Rights:', 'Cam kết dịch vụ & Quyền lợi khách hàng DeSpace:' ) ); ?>
+			✦ <?php echo esc_html( despace_core_t( 'DeSpace Service Commitments & Customer Rights:', 'Cam kết dịch vụ & Quyền lợi khách hàng DeSpace:' ) ); ?>
 		</span>
 		<span>
-			<?php echo esc_html( despace_t( 'Your purchase is protected by our', 'Đơn hàng được bảo hộ và hỗ trợ bởi' ) ); ?>
-			<a href="<?php echo esc_url( $shipping_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_t( 'Shipping & Installation Policy', 'Chính sách giao hàng & lắp đặt' ) ); ?></a>,
-			<a href="<?php echo esc_url( $returns_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_t( 'Returns & Warranty Policy', 'Chính sách đổi trả & bảo hành' ) ); ?></a>,
-			<a href="<?php echo esc_url( $privacy_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_t( 'Privacy Policy', 'Chính sách bảo mật' ) ); ?></a>,
-			<?php echo esc_html( despace_t( 'and', 'và' ) ); ?>
-			<a href="<?php echo esc_url( $terms_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_t( 'Terms of Service', 'Điều khoản mua bán' ) ); ?></a>.
+			<?php echo esc_html( despace_core_t( 'Your purchase is protected by our', 'Đơn hàng được bảo hộ và hỗ trợ bởi' ) ); ?>
+			<a href="<?php echo esc_url( $shipping_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_core_t( 'Shipping & Installation Policy', 'Chính sách giao hàng & lắp đặt' ) ); ?></a>,
+			<a href="<?php echo esc_url( $returns_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_core_t( 'Returns & Warranty Policy', 'Chính sách đổi trả & bảo hành' ) ); ?></a>,
+			<a href="<?php echo esc_url( $privacy_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_core_t( 'Privacy Policy', 'Chính sách bảo mật' ) ); ?></a>,
+			<?php echo esc_html( despace_core_t( 'and', 'và' ) ); ?>
+			<a href="<?php echo esc_url( $terms_url ); ?>" target="_blank" rel="noopener" style="color: #9A6745; text-decoration: underline; font-weight: 500;"><?php echo esc_html( despace_core_t( 'Terms of Service', 'Điều khoản mua bán' ) ); ?></a>.
 		</span>
 		<div style="margin-top: 8px; font-size: 12px; color: #8c827a; font-style: italic;">
-			<?php echo esc_html( despace_t( 'Note: Educational project simulation for DeSpace luxury furniture store.', 'Lưu ý: Nội dung quy chuẩn phục vụ đồ án học tập/thực nghiệm DeSpace.' ) ); ?>
+			<?php echo esc_html( despace_core_t( 'Note: Educational project simulation for DeSpace luxury furniture store.', 'Lưu ý: Nội dung quy chuẩn phục vụ đồ án học tập/thực nghiệm DeSpace.' ) ); ?>
 		</div>
 	</div>
 	<?php
