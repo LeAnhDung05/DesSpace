@@ -155,9 +155,15 @@ File 3D (`.glb`) là định dạng nhị phân phức tạp, tiềm ẩn nguy c
 
 ## 6. Kết Quả Kiểm Thử An Ninh & Trạng Thái Blocker
 
-Toàn bộ các tiêu chí an ninh đã được kiểm thử tự động qua 2 bộ test suite:
-1. [test-rbac-matrix.php](file:///c:/Users/Hadin/OneDrive/Tài%20liệu/GitHub/DesSpace/tests/test-rbac-matrix.php) (30/30 test case PASS)
-2. [test-dashboard-matrix.php](file:///c:/Users/Hadin/OneDrive/Tài%20liệu/GitHub/DesSpace/tests/test-dashboard-matrix.php) (20/20 test case PASS)
+Toàn bộ các tiêu chí an ninh đã được kiểm thử tự động qua các bộ test suite:
+1. [`tests/test-rbac-matrix.php`](../tests/test-rbac-matrix.php) (30/30 test case PASS — RBAC & REST permission callbacks)
+2. [`tests/test-dashboard-matrix.php`](../tests/test-dashboard-matrix.php) (20/20 test case PASS — Dashboard HPOS & capability gates)
+3. [`tests/test-m3-order-tracking-unit.php`](../tests/test-m3-order-tracking-unit.php) (28/28 test case PASS — IDOR Guard, HMAC rate-limiting, POST-only & `Cache-Control: no-store`)
+4. [`tests/test-desktop-3d-sync.php`](../tests/test-desktop-3d-sync.php) (13/13 PASS) & [`tests/test_desktop_app_core.py`](../tests/test_desktop_app_core.py) (`TC-PY17`: fail-closed `X-DeSpace-Desktop-Key` HMAC + CORS allowlist)
+
+Ngoài ra, các điểm tiếp xúc dữ liệu ngoài biên đã được gia cố bổ sung:
+- **Chống SSRF khi tải GLB từ Cloud AI** (`despace-core/includes/Product-3D/ai-3d-pipeline.php`): bắt buộc HTTPS, allowlist tên miền `fal.media` / `storage.googleapis.com`, `wp_safe_remote_get` với `reject_unsafe_urls => true` và giới hạn 50 MB.
+- **Cách ly công cụ phát triển cục bộ:** `dynamic-tunnel.php`, `despace-smtp.php` và `auto-seeder.php` khóa chặt chỉ chạy ở môi trường `local`/`development`, tuyệt đối không kích hoạt trên `production`.
 
 **Kết luận đánh giá an ninh:**
 - **Lỗ hổng nghiêm trọng (Critical/High):** `0`

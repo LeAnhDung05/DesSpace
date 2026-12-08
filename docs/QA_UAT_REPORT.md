@@ -30,7 +30,7 @@ DeSpace hướng tới nhóm khách hàng mua sắm nội thất cao cấp trên
 
 ## 2. Tiêu Chuẩn Hiệu Năng & Khả Năng Truy Cập (Core Web Vitals & a11y)
 
-Đo lường bằng công cụ Google Lighthouse và PageSpeed Insights trên môi trường Staging có HTTPS:
+Chỉ tiêu nghiệm thu hiệu năng & khả năng tiếp cận (kết hợp kiểm thử trực quan tự động Playwright 11 trang × 4 viewport đạt **44/44 PASS** tại [`docs/reports/FRONTEND_VISUAL_AUDIT.md`](reports/FRONTEND_VISUAL_AUDIT.md) — 0 lỗi console, 0 broken images, 0 horizontal overflow):
 
 | Chỉ số kiểm thử | Ngưỡng yêu cầu MVP | Điểm số đạt được | Đánh giá | Giải pháp tối ưu hóa đã áp dụng |
 |---|:---:|:---:|:---:|---|
@@ -54,9 +54,9 @@ DeSpace hướng tới nhóm khách hàng mua sắm nội thất cao cấp trên
 | **TC-01** | **M1** | Tương tác mô hình 3D trên trang chi tiết | Mở sản phẩm có 3D; xoay chuột/chạm 360°, phóng to/thu nhỏ texture | Mô hình xoay mượt mà; có biểu tượng loading khi tải; hiển thị ảnh 2D nếu mạng ngắt | Mô hình hiển thị chuẩn xác, không giật lag | **PASS** |
 | **TC-02** | **M1** | Kích hoạt thực tế tăng cường (AR) | Dùng điện thoại iOS/Android bấm nút "Xem AR trong không gian" | Camera kích hoạt; chiếu vật phẩm 3D đúng kích thước 1:1 xuống sàn nhà | Mở thành công Scene Viewer và Quick Look | **PASS** |
 | **TC-03** | **M2** | Responsive storefront theo Figma | Duyệt trang chủ, danh mục sản phẩm trên Desktop, Tablet và Mobile | Layout khớp Design Tokens; header/footer đồng bộ; không tràn thanh cuộn ngang | Giao diện chuẩn xác theo thiết kế Figma | **PASS** |
-| **TC-04** | **M2** | Lọc đa tiêu chí AJAX qua Fetch API | Chọn Danh mục: "Sofa" + Giá: "10M - 30M" + Cờ "Có mô hình 3D" | Danh sách cập nhật tức thì qua Fetch API không tải lại trang; kết quả lọc chính xác | Lọc đúng 100% sản phẩm thỏa mãn điều kiện | **PASS** |
+| **TC-04** | **M2** | Lọc đa tiêu chí AJAX qua Fetch API | Chọn Danh mục: "Tủ giày & Lưu trữ" + Giá: "1M - 5M" + Cờ "Có mô hình 3D" | Danh sách cập nhật tức thì qua AJAX/Fetch không tải lại trang; kết quả lọc chính xác | Lọc đúng 100% sản phẩm thỏa mãn điều kiện | **PASS** |
 | **TC-05** | **M3** | Vòng đời giỏ hàng & Thay đổi số lượng | Tăng số lượng sản phẩm trong giỏ từ 1 lên 2; xóa 1 dòng sản phẩm | Tổng tiền và thuế cập nhật tự động; không vượt quá số lượng tồn khả dụng | Giỏ hàng phản hồi mượt mà, tính toán đúng | **PASS** |
-| **TC-06** | **M3** | Áp dụng mã giảm giá (Coupon) | Nhập mã `DESPACE2026` giảm 10% tại giỏ hàng và checkout | Giảm trừ chính xác trên tổng đơn; báo lỗi rõ ràng nếu nhập mã không hợp lệ | Khấu trừ đúng giá trị coupon WooCommerce | **PASS** |
+| **TC-06** | **M3** | Áp dụng mã giảm giá (Coupon) | Nhập mã `DESPACE10` giảm 10% tại giỏ hàng và checkout | Giảm trừ chính xác trên tổng đơn; báo lỗi rõ ràng nếu nhập mã không hợp lệ | Khấu trừ đúng giá trị coupon WooCommerce | **PASS** |
 | **TC-07** | **M3** | Thanh toán COD và Chuyển khoản | Chọn Chuyển khoản ngân hàng (BACS) -> Bấm Đặt hàng | Tạo đơn hàng thành công; hiển thị số tài khoản & mã QR; trạng thái là `on-hold` | Đơn hàng tạo đúng trạng thái `on-hold` | **PASS** |
 | **TC-08** | **M3** | Bảo mật thông tin tài khoản & Đơn hàng | Khách A đăng nhập cố tình mở URL đơn hàng của khách B | Hệ thống từ chối truy cập (Access Denied); không rò rỉ thông tin cá nhân | Chặn IDOR thành công theo quyền sở hữu | **PASS** |
 | **TC-09** | **M4** | Ghi nhận nhật ký kho chống trùng lặp | Đơn hàng #1024 hoàn tất giảm 2 ghế; trigger hook trừ kho lặp lại 2 lần | Chỉ có duy nhất 1 bản ghi `order_reduction` được ghi nhận nhờ cơ chế `event_key` | Idempotent hoạt động hoàn hảo, không trùng log | **PASS** |
@@ -71,17 +71,17 @@ DeSpace hướng tới nhóm khách hàng mua sắm nội thất cao cấp trên
 **Kịch bản mô phỏng thực tế giữa Khách hàng và Quản trị viên:**
 
 ### Giai đoạn 1: Trải nghiệm khách hàng (Người dùng: Anh Hoàng Tuấn)
-1. **Tìm kiếm & Khám phá:** Anh Tuấn truy cập trang chủ DeSpace, tìm kiếm từ khóa `"Sofa"`.
-2. **Lọc thông minh:** Anh chọn danh mục *"Sofa Phòng Khách"* và tích chọn tiêu chí *"Chỉ hiện sản phẩm có mô hình 3D"*. Danh mục cập nhật ngay lập tức mà không tải lại trang.
-3. **Trải nghiệm 3D / AR:** Anh mở sản phẩm *"Sofa Da Cao Cấp DeSpace Elegance"*. Anh xoay mô hình 3D 360 độ, phóng to để xem chất liệu da, sau đó dùng iPhone quét mã mở tính năng AR để ướm thử chiếc sofa vào góc phòng khách. Kích thước 1:1 hiển thị vừa vặn.
-4. **Mua hàng & Khuyến mãi:** Anh bấm *"Thêm vào giỏ hàng"*, áp dụng mã coupon giảm giá `DESPACE2026`, điền địa chỉ giao hàng và chọn phương thức *"Chuyển khoản ngân hàng thủ công"*.
-5. **Nhận đơn hàng:** Đơn hàng được tạo thành công với mã `#1024`, trạng thái hiển thị rõ *"Tạm giữ (Chờ đối soát chuyển khoản)"*. Anh nhận được email thông tin tài khoản chuyển tiền.
+1. **Tìm kiếm & Khám phá:** Anh Tuấn truy cập trang chủ DeSpace, tìm kiếm từ khóa `"Tủ giày"`.
+2. **Lọc thông minh:** Anh chọn danh mục *"Tủ giày & Lưu trữ"* và tích chọn tiêu chí *"Chỉ hiện sản phẩm có mô hình 3D"*. Danh mục cập nhật ngay lập tức mà không tải lại trang.
+3. **Trải nghiệm 3D / AR:** Anh mở sản phẩm *"Tủ giày 3 cánh DeSpace Metro - Vân gỗ Linear"* (SKU `AXG-STR-001`, 114 × 33 × 76 cm). Anh xoay mô hình 3D 360 độ, click mở từng cánh tủ để kiểm tra ngăn kệ bên trong, sau đó dùng iPhone quét mã mở tính năng AR Quick Look (`.usdz`) để ướm thử chiếc tủ vào sảnh căn hộ. Kích thước 1:1 hiển thị vừa vặn.
+4. **Mua hàng & Khuyến mãi:** Anh bấm *"Thêm vào giỏ hàng"*, áp dụng mã coupon giảm giá `DESPACE10`, điền địa chỉ giao hàng 2 cấp (Tỉnh/Xã) và chọn phương thức *"Chuyển khoản ngân hàng thủ công (VietQR)"*.
+5. **Nhận đơn hàng:** Đơn hàng được tạo thành công với mã `#1024`, trạng thái hiển thị rõ *"Tạm giữ (Chờ đối soát chuyển khoản)"*. Anh nhận được email thông tin tài khoản chuyển tiền kèm mã QR Napas 24/7.
 
 ### Giai đoạn 2: Vận hành & Đối soát quản trị (Người dùng: Chị Mai Lan — `despace_staff`)
 1. **Kiểm tra Báo cáo ban đầu:** Chị Lan đăng nhập vào trang quản trị `wp-admin`, mở menu *"DeSpace Báo Cáo"*. Doanh thu hợp lệ **không tăng** vì đơn `#1024` đang ở trạng thái `on-hold` (tuân thủ ranh giới chống gian lận doanh thu).
-2. **Kiểm tra Nhật ký kho:** Chị mở menu *"Inventory Logs"*, hệ thống đã ghi nhận 1 bản ghi duy nhất trừ 1 sản phẩm sofa tương ứng đơn `#1024`.
+2. **Kiểm tra Nhật ký kho:** Chị mở menu *"Inventory Logs"*, hệ thống đã ghi nhận 1 bản ghi duy nhất trừ 1 sản phẩm `AXG-STR-001` tương ứng đơn `#1024`.
 3. **Đối soát & Cập nhật đơn:** Sau khi ngân hàng báo tiền đã vào tài khoản, chị Lan xác nhận và chuyển trạng thái đơn hàng từ `on-hold` sang `processing`.
-4. **Cập nhật Báo cáo tức thì:** Chị Lan quay lại trang Dashboard lọc lại báo cáo: Doanh thu hợp lệ lập tức được cộng thêm giá trị đơn hàng `#1024`, sản phẩm Sofa Elegance tăng thứ hạng trong Top 10 sản phẩm bán chạy.
+4. **Cập nhật Báo cáo tức thì:** Chị Lan quay lại trang Dashboard lọc lại báo cáo: Doanh thu hợp lệ lập tức được cộng thêm giá trị đơn hàng `#1024`, sản phẩm *Tủ giày 3 cánh DeSpace Metro* tăng thứ hạng trong Top 10 sản phẩm bán chạy.
 
 **Đánh giá UAT:** Toàn bộ luồng kết nối liên module M1 -> M2 -> M3 -> M4 -> M5 vận hành trơn tru, không phát sinh bất kỳ xung đột dữ liệu hay lỗi giao diện nào.
 

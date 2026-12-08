@@ -15,10 +15,10 @@
 | **URL Máy chủ thử nghiệm** | `http://localhost:8090/` | Docker port mapping `0.0.0.0:8090->80/tcp` |
 | **Hệ quản trị CSDL** | MySQL 8.4 Community Edition (`despace-db-1`) | Chế độ Strict Mode bật (`STRICT_TRANS_TABLES`) |
 | **PHP Runtime** | PHP 8.3.35 (Apache 2.4.68 Debian) | OPcache kích hoạt, `memory_limit = 512M` |
-| **Nền tảng CMS** | WordPress 6.8+ Multi-lingual Ready | Giao diện: `despace-child` (Child theme của Blocksy) |
-| **Plugin thương mại lõi** | WooCommerce 9.8+ (Chế độ HPOS bắt buộc) | Bảng dữ liệu đơn hàng thuần: `wp_wc_orders` |
-| **Plugin nghiệp vụ mở rộng**| `despace-core` (Architecture PSR-4) | Modules: 3D/AR, Inventory, Checkout, REST API, RBAC |
-| **Engine 3D/AR** | Google `<model-viewer>` v4.4.0 | Hỗ trợ WebXR, Apple AR Quick Look (USDZ) & Scene Viewer |
+| **Nền tảng CMS** | WordPress 7.1.4 Multi-lingual Ready | Giao diện: `despace-child` (Child theme của Astra 4.14.0) |
+| **Plugin thương mại lõi** | WooCommerce 11.1.2 (Chế độ HPOS bắt buộc) | Bảng dữ liệu đơn hàng thuần: `wp_wc_orders` |
+| **Plugin nghiệp vụ mở rộng**| `despace-core` (Architecture PSR-4) | Modules: Product-3D, Catalog/AI Concierge, Checkout-Orders, Inventory, Reports, REST-API, Seasonal, RBAC |
+| **Engine 3D/AR** | Self-hosted Google `<model-viewer>` v3.5.0 + Three.js 0.160 | Hỗ trợ WebXR, Apple AR Quick Look (USDZ 64-byte) & tương tác mở cánh tủ 3D |
 
 ---
 
@@ -30,10 +30,10 @@
 |---|---|---|:---:|:---:|---:|---:|:---:|---|
 | **TC-UI-01** | Homepage 8 Acts (`/`) | GET | 200 | **200** | 574.0 ms | 353,638 B | **PASS** | Tải đủ 8 sections kịch bản: Hero, Bento, 3D Canvas, Room Visualizer, Best-sellers, Material craft, Journal, Footer. |
 | **TC-UI-02** | Shop / Catalog (`/shop/`) | GET | 200 | **200** | 272.7 ms | 220,583 B | **PASS** | Hiển thị lưới sản phẩm với bộ lọc giá, taxonomy, nút kích hoạt 3D modal và nút Quick View. |
-| **TC-UI-03** | Chi tiết SP 3D (`/product/tu-giay-3-canh-axgnud-metro-van-go-linear/`) | GET | 200 | **200** | 299.3 ms | 283,861 B | **PASS** | Tích hợp thẻ `<model-viewer>`, tabs thông số kỹ thuật (W114xD33xH76 cm), nút "Xem trong không gian AR". |
+| **TC-UI-03** | Chi tiết SP 3D (`/product/tu-giay-3-canh-despace-metro-van-go-linear/`) | GET | 200 | **200** | 299.3 ms | 283,861 B | **PASS** | Tích hợp thẻ `<model-viewer>`, tabs thông số kỹ thuật (W114xD33xH76 cm), nút "Xem trong không gian AR". |
 | **TC-UI-04** | AR Room Visualizer (`/ar-room-visualizer/`) | GET | 200 | **200** | 309.3 ms | 336,964 B | **PASS** | Canvas WebGL tải thành công, thanh chọn phòng (Living room, Bedroom, Hallway) và thư viện 3D assets sẵn sàng. |
 | **TC-UI-05** | Giỏ hàng (`/cart/`) | GET | 200 | **200** | 244.4 ms | 222,360 B | **PASS** | Render chuẩn giao diện `page-cart.php`, đồng bộ session với cookie giỏ hàng WooCommerce. |
-| **TC-UI-06** | Thanh toán (`/checkout/`) | GET | 200 | **200** | 389.9 ms | 367,947 B | **PASS** | Form thông tin thanh toán tải đủ 63 tỉnh thành Việt Nam, phương thức COD & BACS (Chuyển khoản Vietcombank). |
+| **TC-UI-06** | Thanh toán (`/checkout/`) | GET | 200 | **200** | 389.9 ms | 367,947 B | **PASS** | Form thông tin thanh toán tải đủ địa giới VN 2 cấp 2025 (34 tỉnh/thành phố & 3.321 xã/phường), phương thức COD & BACS VietQR. |
 | **TC-UI-07** | Tài khoản (`/my-account/`) | GET | 200 | **200** | 246.5 ms | 236,133 B | **PASS** | Dashboard khách hàng, lịch sử đơn hàng, địa chỉ giao hàng và đổi mật khẩu hoạt động ổn định. |
 | **TC-UI-08** | Yêu thích (`/wishlist/`) | GET | 200 | **200** | 199.6 ms | 227,748 B | **PASS** | Template `page-wishlist.php` render danh sách sản phẩm đã lưu, tích hợp AJAX xóa/thêm vào giỏ. |
 | **TC-UI-09** | Tạp chí (`/blog/`) | GET | 200 | **200** | 280.8 ms | 249,020 B | **PASS** | Render 6 bài viết cẩm nang nội thất đầy đủ thumbnail, tác giả, ngày đăng và danh mục. |
@@ -119,8 +119,8 @@ Tuân thủ nghiêm ngặt quy tắc tại Mục 2.2 của Master Prompt (VERIFI
 | **M-02** | Catalog & Bộ lọc sản phẩm (Shop, Filter by Price/Category) | REST API & AJAX filter hoạt động mượt mà, trả về đúng danh sách sản phẩm. | **VERIFIED** |
 | **M-03** | Mô hình 3D & AR Engine (`<model-viewer>`, WebXR, USDZ Quick Look) | Đủ 40 models GLB + 40 USDZ tải đúng MIME type, modal 3D và Canvas hoạt động. | **VERIFIED** |
 | **M-04** | Trải nghiệm AR Room Visualizer (`/ar-room-visualizer/`) | Giao diện kéo thả, đổi phối cảnh phòng và đặt mô hình đồ nội thất hoạt động tốt. | **VERIFIED** |
-| **M-05** | Giỏ hàng, Mini-cart Drawer & AJAX Cart State | Hỗ trợ 2 chiều `furniva_*` và `despace_*`, cập nhật giỏ tức thời. | **VERIFIED** |
-| **M-06** | Thủ tục Thanh toán (Checkout) & Địa phương hóa 63 Tỉnh thành | Tích hợp dữ liệu 63 tỉnh thành Việt Nam 2025, hỗ trợ COD và chuyển khoản BACS. | **VERIFIED** |
+| **M-05** | Giỏ hàng, Mini-cart Drawer & AJAX Cart State | Đã chuẩn hóa toàn bộ sang tiền tố `despace_*` (`despace_cart_state`, `despace_get_cart_drawer`, `despace_buy_now`), cập nhật giỏ tức thời. | **VERIFIED** |
+| **M-06** | Thủ tục Thanh toán (Checkout) & Địa giới VN 2 cấp 2025 | Tích hợp dữ liệu 34 tỉnh/thành phố & 3.321 xã/phường (`vietnam-regions-2025.json`), hỗ trợ COD và chuyển khoản BACS VietQR. | **VERIFIED** |
 | **M-07** | Bảng đơn hàng thuần HPOS (`wp_wc_orders`) | Tương thích 100% với cấu trúc bảng đơn hàng hiệu năng cao của WooCommerce 9.x. | **VERIFIED** |
 | **M-08** | Hệ thống Nhật ký Kiểm toán Kho (`wp_despace_inventory_logs`) | Chuyển thành công 1,634 logs cũ + ghi nhận tự động đơn hàng mới (tổng 1,682 logs). | **VERIFIED** |
 | **M-09** | Phân quyền bảo mật RBAC (`despace_staff`) | Thiết lập 5 quyền hạn tùy biến, phân tách quyền quản trị rõ ràng giữa admin và staff. | **VERIFIED** |

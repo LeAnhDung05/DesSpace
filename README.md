@@ -24,7 +24,7 @@ Toàn bộ 37 Issues (`#1` đến `#37`) trên GitHub đã được phân công 
 
 ## 2. MỤC TIÊU VÀ NGUYÊN TẮC CHUYỂN ĐỔI
 
-- **Bảo toàn 100% dữ liệu & sản phẩm:** Giữ nguyên 40 sản phẩm nội thất chính thức (SKU `AXG-STR-001` đến `AXG-STR-040`), 64 tệp nhị phân 3D (GLB + USDZ), 353 tệp media hình ảnh và 1,682 bản ghi kiểm toán kho.
+- **Bảo toàn 100% dữ liệu & sản phẩm:** Giữ nguyên 40 sản phẩm nội thất chính thức (SKU `AXG-STR-001` đến `AXG-STR-040`), 94 tệp nhị phân 3D (47 cặp GLB + USDZ gồm 40 sản phẩm chuẩn & 7 mẫu bộ sưu tập), thư viện ảnh sản phẩm `despace_AXG-STR-*` (1.553 tệp), và hệ thống nhật ký kiểm toán kho `wp_despace_inventory_logs`.
 - **Bảo tồn toàn vẹn thiết kế & UX:** Giữ trọn ngôn ngữ thiết kế tối giản Apple × Muji, typography Plus Jakarta Sans & Newsreader serif, kịch bản trang chủ 8 Acts, và Canvas tương tác AR Room Visualizer.
 - **Chuẩn hóa kiến trúc:**
   - Tách bạch giao diện vào Child Theme: `wordpress/wp-content/themes/despace-child`.
@@ -37,54 +37,65 @@ Toàn bộ 37 Issues (`#1` đến `#37`) trên GitHub đã được phân công 
 ## 3. KIẾN TRÚC MÃ NGUỒN (DIRECTORY STRUCTURE)
 
 ```text
-replatform_bttts5_despace/
+DeSpace/
 ├── .github/
-│   └── pull_request_template.md                   # Mẫu Pull Request chuẩn hóa
-├── docs/
-│   ├── TEAM_TASKS.md                              # Phân công trách nhiệm 5 thành viên
-│   ├── PROJECT_BOARD_SETUP.md                     # Hướng dẫn thiết lập GitHub Projects
-│   ├── DEFINITION_OF_DONE.md                      # Tiêu chí hoàn thành (DoD)
-│   ├── GIT_WORKFLOW.md                            # Quy trình làm việc nhánh và PR
-│   ├── ARCHITECTURE.md                            # Kiến trúc hệ thống và ranh giới dữ liệu
-│   ├── API_CONTRACT.md                            # Hợp đồng kết nối REST API dùng chung
-│   ├── SECURITY_AUDIT.md                          # Báo cáo bảo mật và ma trận quyền RBAC
-│   ├── DEPLOYMENT_ROLLBACK.md                     # Hướng dẫn triển khai, HTTPS, sao lưu & rollback
-│   ├── QA_UAT_REPORT.md                           # Báo cáo kiểm thử đa thiết bị và UAT
-│   ├── 01-source-audit.md                         # Báo cáo kiểm toán BTTTS_5 gốc
-│   ├── 02-feature-inventory.md                    # Kiểm kê chi tiết 29 module chức năng
-│   ├── 03-ui-migration.md                         # Báo cáo chuyển đổi giao diện & tokens
-│   ├── 04-database-migration.md                   # Báo cáo đối soát database, SKU & 3D
-│   ├── 05-testing-report.md                       # Báo cáo kiểm thử tự động 325 test cases
-│   └── 06-architecture-alignment.md               # Báo cáo chuẩn hóa cấu trúc mục 4.1
-├── tests/                                         # Bộ kiểm thử tự động toàn diện (325 test cases)
+│   ├── pull_request_template.md                   # Mẫu Pull Request chuẩn hóa
+│   └── workflows/php-lint.yml                     # CI Checks (PHP 8.3 lint + 308 unit tests, JS, Bash, Python 19 tests)
+├── database/
+│   ├── despace_seed_data.sql                      # Bản seed MySQL 8.4 đã đồng bộ đầy đủ & làm sạch PII/secrets
+│   ├── despace_seed_data.sql.gz                   # Bản nén phục vụ đồng bộ nhanh
+│   ├── despace_products_40.csv                    # Danh mục xuất chuẩn 40 sản phẩm DeSpace
+│   └── dong_bo_database.{sh,bat}                  # Script đồng bộ CSDL cho macOS/Linux/Windows
+├── desktop_app/                                   # Ứng dụng DeSpace 3D Studio Desktop (Python 3 + Tkinter)
+│   ├── main.py                                    # Entrypoint GUI / Headless Daemon / CLI Publisher / Excel Batch
+│   ├── config.py                                  # Cấu hình env & lưu settings.json quyền 0o600
+│   ├── core/
+│   │   ├── reconstruction_engine.py               # Orchestrator Hybrid 3D Engine (PBR Atlas, Archetype & Thumbnail)
+│   │   ├── geometry_builders.py                   # Bộ dựng hình học tham số nội thất & khớp động (doors/drawers)
+│   │   ├── exporters_3d.py                        # Đóng gói nhị phân Khronos glTF 2.0 (.glb) & Apple 64-byte (.usdz)
+│   │   ├── cloud_ai_3d.py                         # Client Cloud AI (Fal.ai/Tripo3D), chuẩn hóa tỷ lệ 1:1 & trích xuất GLB
+│   │   ├── local_server.py                        # Local Webhook HTTP Server (127.0.0.1:58300, HMAC + CORS allowlist)
+│   │   ├── sync_client.py                         # REST Client đồng bộ 2 chiều với /wp-json/despace/v1/desktop-3d
+│   │   └── excel_processor.py                     # Nhập/xuất template Excel .xlsx/.csv dựng 3D hàng loạt
+│   └── ui/app_window.py                           # Giao diện điều khiển Desktop Studio
+├── docker/
+│   └── php-despace.ini                            # Cấu hình PHP 8.3 (memory_limit 512M, upload 64M)
+├── docs/                                          # Tài liệu kiến trúc, bảo mật, QA/UAT, hướng dẫn Docker & Báo cáo DOCX
+├── tests/                                         # Bộ kiểm thử tự động đa tầng (PHP, Python, Playwright E2E)
+├── compose.yaml                                   # Docker Compose (WordPress 7.1.4 PHP 8.3, MySQL 8.4.13, Mailpit, WP-CLI)
+├── start_mobile_ar_tunnel.sh                      # Khởi tạo Cloudflare HTTPS Tunnel kiểm thử AR trên điện thoại thật
 ├── wordpress/
 │   └── wp-content/
 │       ├── mu-plugins/
-│       │   ├── despace-store-admin.php            # Tối ưu hóa bảng điều khiển quản trị
-│       │   ├── dynamic-tunnel.php                 # Hỗ trợ tự động nhận diện host tunnel/proxy
-│       │   └── despace-smtp.php                   # Định tuyến gửi email an toàn qua Mailpit
+│       │   ├── despace-store-admin.{php,css}      # DeSpace Admin Cockpit tập trung
+│       │   ├── despace-wc-admin.{php,css}         # Tinh chỉnh giao diện màn hình WooCommerce Admin
+│       │   ├── dynamic-tunnel.php                 # Hỗ trợ nhận diện host tunnel/proxy cục bộ (opt-in local only)
+│       │   └── despace-smtp.php                   # Định tuyến email thử nghiệm qua Mailpit (non-production only)
 │       ├── themes/
-│       │   └── despace-child/                     # Giao diện chính của DeSpace
-│       │       ├── style.css                      # CSS Design system (9,977 dòng, --despace-* tokens)
-│       │       ├── front-page.php                 # Trang chủ kịch bản 8 Acts
-│       │       ├── page-ar-visualizer.php         # Trực quan hóa không gian thực tế ảo 3D
+│       │   └── despace-child/                     # Child Theme của Astra (thuần tầng giao diện)
+│       │       ├── functions.php                  # Bootstrap gọn (~64 dòng) nạp các module trình bày trong inc/
+│       │       ├── style.css                      # Design tokens --despace-* & shell giao diện toàn cục (~7.580 dòng)
+│       │       ├── assets/css/editorial-pages.css # CSS trang Tạp chí, Giới thiệu, Liên hệ & 404 (nạp có điều kiện)
+│       │       ├── front-page.php                 # Trang chủ kịch bản 8 Acts & Room Lookbook
+│       │       ├── page-ar-visualizer.php         # Phòng trực quan hóa không gian 3D/AR
 │       │       ├── page-wishlist.php              # Danh sách sản phẩm yêu thích
-│       │       ├── page-cart.php                  # Giỏ hàng tùy biến cao cấp
+│       │       ├── page-cart.php                  # Giỏ hàng tùy biến
 │       │       ├── woocommerce/                   # Template override WooCommerce chuẩn
-│       │       └── inc/                           # Helpers, i18n, 3D AJAX, AR Integration
+│       │       └── inc/                           # Module trình bày tách lớp (seo-routing, assets, catalog-query, woocommerce-ui, ajax-cart, ajax-wishlist, i18n, AR UI, Auth Gate)
 │       └── plugins/
 │           └── despace-core/                      # Core Plugin nghiệp vụ riêng DeSpace
 │               ├── despace-core.php               # Điểm khởi chạy & PSR-4 autoloader
 │               └── includes/
-│                   ├── Core/                      # Plugin bootstrap & HPOS declaration
-│                   ├── Product3D/                 # Quản lý mô hình 3D, <model-viewer> v4.4.0
-│                   ├── Catalog/                   # Lọc danh mục đa tiêu chí AJAX Fetch
-│                   ├── Inventory/                 # Hệ thống kiểm toán và khấu trừ kho tự động
-│                   ├── Reports/                   # Báo cáo kinh doanh và Top sản phẩm
-│                   ├── Rest/                      # Endpoints REST API có xác thực quyền
-│                   ├── Admin/                     # DeSpace Admin Hub Dashboard
-│                   ├── Security/                  # Quản lý vai trò RBAC (despace_staff)
-│                   └── Integrations/              # Tích hợp WooCommerce (Cart, Checkout, Orders, v.v.)
+│                   ├── Plugin.php                 # Plugin bootstrap & HPOS declaration
+│                   ├── Product-3D/                # Quản lý mô hình 3D, AI 3D Pipeline, 3D Admin Manager, MIME magic-byte & Desktop 3D Sync
+│                   ├── Catalog/                   # Lọc danh mục & AI Interior Concierge (Gemini 2.5 Flash RAG + Spatial Fit)
+│                   ├── Checkout-Orders/           # Cart, Coupon, Checkout, VietQR, IDOR Order Guard, Địa giới VN 2025
+│                   ├── Inventory/                 # Hệ thống kiểm toán tồn kho idempotent & xuất CSV an toàn
+│                   ├── Reports/                   # Báo cáo doanh thu hợp lệ HPOS & Top 10 sản phẩm
+│                   ├── REST-API/                  # Endpoints REST API /despace/v1 có xác thực quyền
+│                   ├── Admin/                     # DeSpace Admin Hub & Quản lý tư vấn/Showroom (contact-inquiries.php)
+│                   ├── Seasonal/                  # Chế độ giao diện Mùa lễ (Noel Zero-Footprint, 3 preset, hẹn lịch)
+│                   └── Security/                  # Quản lý vai trò RBAC (despace_staff)
 └── README.md
 ```
 
@@ -101,17 +112,30 @@ docker compose up -d
 
 Lần chạy đầu tiên cần chỉnh mật khẩu MySQL trong `.env`. File SQL mẫu chỉ được nạp vào database Docker mới, chưa có dữ liệu.
 
-Repo không lưu WooCommerce. Theo tài liệu kiểm kê, cài phiên bản 11.1.2 sau khi database sẵn sàng:
+Repo không lưu theme cha và plugin bên thứ ba. Theo [`docs/LOCAL_DOCKER_SETUP.md`](docs/LOCAL_DOCKER_SETUP.md), sau khi database sẵn sàng cần cài đúng các phiên bản chuẩn bằng WP-CLI:
 
-```powershell
+```bash
 docker compose run --rm wpcli plugin install woocommerce --version=11.1.2 --activate --path=/var/www/html
+docker compose run --rm wpcli theme install astra --version=4.14.0 --path=/var/www/html
+docker compose run --rm wpcli plugin install yith-woocommerce-wishlist --version=4.19.0 --activate --path=/var/www/html
+docker compose run --rm wpcli plugin install translatepress-multilingual --version=3.3.7 --activate --path=/var/www/html
+docker compose run --rm wpcli plugin activate despace-core --path=/var/www/html
+docker compose run --rm wpcli rewrite flush --hard --path=/var/www/html
 ```
 
-### 4.1. Các dịch vụ đang chạy
+### 4.1. Khởi chạy Ứng dụng Desktop 3D Studio (Python)
+```bash
+pip install -r desktop_app/requirements.txt
+python3 desktop_app/main.py            # Giao diện GUI Desktop 3D Studio
+python3 desktop_app/main.py --headless # Chế độ daemon đồng bộ nền (port 58300)
+```
+
+### 4.2. Các dịch vụ đang chạy
 - **Frontend / CMS:** `http://localhost:8090/` (WordPress 7.1.4, PHP 8.3 Apache).
 - **Cơ sở dữ liệu:** MySQL 8.4.13 (chỉ truy cập nội bộ qua mạng Docker).
+- **Mailpit SMTP UI:** `http://localhost:8026/` (bắt toàn bộ email giao dịch môi trường local).
 
-### 4.2. Tài khoản kiểm thử
+### 4.3. Tài khoản kiểm thử
 | Vai trò | Tên đăng nhập | Mật khẩu | Quyền hạn chính |
 |---|---|---|---|
 | **Administrator** | `admin` | *(Tài khoản có trong database mẫu hoặc cấu hình qua `.env`)* | Toàn quyền quản trị hệ thống, plugins, cài đặt |
@@ -142,23 +166,26 @@ docker compose run --rm wpcli plugin install woocommerce --version=11.1.2 --acti
 
 ## 6. KẾT QUẢ KIỂM THỬ TỰ ĐỘNG (AUTOMATED TEST MATRIX)
 
-Dự án sở hữu bộ test suite tự động với **345 / 345 test cases (100% PASS)**:
-1. `tests/test-rbac-matrix.php`: 30/30 PASS (RBAC, capabilities, HPOS declaration).
-2. `tests/test-dashboard-matrix.php`: 20/20 PASS (M5 KPI Dashboard, HPOS wc_get_orders(), valid revenue, Top 10, X-WP-Nonce, ES6+ Fetch).
-3. `tests/test-inventory-matrix.php`: 28/28 PASS (T01–T28 stock lifecycle).
-4. `tests/test-inventory-integration-live.php`: 9/9 PASS (Live MySQL integration).
-5. `tests/test-m4-order-context-live.php`: 32/32 PASS (Cases A–U edge cases).
-6. `tests/test-m3-cart-unit.php`: 18/18 PASS.
-7. `tests/test-m3-checkout-unit.php`: 28/28 PASS.
-8. `tests/test-m3-payment-unit.php`: 33/33 PASS.
-9. `tests/test-m3-shipping-unit.php`: 18/18 PASS.
-10. `tests/test-m3-account-unit.php`: 27/27 PASS.
-11. `tests/test-m3-order-tracking-unit.php`: 28/28 PASS.
-12. `tests/test-m3-coupon-unit.php`: 17/17 PASS.
-13. `tests/test-m3-email-unit.php`: 16/16 PASS.
-14. `tests/test-m3-vietnam-regions-unit.php`: 12/12 PASS.
-15. `tests/test-m3-wc113-smoke.php`: 11/11 PASS.
-16. `docs/QA_UAT_REPORT.md` (TC-01 đến TC-12): 12/12 PASS.
+Dự án sở hữu bộ kiểm thử tự động đa tầng tích hợp CI (`.github/workflows/php-lint.yml`):
+- **Standalone PHP Unit & Matrix Suites (chạy trên PHP 8.3 — 308 / 308 PASS):**
+  1. `tests/test-rbac-matrix.php`: 30/30 PASS (RBAC, capabilities, HPOS declaration).
+  2. `tests/test-dashboard-matrix.php`: 20/20 PASS (M5 KPI Dashboard, HPOS `wc_get_orders()`, valid revenue, Top 10, ES6+ Fetch).
+  3. `tests/test-inventory-matrix.php`: 28/28 PASS (T01–T28 stock lifecycle & idempotency).
+  4. `tests/test-desktop-3d-sync.php`: 13/13 PASS (Multi-angle 3D sync, REST auth, one-click publish).
+  5. `tests/test-m3-cart-unit.php`: 18/18 PASS.
+  6. `tests/test-m3-checkout-unit.php`: 28/28 PASS.
+  7. `tests/test-m3-payment-unit.php`: 33/33 PASS.
+  8. `tests/test-m3-shipping-unit.php`: 18/18 PASS.
+  9. `tests/test-m3-account-unit.php`: 27/27 PASS.
+  10. `tests/test-m3-order-tracking-unit.php`: 28/28 PASS (IDOR guard, HMAC rate-limit, no-store).
+  11. `tests/test-m3-coupon-unit.php`: 17/17 PASS.
+  12. `tests/test-m3-email-unit.php`: 16/16 PASS.
+  13. `tests/test-m3-vietnam-regions-unit.php`: 12/12 PASS (34 tỉnh / 3.321 xã).
+  14. `tests/test-seasonal-noel-unit.php`: 20/20 PASS (Zero-Footprint Noel Mode, 3 presets, auto-schedule).
+- **Python Desktop 3D Studio Core Suite (19 / 19 PASS):**
+  15. `tests/test_desktop_app_core.py`: 19/19 PASS (`TC-PY01` đến `TC-PY19`: glTF 2.0 binary, USDZ 64-byte alignment, articulated pivots, Cloud AI calibrated GLB→USDZ extraction, HMAC local server).
+- **Live Integration, UAT & Playwright E2E Suites:**
+  16. `tests/test-inventory-integration-live.php` (9/9), `tests/test-m4-order-context-live.php` (32/32), `tests/test-m3-wc113-smoke.php` (11/11), `tests/uat-phase6*.php`, `tests/visual/frontend-audit.spec.cjs` (44/44 viewports PASS), và `docs/QA_UAT_REPORT.md` (TC-01 đến TC-12).
 
 ---
 
