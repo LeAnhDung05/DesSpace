@@ -8,25 +8,6 @@
    ============================================================ */
 
 /* Page Load Animations */
-@keyframes fv-fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes fv-fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 @keyframes fv-fadeInDown {
     from {
@@ -61,34 +42,7 @@
     }
 }
 
-@keyframes fv-slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-40px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
 /* Bounce & Pop Animations */
-@keyframes fv-bounceIn {
-    0% {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-    50% {
-        transform: scale(1.05);
-    }
-    70% {
-        transform: scale(0.9);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
 
 @keyframes fv-pop {
     0% {
@@ -102,36 +56,7 @@
     }
 }
 
-@keyframes fv-wiggle {
-    0%, 100% {
-        transform: rotate(0deg);
-    }
-    25% {
-        transform: rotate(-3deg);
-    }
-    75% {
-        transform: rotate(3deg);
-    }
-}
-
 /* Pulse & Glow Effects */
-@keyframes fv-pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.6;
-    }
-}
-
-@keyframes fv-glow {
-    0%, 100% {
-        box-shadow: 0 0 0 0 rgba(197, 168, 128, 0.4);
-    }
-    50% {
-        box-shadow: 0 0 20px 10px rgba(197, 168, 128, 0.2);
-    }
-}
 
 @keyframes fv-glowSuccess {
     0%, 100% {
@@ -153,14 +78,6 @@
 }
 
 /* Spin */
-@keyframes fv-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
 
 /* Float */
 @keyframes fv-float {
@@ -173,24 +90,8 @@
 }
 
 /* Progress Bar */
-@keyframes fv-progress {
-    from {
-        transform: scaleX(0);
-    }
-    to {
-        transform: scaleX(1);
-    }
-}
 
 /* Draw Line Effect */
-@keyframes fv-drawLine {
-    from {
-        stroke-dashoffset: 1000;
-    }
-    to {
-        stroke-dashoffset: 0;
-    }
-}
 
 /* ============================================================
    2. Scroll Reveal Classes
@@ -216,34 +117,6 @@
 }
 .fv-reveal-up.fv-visible {
     transform: translateY(0);
-}
-
-.fv-reveal-down {
-    transform: translateY(-30px);
-}
-.fv-reveal-down.fv-visible {
-    transform: translateY(0);
-}
-
-.fv-reveal-left {
-    transform: translateX(50px);
-}
-.fv-reveal-left.fv-visible {
-    transform: translateX(0);
-}
-
-.fv-reveal-right {
-    transform: translateX(-50px);
-}
-.fv-reveal-right.fv-visible {
-    transform: translateX(0);
-}
-
-.fv-reveal-scale {
-    transform: scale(0.9);
-}
-.fv-reveal-scale.fv-visible {
-    transform: scale(1);
 }
 
 /* Reveal with fade only */
@@ -293,9 +166,6 @@ body.fv-loaded .fv-hero {
 }
 
 /* Main content fade in */
-.fv-main-content {
-    animation: fv-fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
 
 /* ============================================================
    4. Enhanced Hover Animations
@@ -413,27 +283,6 @@ body.fv-loaded .fv-hero {
 }
 
 /* Category Card Hover */
-.f-home-cat-card,
-.f-cat-card {
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.35s ease;
-}
-
-.f-home-cat-card:hover,
-.f-cat-card:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 16px 32px rgba(43, 29, 22, 0.1);
-}
-
-.f-home-cat-card__image img,
-.f-cat-card__image img {
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.f-home-cat-card:hover .f-home-cat-card__image img,
-.f-cat-card:hover .f-cat-card__image img {
-    transform: scale(1.1);
-}
 
 /* Link Hover - Underline Animation */
 .f-link,
@@ -476,24 +325,6 @@ a:not(.f-btn):not(.f-cta):not(.button):not(.skip-link) {
 .single_add_to_cart_button.added {
     background: #6f806c !important;
     animation: fv-glowSuccess 0.8s ease;
-}
-
-.f-add-to-cart-btn.loading {
-    pointer-events: none;
-}
-
-.f-add-to-cart-btn.loading::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 20px;
-    height: 20px;
-    border: 2px solid transparent;
-    border-top-color: currentColor;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    animation: fv-spin 0.8s linear infinite;
 }
 
 /* Quantity Stepper Animation */
@@ -621,18 +452,6 @@ select:focus-visible {
 /* ============================================================
    9. Floating Elements
    ============================================================ */
-
-.fv-float {
-    animation: fv-float 3s ease-in-out infinite;
-}
-
-.fv-float-slow {
-    animation: fv-float 4s ease-in-out infinite;
-}
-
-.fv-float-fast {
-    animation: fv-float 2s ease-in-out infinite;
-}
 
 /* ============================================================
    10. Progress & Loading Animations

@@ -112,7 +112,9 @@
 .ax-name-col { width: auto; }
 .ax-price-col { width: 140px; }
 .ax-stock-col { width: 140px; }
-.ax-action-col { width: 200px; }
+.ax-action-col {
+	width: 200px;
+}
 
 .ax-wishlist-item {
     opacity: 1 !important;
@@ -216,9 +218,9 @@
 
 /* Action Buttons */
 .ax-action-col {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .ax-btn {
@@ -420,52 +422,6 @@
    -------------------------------------------------- */
 
 /* Shipping Progress */
-.ax-shipping-progress {
-    margin-top: 20px;
-    padding: 16px 20px;
-    background: white;
-    border-radius: 12px;
-    max-width: 500px;
-    margin-left: auto;
-    margin-right: auto;
-    box-shadow: 0 2px 12px rgba(43, 29, 22, 0.06);
-}
-
-.ax-progress-text {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 14px;
-    color: #191816;
-    margin: 0 0 12px;
-}
-
-.ax-progress-text.success {
-    color: #6f806c;
-}
-
-.ax-progress-text svg {
-    color: #c5a880;
-}
-
-.ax-progress-text.success svg {
-    color: #6f806c;
-}
-
-.ax-progress-bar {
-    height: 6px;
-    background: #e5ddd2;
-    border-radius: 3px;
-    overflow: hidden;
-}
-
-.ax-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #c5a880, #d4b896);
-    border-radius: 3px;
-    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
 
 /* Cart Grid */
 .ax-cart-grid {
@@ -838,9 +794,7 @@
 }
 
 .fv-reveal-stagger > * {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+	transition: opacity 0.4s ease-out, transform 0.4s ease-out;
 }
 
 .fv-reveal-stagger > *:nth-child(1) { transition-delay: 0ms; }
@@ -853,8 +807,8 @@
 .fv-reveal-stagger > *:nth-child(8) { transition-delay: 420ms; }
 
 .fv-reveal-stagger > * {
-    opacity: 1;
-    transform: translateY(0);
+	opacity: 1;
+	transform: translateY(0);
 }
 
 .fv-reveal-up {

@@ -464,7 +464,6 @@ body.tax-product_tag .fv-primary-nav a[aria-current="page"]::after {
 	height: 4px;
 	border-radius: 999px;
 	background: var(--ds-sand);
-	z-index: 1;
 }
 
 .ds-dual-range__fill {
@@ -474,7 +473,6 @@ body.tax-product_tag .fv-primary-nav a[aria-current="page"]::after {
 	height: 4px;
 	border-radius: 999px;
 	background: var(--ds-oak);
-	z-index: 2;
 }
 
 input[type="range"]input[type="range"].ds-range-input {
@@ -873,7 +871,6 @@ body.tax-product_cat #despace-shop-results ul.f-products,
 body.tax-product_tag #despace-shop-results ul.f-products {
 	display: grid !important;
 	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-	gap: 22px !important;
 	margin: 0 !important;
 	padding: 0 !important;
 	list-style: none !important;
@@ -1219,9 +1216,6 @@ body.tax-product_tag .f-card-media {
 	margin-top: auto;
 	padding-top: 10px;
 	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 10px;
 }
 
 .f-card-footer .f-card-price {
@@ -1243,7 +1237,6 @@ body.tax-product_tag .f-card-media {
 
 .f-card-footer .f-card-price ins {
 	text-decoration: none !important;
-	font-size: 16.5px !important;
 	font-weight: 700 !important;
 	color: var(--ds-terracotta) !important;
 	white-space: nowrap;
@@ -1252,24 +1245,16 @@ body.tax-product_tag .f-card-media {
 
 .f-card-footer .f-card-add {
 	margin: 0 !important;
-	width: auto !important;
-	max-width: 100% !important;
-	min-width: 0 !important;
-	height: 36px !important;
-	padding: 0 12px !important;
 	border-radius: var(--ds-btn-radius) !important;
 	background: var(--ds-oak-deep) !important;
 	border: 1px solid var(--ds-oak-deep) !important;
 	color: #FFFFFF !important;
-	font-size: 12px !important;
 	font-weight: 600 !important;
 	letter-spacing: 0.01em;
 	white-space: nowrap;
-	flex: 0 0 auto !important;
 	display: inline-flex !important;
 	align-items: center;
 	justify-content: center;
-	gap: 5px;
 	text-decoration: none;
 	transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ds-ease) !important;
 }
@@ -1995,7 +1980,6 @@ body.tax-product_cat nav.woocommerce-pagination ul li a:hover {
 	body.tax-product_cat #despace-shop-results ul.f-products,
 	body.tax-product_tag #despace-shop-results ul.f-products {
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-		gap: 12px !important;
 	}
 
 	.f-card-badges {

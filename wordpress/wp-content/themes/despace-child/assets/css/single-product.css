@@ -44,11 +44,6 @@
     color: #c5b8a8;
 }
 
-.ax-bc-current {
-    color: #191816;
-    font-weight: 500;
-}
-
 /* Product Grid */
 .ax-product-grid {
     display: grid;
@@ -324,53 +319,6 @@
 }
 
 /* Variation Section */
-.ax-variation-section {
-    margin-bottom: 20px;
-}
-
-.ax-var-label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: #8a7a65;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-}
-
-.ax-finish-badge-row {
-    margin-bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 8px;
-    row-gap: 4px;
-    font-size: 0.95rem;
-    line-height: 1.45;
-}
-
-.ax-finish-badge-row .ax-var-label {
-    display: inline-block;
-    margin: 0;
-    flex: 0 0 auto;
-    white-space: nowrap;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    line-height: 1.45;
-    color: #71717a;
-    text-transform: uppercase;
-}
-
-.ax-finish-badge-row .ax-finish-val {
-    margin: 0;
-    min-width: 0;
-    flex: 0 1 auto;
-    color: #18181b;
-    font-weight: 600;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-}
 
 .ax-color-swatches {
     display: flex;
@@ -393,23 +341,6 @@
 
 .ax-color-swatch.active {
     box-shadow: 0 0 0 2px #f7f4ef, 0 0 0 4px #191816;
-}
-
-.ax-selected-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.ax-selected-info strong {
-    font-size: 14px;
-    font-weight: 600;
-    color: #191816;
-}
-
-.ax-selected-info span {
-    font-size: 13px;
-    color: #8a7a65;
 }
 
 /* Availability */
@@ -910,7 +841,7 @@
    REVIEWS & COMMENTS TAB
    ============================================================ */
 #reviews {
-    margin-top: 8px;
+	margin-top: 8px;
 }
 
 #reviews #comments h2.woocommerce-Reviews-title {
@@ -921,28 +852,6 @@
     margin-bottom: 24px;
 }
 
-#reviews ol.commentlist {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 36px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-#reviews ol.commentlist li.review {
-    background: #ffffff;
-    border: 1px solid #e8e2d9;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-}
-
-#reviews .comment_container {
-    display: flex;
-    gap: 16px;
-}
-
 #reviews .comment_container img.avatar {
     width: 44px;
     height: 44px;
@@ -950,10 +859,6 @@
     object-fit: cover;
     flex-shrink: 0;
     border: 1px solid #e8e2d9;
-}
-
-#reviews .comment-text {
-    flex: 1;
 }
 
 #reviews .comment-text .meta {
@@ -1781,3 +1686,278 @@
     }
 }
 
+/* Moved from global style.css (Single Product only) */
+/* ============================================================
+   9. Floating Sticky Add to Cart (Center Pill Glass Capsule)
+   ============================================================ */
+.f-sticky-bar {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	transform: translateX(-50%) translateY(160%);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	background: rgba(252, 250, 247, 0.96);
+	backdrop-filter: blur(28px) saturate(180%);
+	-webkit-backdrop-filter: blur(28px) saturate(180%);
+	border: 1px solid var(--f-line);
+	border-radius: var(--f-radius-pill);
+	box-shadow: 0 16px 40px rgba(42, 29, 22, 0.14);
+	z-index: 850;
+	padding: 8px 14px 8px 18px;
+	transition: transform 0.4s var(--f-ease), opacity 0.3s ease, visibility 0.3s ease;
+	max-width: 620px;
+	width: calc(100vw - 32px);
+	height: 60px;
+	max-height: 60px;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+.f-sticky-bar.is-visible {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateX(-50%) translateY(0);
+}
+
+.f-sticky-bar-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	height: 100%;
+	width: 100%;
+}
+
+.f-sticky-bar-left {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+}
+
+.f-sticky-img-box {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+	max-width: 44px;
+	max-height: 44px;
+	border-radius: 50%;
+	overflow: hidden;
+	flex-shrink: 0;
+	background: #f0ece1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.f-sticky-img {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+	max-width: 44px;
+	max-height: 44px;
+	border-radius: 50%;
+	object-fit: cover;
+	flex-shrink: 0;
+	display: block;
+	font-size: 0 !important;
+	text-indent: -9999px !important;
+	overflow: hidden !important;
+	background: #f0ece1;
+}
+
+.f-sticky-meta {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 2px;
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+}
+
+.f-sticky-meta strong {
+	font-size: 14px;
+	color: var(--f-ink);
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: block;
+	max-width: 320px;
+}
+
+.f-sticky-price {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--f-champagne-dark);
+}
+
+.f-sticky-bar-right {
+	flex-shrink: 0;
+}
+
+.f-sticky-bar-right .f-btn,
+.f-sticky-add-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 22px;
+	min-height: 44px;
+	font-size: 13.5px;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.f-sticky-add-btn svg {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+	display: block;
+}
+
+/* ============================================================
+   20. Luxury WooCommerce Product Reviews Styling
+   ============================================================ */
+#reviews {
+	max-width: 860px;
+	margin: 0 auto;
+}
+
+#reviews #comments h2 {
+	font-family: var(--f-font-editorial, "Newsreader", Georgia, serif);
+	font-size: clamp(20px, 3vw, 24px);
+	font-weight: 500;
+	color: #1c1917;
+	margin-bottom: 20px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+#reviews ol.commentlist {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 32px 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+#reviews ol.commentlist li.review {
+	padding: 16px 18px;
+	background: #ffffff;
+	border: 1px solid rgba(94, 78, 63, 0.12);
+	border-radius: 12px;
+	box-shadow: 0 2px 10px rgba(43, 29, 22, 0.04);
+}
+
+#reviews .comment_container {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+}
+
+#reviews img.avatar {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	border: 1.5px solid #d6cfc7;
+	background: #f4efe9;
+	flex-shrink: 0;
+}
+
+#reviews .comment-text {
+	flex: 1;
+	min-width: 0;
+}
+
+#reviews .star-rating {
+	float: right;
+	color: #c5a059;
+	font-size: 13px;
+	margin-bottom: 4px;
+}
+
+#reviews .meta {
+	font-size: 13.5px;
+	color: #57534e;
+	margin-bottom: 8px;
+}
+
+#reviews .woocommerce-review__author {
+	font-weight: 600;
+	color: #1c1917;
+}
+
+#reviews .woocommerce-review__verified {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	color: #15803d;
+	font-size: 11.5px;
+	font-weight: 500;
+	margin-left: 6px;
+}
+
+#reviews .woocommerce-review__published-date {
+	color: #8c827a;
+	font-size: 12px;
+}
+
+#reviews .description {
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: #292524;
+}
+
+#reviews #review_form_wrapper {
+	background: #ffffff;
+	border: 1px solid rgba(197, 160, 89, 0.3);
+	border-radius: 12px;
+	padding: 22px;
+	box-shadow: 0 4px 16px rgba(43, 29, 22, 0.05);
+}
+
+#reviews #reply-title {
+	font-family: var(--f-font-editorial, "Newsreader", Georgia, serif);
+	font-size: 19px;
+	font-weight: 500;
+	color: #1c1917;
+	margin-bottom: 12px;
+}
+
+#reviews .comment-form-rating {
+	margin-bottom: 12px;
+}
+
+#reviews .comment-form-comment textarea {
+	width: 100%;
+	min-height: 90px;
+	padding: 10px 12px;
+	border: 1px solid #d6cfc7;
+	border-radius: 8px;
+	background: #faf7f2;
+	font-size: 13.5px;
+}
+
+#reviews #submit {
+	background: #1c1917 !important;
+	color: #ffffff !important;
+	border: 0 !important;
+	border-radius: 6px !important;
+	padding: 10px 22px !important;
+	font-weight: 600 !important;
+	cursor: pointer !important;
+}
+
+#reviews #submit:hover {
+	background: #3b2a20 !important;
+}

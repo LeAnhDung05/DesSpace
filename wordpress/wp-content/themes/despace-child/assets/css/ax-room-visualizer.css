@@ -211,33 +211,6 @@ body.ax-3d-modal-open {
 }
 
 /* Stage Viewport */
-.ax-room-stage-viewport {
-  position: relative;
-  width: 100%;
-  height: 480px;
-  max-height: 52vh;
-  background-color: #1A1917;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) inset, 0 4px 16px rgba(0, 0, 0, 0.06);
-}
-
-.ax-room-2d-canvas {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  user-select: none;
-}
-
-.ax-room-stage-bg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-  transition: filter 0.4s ease, transform 0.4s ease;
-}
 
 /* Lighting Tone Overlays */
 .ax-lighting-tone {
@@ -262,35 +235,8 @@ body.ax-3d-modal-open {
 }
 
 /* Filter effects on background when tone changes */
-.ax-room-stage-bg.tone-warm {
-  filter: sepia(0.2) saturate(1.15) brightness(1.02);
-}
-
-.ax-room-stage-bg.tone-natural {
-  filter: none;
-}
-
-.ax-room-stage-bg.tone-moody {
-  filter: contrast(1.1) brightness(0.88) hue-rotate(-6deg);
-}
 
 /* Placed Product (Draggable) */
-.ax-placed-object {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  cursor: grab;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  touch-action: none;
-  transition: filter 0.2s ease;
-}
-
-.ax-placed-object.is-dragging {
-  cursor: grabbing;
-}
 
 /* Xóa khung nền vuông xung quanh sản phẩm trong Room Visualizer */
 .room-visualizer-stage img,
@@ -317,30 +263,6 @@ body.ax-3d-modal-open {
 }
 
 /* Định dạng khung 3D <model-viewer> nằm trực tiếp trên sàn phòng */
-.ax-3d-model-wrapper {
-  position: relative;
-  width: 320px;
-  height: 320px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.despace-3d-stage-viewer,
-.despace-3d-stage-viewer {
-  width: 320px;
-  height: 320px;
-  background-color: transparent !important;
-  --poster-color: transparent;
-  cursor: grab;
-  z-index: 5;
-  transition: transform 0.15s ease-out;
-}
-
-.despace-3d-stage-viewer:active,
-.despace-3d-stage-viewer:active {
-  cursor: grabbing;
-}
 
 /* Cụm nút chuyển chế độ 360° Rotate / Move on Floor / Cutout ở góc trên sân khấu */
 .despace-stage-mode-bar,
@@ -395,70 +317,6 @@ body.ax-3d-modal-open {
 }
 
 /* Finish Swatches in Modal Dock */
-.ax-finish-dots {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ax-finish-dot-btn {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  position: relative;
-}
-
-.ax-finish-dot-btn:hover {
-  transform: scale(1.18);
-}
-
-.ax-finish-dot-btn.active {
-  outline: 2px solid #1C1917;
-  outline-offset: 2.5px;
-  transform: scale(1.08);
-}
-
-.ax-product-shadow {
-  position: absolute;
-  bottom: 26px;
-  width: 60%;
-  height: 20px;
-  background: radial-gradient(ellipse at center, rgba(10, 8, 6, 0.58) 0%, rgba(10, 8, 6, 0) 70%);
-  border-radius: 50%;
-  pointer-events: none;
-  filter: blur(5px);
-  z-index: 1;
-  transition: transform 0.1s ease-out;
-}
-
-.ax-object-anchor {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #1C1917;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
-}
-
-.ax-placed-object:hover .ax-object-anchor,
-.ax-placed-object.is-dragging .ax-object-anchor {
-  opacity: 1;
-  transform: scale(1.05);
-}
 
 /* Stage Hint */
 .ax-stage-hint {
@@ -499,43 +357,6 @@ body.ax-3d-modal-open {
 }
 
 /* 3D Model Stage */
-.ax-room-3d-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: #f3efe8;
-  display: flex;
-  flex-direction: column;
-}
-
-.ax-3d-container {
-  width: 100%;
-  height: 100%;
-  flex: 1;
-}
-
-.ax-3d-container model-viewer {
-  width: 100%;
-  height: 100%;
-  --poster-color: transparent;
-}
-
-.ax-3d-hint {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  background: rgba(28, 25, 23, 0.75);
-  backdrop-filter: blur(8px);
-  border-radius: 9999px;
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 500;
-}
 
 /* Controls Toolbar */
 .ax-room-controls-bar {
@@ -869,9 +690,6 @@ body.ax-3d-modal-open {
 
 /* Responsive adjustments */
 @media (max-width: 900px) {
-  .ax-room-stage-viewport {
-    height: 380px;
-  }
 
   .ax-room-controls-bar {
     justify-content: center;
@@ -900,15 +718,6 @@ body.ax-3d-modal-open {
     padding: 14px 16px;
   }
 
-  .ax-room-stage-viewport {
-    height: 290px;
-  }
-
-  .ax-product-cutout {
-    max-width: 180px;
-    max-height: 180px;
-  }
-
   .ax-room-controls-bar {
     padding: 12px;
     gap: 12px;
@@ -929,7 +738,6 @@ body.ax-3d-modal-open {
     justify-content: center;
   }
 }
-
 
 /* ============================================================
    DeSpace LUXURY — 3D VIEWER & REAL AR PANE ENHANCEMENTS
@@ -1241,22 +1049,6 @@ body.ax-3d-modal-open {
   text-align: center;
   background: #F8F4EE;
   z-index: 30;
-}
-
-.ax-spinner {
-  width: 44px;
-  height: 44px;
-  border: 3px solid rgba(154, 103, 69, 0.18);
-  border-top-color: #9A6745;
-  border-radius: 50%;
-  animation: axSpin 0.9s linear infinite;
-  margin-bottom: 14px;
-}
-
-@keyframes axSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .ax-status-heading {
@@ -2468,4 +2260,58 @@ body.ax-3d-modal-open {
   border: 1px solid #E7E0D7;
   margin-bottom: 12px;
   box-shadow: 0 8px 20px rgba(28, 25, 23, 0.12);
+}
+
+/* ============================================================
+   DeSpace Studio — Room Visualizer 3D Mesh & Smart Cutout
+   ============================================================ */
+/* Xóa khung nền vuông xung quanh sản phẩm trong Room Visualizer */
+.room-visualizer-stage img,
+.despace-visualizer-item,
+.visualizer-furniture-item,
+.room-stage-product,
+.ax-product-cutout {
+	background: transparent !important;
+	box-shadow: none !important;
+	border: none !important;
+	border-radius: 0 !important;
+	padding: 0 !important;
+	filter: drop-shadow(0 20px 18px rgba(20, 14, 8, 0.42)) !important;
+}
+
+/* Định dạng khung 3D <model-viewer> nằm trực tiếp trên sàn phòng */
+
+/* Cụm nút chuyển chế độ 360° Rotate / Move on Floor / Cutout ở góc trên sân khấu */
+.despace-stage-mode-bar {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	z-index: 20;
+	display: inline-flex;
+	gap: 6px;
+	background: rgba(28, 25, 23, 0.72);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	padding: 5px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.despace-stage-mode-btn {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.85);
+	font-size: 12px;
+	font-weight: 500;
+	padding: 6px 12px;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.despace-stage-mode-btn.is-active {
+	background: #ffffff;
+	color: #1c1917;
+	font-weight: 600;
 }

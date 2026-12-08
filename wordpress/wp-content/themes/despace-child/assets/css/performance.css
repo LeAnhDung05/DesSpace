@@ -117,17 +117,6 @@ img[data-src].fv-loaded {
     }
 }
 
-@keyframes f-slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
 @keyframes f-slideInRight {
     from {
         opacity: 0;
@@ -191,34 +180,6 @@ body.fv-loaded .fv-stagger > * {
 }
 .fv-reveal-up.fv-visible {
     transform: translateY(0);
-}
-
-.fv-reveal-down {
-    transform: translateY(-30px);
-}
-.fv-reveal-down.fv-visible {
-    transform: translateY(0);
-}
-
-.fv-reveal-left {
-    transform: translateX(-40px);
-}
-.fv-reveal-left.fv-visible {
-    transform: translateX(0);
-}
-
-.fv-reveal-right {
-    transform: translateX(40px);
-}
-.fv-reveal-right.fv-visible {
-    transform: translateX(0);
-}
-
-.fv-reveal-scale {
-    transform: scale(0.9);
-}
-.fv-reveal-scale.fv-visible {
-    transform: scale(1);
 }
 
 /* Stagger reveal for lists */
@@ -482,18 +443,6 @@ a:not(.f-btn):not(.ax-btn):not(.button):not(.no-underline):not(.skip-link):not(.
     }
 }
 
-.f-float {
-    animation: f-float 3s ease-in-out infinite;
-}
-
-.f-float-slow {
-    animation: f-float 4s ease-in-out infinite;
-}
-
-.f-float-fast {
-    animation: f-float 2s ease-in-out infinite;
-}
-
 /* Chatbot mascot floating */
 .ax-chat-toggle {
     animation: f-float 3.6s ease-in-out infinite;
@@ -656,14 +605,6 @@ a:not(.f-btn):not(.ax-btn):not(.button):not(.no-underline):not(.skip-link):not(.
 }
 
 /* Pulse */
-@keyframes f-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-.f-pulse {
-    animation: f-pulse 2s ease-in-out infinite;
-}
 
 /* Mobile: Always visible immediately without blank flashes */
 @media (max-width: 768px) {
@@ -700,5 +641,4 @@ a:not(.f-btn):not(.ax-btn):not(.button):not(.no-underline):not(.skip-link):not(.
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 420px;
 }
-
 

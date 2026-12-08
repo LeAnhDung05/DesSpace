@@ -722,10 +722,6 @@ body.despace-theme-noel .ax-chat-toggle--astro .ax-chat-mascot-img {
 	object-fit: cover;
 }
 
-body.despace-theme-noel .f-filter-group--seasonal summary {
-	color: var(--noel-primary);
-}
-
 body.despace-theme-noel .f-card-ar-btn {
 	background: var(--noel-primary);
 	border-color: var(--noel-gold-soft);
@@ -778,19 +774,6 @@ body.despace-theme-noel .ax-room-badge {
 	background: var(--noel-primary);
 	color: var(--noel-gold-bright);
 	border: 1px solid var(--noel-gold-soft);
-}
-
-body.despace-theme-noel .ds-pdp-holiday-note {
-	margin-top: 10px;
-	padding: 10px 14px;
-	border-radius: 10px;
-	background: var(--noel-surface-warm);
-	border: 1px solid var(--noel-gold-soft);
-	font-size: 12.5px;
-	color: var(--noel-primary);
-	display: flex;
-	align-items: center;
-	gap: 8px;
 }
 
 /* 8. Footer — Winter Evergreen Silhouette Skyline */
