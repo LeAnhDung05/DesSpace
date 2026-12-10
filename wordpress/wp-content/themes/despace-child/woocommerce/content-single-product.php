@@ -248,7 +248,7 @@ $custom_badge     = get_post_meta( $id, '_despace_badge', true ) ?: get_post_met
                     } elseif ( ! empty( $model_info['dimensions'] ) ) {
                         $dim_str = $model_info['dimensions'];
                     }
-                    $image_url  = wp_get_attachment_image_url( $product->get_image_id(), 'large' );
+                    $image_url  = despace_product_poster_url( $product->get_id() );
                     $prod_title_clean = function_exists( 'furniva_translate_product_title' ) ? furniva_translate_product_title( $product->get_name(), $product ) : $product->get_name();
                     $price_clean = function_exists( 'despace_format_plain_price' ) ? despace_format_plain_price( $product->get_price() ) : html_entity_decode( wp_strip_all_tags( wc_price( $product->get_price() ) ), ENT_QUOTES, 'UTF-8' );
                     $regular_price_clean = $product->is_on_sale() ? ( function_exists( 'despace_format_plain_price' ) ? despace_format_plain_price( $product->get_regular_price() ) : html_entity_decode( wp_strip_all_tags( wc_price( $product->get_regular_price() ) ), ENT_QUOTES, 'UTF-8' ) ) : '';

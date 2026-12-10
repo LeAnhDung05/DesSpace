@@ -49,6 +49,7 @@ class Product3DModule {
 		add_filter( 'upload_mimes', array( $this, 'register_mime_types' ), 10, 2 );
 		add_filter( 'wp_check_filetype_and_ext', array( $this, 'correct_filetype_ext' ), 10, 4 );
 		add_filter( 'wp_handle_upload_prefilter', array( $this, 'validate_3d_upload_file' ) );
+		add_filter( 'wp_handle_sideload_prefilter', array( $this, 'validate_3d_upload_file' ) );
 
 		// 2. Admin Meta Box for 3D / AR
 		add_action( 'add_meta_boxes_product', array( $this, 'register_meta_box' ) );
@@ -94,14 +95,9 @@ class Product3DModule {
 		$fsize = (int) filesize( $file );
 
 		if ( 'glb' === $ext ) {
-			if ( $fsize < 12 ) {
-				return $data;
-			}
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-			$header = file_get_contents( $file, false, null, 0, 8 );
-			$magic  = substr( $header, 0, 4 );
-			$ver    = unpack( 'V', substr( $header, 4, 4 ) )[1] ?? 0;
-			if ( 'glTF' !== $magic || 2 !== $ver ) {
+			if ( ! isset( $mimes['glb'] ) || ! despace_valid_glb_binary( $file ) ) {
+				$data['ext'] = false;
+				$data['type'] = false;
 				return $data;
 			}
 			$data['ext']  = 'glb';
@@ -159,33 +155,13 @@ class Product3DModule {
 				return $file;
 			}
 
-			// 2. Validate binary magic bytes if temporary file is readable
 			$tmp = $file['tmp_name'] ?? '';
-			if ( is_string( $tmp ) && is_readable( $tmp ) ) {
-				if ( 'glb' === $ext ) {
-					if ( $fsize < 12 ) {
-						$file['error'] = __( 'Tệp GLB không hợp lệ hoặc bị hỏng (kích thước quá nhỏ).', 'despace-core' );
-						return $file;
-					}
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-					$header = file_get_contents( $tmp, false, null, 0, 8 );
-					$magic  = substr( $header, 0, 4 );
-					$ver    = unpack( 'V', substr( $header, 4, 4 ) )[1] ?? 0;
-					if ( 'glTF' !== $magic || 2 !== $ver ) {
-						$file['error'] = __( 'Tệp GLB không đúng chuẩn glTF 2.0 Binary (Magic header không khớp).', 'despace-core' );
-						return $file;
-					}
-				} elseif ( 'usdz' === $ext ) {
-					if ( $fsize < 30 ) {
-						$file['error'] = __( 'Tệp USDZ không hợp lệ hoặc bị hỏng.', 'despace-core' );
-						return $file;
-					}
-					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-					$magic = file_get_contents( $tmp, false, null, 0, 4 );
-					if ( "PK\x03\x04" !== $magic ) {
-						$file['error'] = __( 'Tệp USDZ không hợp lệ (cần định dạng package zip chuẩn của Apple AR).', 'despace-core' );
-						return $file;
-					}
+			if ( 'glb' === $ext && ! despace_valid_glb_binary( $tmp ) ) {
+				$file['error'] = __( 'Tệp GLB không hợp lệ hoặc bị hỏng.', 'despace-core' );
+			} elseif ( 'usdz' === $ext && is_string( $tmp ) && is_readable( $tmp ) ) {
+				$magic = file_get_contents( $tmp, false, null, 0, 4 );
+				if ( $fsize < 30 || "PK\x03\x04" !== $magic ) {
+					$file['error'] = __( 'Tệp USDZ không hợp lệ hoặc bị hỏng.', 'despace-core' );
 				}
 			}
 		}
@@ -282,12 +258,6 @@ class Product3DModule {
 				<p class="description"><?php esc_html_e( 'Định dạng chuẩn Binary glTF 2.0 (.glb), dung lượng tối đa <= 20MB (khuyến nghị <= 12MB). Tỷ lệ scale: 1 đơn vị 3D = 1 mét thực tế.', 'despace-core' ); ?></p>
 			</div>
 
-			<!-- 2. Fallback GLB URL -->
-			<div class="despace-meta-row">
-				<label for="despace_glb_url"><?php esc_html_e( 'Đường dẫn GLB trực tiếp (URL dự phòng nếu không dùng Attachment ID)', 'despace-core' ); ?></label>
-				<input type="url" class="regular-text" id="despace_glb_url" name="despace_glb_url" value="<?php echo esc_attr( $glb_url ); ?>" placeholder="https://..." />
-			</div>
-
 			<!-- 3. Poster Image Picker -->
 			<div class="despace-meta-row">
 				<label for="despace_poster_attachment_id"><?php esc_html_e( 'Ảnh Poster 3D (Thumbnail tải trước)', 'despace-core' ); ?></label>
@@ -364,33 +334,21 @@ class Product3DModule {
 	 * Save Meta Box data.
 	 */
 	public function save_meta_box( $post_id ): void {
-		// 1. Verify CSRF Nonce
-		if ( ! isset( $_POST['despace_3d_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['despace_3d_nonce'] ) ), 'despace_save_3d_meta' ) ) {
+		if ( ! isset( $_POST['despace_3d_nonce'] ) || ! is_string( $_POST['despace_3d_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['despace_3d_nonce'] ) ), 'despace_save_3d_meta' ) ) {
 			return;
 		}
-
-		// 2. Ignore autosave requests
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 			return;
 		}
-
-		// 3. Strict RBAC capability check: edit_post, manage_despace_3d, or manage_woocommerce (per SECURITY_AUDIT.md)
-		$can_manage_3d = current_user_can( 'edit_post', $post_id )
-			|| current_user_can( 'manage_despace_3d' )
-			|| current_user_can( 'manage_woocommerce' );
-
-		if ( ! $can_manage_3d ) {
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
 
 		// 1. GLB Attachment ID (Golden Rule: Attachment ID > 0)
-		if ( isset( $_POST['despace_glb_attachment_id'] ) ) {
+		if ( isset( $_POST['despace_glb_attachment_id'] ) && is_string( $_POST['despace_glb_attachment_id'] ) && ctype_digit( $_POST['despace_glb_attachment_id'] ) ) {
 			$att_id = absint( $_POST['despace_glb_attachment_id'] );
 			if ( $att_id > 0 ) {
-				$mime = get_post_mime_type( $att_id );
-				$file = get_attached_file( $att_id );
-				$ext  = strtolower( pathinfo( $file ?: '', PATHINFO_EXTENSION ) );
-				if ( in_array( $mime, array( 'model/gltf-binary', 'model/gltf+json' ), true ) || 'glb' === $ext || 'gltf' === $ext ) {
+				if ( despace_valid_glb_attachment( $att_id ) ) {
 					update_post_meta( $post_id, '_despace_glb_attachment_id', $att_id );
 				}
 			} else {
@@ -399,22 +357,12 @@ class Product3DModule {
 		}
 
 		// 2. Poster Attachment ID
-		if ( isset( $_POST['despace_poster_attachment_id'] ) ) {
+		if ( isset( $_POST['despace_poster_attachment_id'] ) && is_string( $_POST['despace_poster_attachment_id'] ) && ctype_digit( $_POST['despace_poster_attachment_id'] ) ) {
 			$poster_id = absint( $_POST['despace_poster_attachment_id'] );
-			if ( $poster_id > 0 ) {
+			if ( $poster_id > 0 && wp_attachment_is_image( $poster_id ) ) {
 				update_post_meta( $post_id, '_despace_poster_attachment_id', $poster_id );
-			} else {
+			} elseif ( 0 === $poster_id ) {
 				delete_post_meta( $post_id, '_despace_poster_attachment_id' );
-			}
-		}
-
-		// 3. Fallback GLB URL
-		if ( isset( $_POST['despace_glb_url'] ) ) {
-			$raw_url = sanitize_text_field( wp_unslash( $_POST['despace_glb_url'] ) );
-			if ( '' !== $raw_url ) {
-				update_post_meta( $post_id, '_despace_glb_url', esc_url_raw( $raw_url ) );
-			} else {
-				delete_post_meta( $post_id, '_despace_glb_url' );
 			}
 		}
 
@@ -621,72 +569,30 @@ class Product3DModule {
 			return $url;
 		};
 
-		// Helper to resolve poster thumbnail with fallback to product featured image (per Issue #6)
-		$resolve_poster = static function( int $pid, int $custom_poster_id, string $legacy_thumb = '' ) use ( $resolve_asset_url ): array {
-			// 1. Check custom poster attachment if valid and exists
-			if ( $custom_poster_id > 0 ) {
-				$custom_url = wp_get_attachment_image_url( $custom_poster_id, 'full' );
-				if ( ! empty( $custom_url ) ) {
-					return array(
-						'id'     => $custom_poster_id,
-						'url'    => $custom_url,
-						'source' => 'custom',
-					);
-				}
-			}
-
-			// 2. Fallback to product featured image (get_post_thumbnail_id)
-			if ( function_exists( 'get_post_thumbnail_id' ) ) {
-				$thumb_id = absint( get_post_thumbnail_id( $pid ) );
-				if ( $thumb_id > 0 ) {
-					$thumb_url = wp_get_attachment_image_url( $thumb_id, 'full' );
-					if ( ! empty( $thumb_url ) ) {
-						return array(
-							'id'     => $thumb_id,
-							'url'    => $thumb_url,
-							'source' => 'product_image',
-						);
-					}
-				}
-			}
-
-			// 3. Fallback to legacy seed thumbnail url if present
-			if ( ! empty( $legacy_thumb ) ) {
-				return array(
-					'id'     => 0,
-					'url'    => $resolve_asset_url( $legacy_thumb ),
-					'source' => 'custom',
-				);
-			}
-
-			return array(
-				'id'     => 0,
-				'url'    => '',
-				'source' => 'none',
-			);
-		};
-
 		if ( $row && ! empty( $row['glb_url'] ) ) {
 			$glb_att_db    = absint( get_post_meta( $product_id, '_despace_glb_attachment_id', true ) );
 			$poster_att_db = absint( get_post_meta( $product_id, '_despace_poster_attachment_id', true ) );
-			$poster_info   = $resolve_poster( $product_id, $poster_att_db, (string) ( $row['thumbnail_url'] ?? '' ) );
+			$poster_url_db = despace_product_poster_url( $product_id );
+			$media_url = $glb_att_db && despace_valid_glb_attachment( $glb_att_db ) ? wp_get_attachment_url( $glb_att_db ) : '';
+			if ( $glb_att_db && ! $media_url ) {
+				return array( 'has_3d' => false, 'glb_url' => '', 'usdz_url' => '', 'thumbnail' => $poster_url_db, 'ar_enabled' => false );
+			}
+			$ar_flag = get_post_meta( $product_id, '_despace_enable_ar', true );
 			$orbit_db      = get_post_meta( $product_id, '_despace_3d_camera_orbit', true ) ?: '45deg 75deg 2.5m';
 			$fov_db        = get_post_meta( $product_id, '_despace_3d_field_of_view', true ) ?: '30deg';
 
 			return array(
 				'has_3d'               => true,
-				'glb_url'              => $append_mtime_version( $resolve_asset_url( (string) $row['glb_url'] ) ),
+				'glb_url'              => $append_mtime_version( $media_url ?: $resolve_asset_url( (string) $row['glb_url'] ) ),
 				'usdz_url'             => ! empty( $row['usdz_url'] ) ? $append_mtime_version( $resolve_asset_url( (string) $row['usdz_url'] ) ) : '',
-				'thumbnail'            => $poster_info['url'],
-				'poster_url'           => $poster_info['url'],
-				'poster_attachment_id' => $poster_info['id'],
-				'poster_source'        => $poster_info['source'],
-				'ar_enabled'           => (bool) ( $row['ar_enabled'] ?? 1 ),
+				'thumbnail'            => ! empty( $poster_url_db ) ? $poster_url_db : ( ! empty( $row['thumbnail_url'] ) ? $resolve_asset_url( (string) $row['thumbnail_url'] ) : '' ),
+				'ar_enabled'           => '' !== $ar_flag ? 'yes' === $ar_flag : (bool) ( $row['ar_enabled'] ?? 1 ),
 				'width'                => $row['width'] ?? 0,
 				'depth'                => $row['depth'] ?? 0,
 				'height'               => $row['height'] ?? 0,
 				'unit'                 => $row['unit'] ?? 'cm',
 				'glb_attachment_id'    => $glb_att_db,
+				'poster_attachment_id' => $poster_att_db,
 				'camera_orbit'         => $orbit_db,
 				'field_of_view'        => $fov_db,
 			);
@@ -699,13 +605,13 @@ class Product3DModule {
 			?: get_post_meta( $product_id, '_glb_file', true );
 
 		if ( $glb_att ) {
-			$glb_url = wp_get_attachment_url( $glb_att );
+			$glb_url = despace_valid_glb_attachment( $glb_att ) ? wp_get_attachment_url( $glb_att ) : '';
 		}
 
 		if ( $glb_url ) {
-			$poster_att  = absint( get_post_meta( $product_id, '_despace_poster_attachment_id', true ) );
-			$poster_info = $resolve_poster( $product_id, $poster_att, '' );
-			$dimensions  = get_post_meta( $product_id, '_despace_3d_dimensions', true );
+			$poster_att = absint( get_post_meta( $product_id, '_despace_poster_attachment_id', true ) );
+			$poster_url = despace_product_poster_url( $product_id );
+			$dimensions = get_post_meta( $product_id, '_despace_3d_dimensions', true );
 			if ( ! is_array( $dimensions ) ) {
 				$dimensions = array();
 			}
@@ -715,30 +621,25 @@ class Product3DModule {
 				'has_3d'               => true,
 				'glb_url'              => $glb_url,
 				'usdz_url'             => '',
-				'thumbnail'            => $poster_info['url'],
-				'poster_url'           => $poster_info['url'],
-				'poster_attachment_id' => $poster_info['id'],
-				'poster_source'        => $poster_info['source'],
+				'thumbnail'            => $poster_url,
 				'ar_enabled'           => 'no' !== $enable_ar,
 				'width'                => $dimensions['width'] ?? 0,
 				'depth'                => $dimensions['length'] ?? 0,
 				'height'               => $dimensions['height'] ?? 0,
 				'unit'                 => $dimensions['unit'] ?? 'cm',
 				'glb_attachment_id'    => $glb_att,
+				'poster_attachment_id' => $poster_att,
 				'camera_orbit'         => get_post_meta( $product_id, '_despace_3d_camera_orbit', true ) ?: '45deg 75deg 2.5m',
 				'field_of_view'        => get_post_meta( $product_id, '_despace_3d_field_of_view', true ) ?: '30deg',
 			);
 		}
 
 		return array(
-			'has_3d'               => false,
-			'glb_url'              => '',
-			'usdz_url'             => '',
-			'thumbnail'            => '',
-			'poster_url'           => '',
-			'poster_attachment_id' => 0,
-			'poster_source'        => 'none',
-			'ar_enabled'           => false,
+			'has_3d'     => false,
+			'glb_url'    => '',
+			'usdz_url'   => '',
+			'thumbnail'  => '',
+			'ar_enabled' => false,
 		);
 	}
 
@@ -758,7 +659,7 @@ class Product3DModule {
 
 		echo sprintf(
 			'<div class="despace-3d-action-wrapper" style="margin: 16px 0;">
-				<button type="button" class="despace-btn-view-3d f-btn-3d" data-glb="%s" data-usdz="%s" data-poster="%s" data-product-id="%d" data-title="%s">
+				<button type="button" class="despace-btn-view-3d f-btn-3d" data-glb="%s" data-usdz="%s" data-product-id="%d" data-title="%s">
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px; vertical-align:middle;">
 						<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
 					</svg>
@@ -767,7 +668,6 @@ class Product3DModule {
 			</div>',
 			esc_url( $info['glb_url'] ),
 			esc_url( $info['usdz_url'] ),
-			esc_url( $info['poster_url'] ?? $info['thumbnail'] ?? '' ),
 			esc_attr( $product->get_id() ),
 			esc_attr( $product->get_name() ),
 			esc_html__( 'Trải nghiệm Không gian 3D & AR', 'despace-core' )

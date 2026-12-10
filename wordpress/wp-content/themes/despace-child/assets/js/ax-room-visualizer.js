@@ -263,7 +263,7 @@
     }
 
     var has3D = !!glbUrl;
-    var arEnabled = has3D && ($elem.data('ar-enabled') === 'yes' || $elem.data('ar-enabled') === true || $elem.data('ar-enabled') === 1 || !!usdzUrl);
+    var arEnabled = has3D && ($elem.data('ar-enabled') === 'yes' || $elem.data('ar-enabled') === true || $elem.data('ar-enabled') === 1 || ($elem.data('ar-enabled') == null && !!usdzUrl));
 
     currentProduct = {
       id: id,
@@ -294,6 +294,8 @@
     var $modal = $('#ax-room-visualizer-modal');
     if (!$modal.length) return;
 
+    $('#axTabBtnAR, .ax-trigger-live-cam').toggle(currentProduct.arEnabled);
+    $('#axMainModelViewer').attr('poster', currentProduct.image || null);
     state.lastTriggerEl = triggerEl || document.activeElement;
     state.isModalOpen = true;
 
@@ -376,6 +378,7 @@
     $loading.hide();
     $error.hide();
     $unsupported.hide();
+    $('#ax3DFallbackPoster').hide().removeAttr('src');
     resetInteractive3DUI();
 
     if (!currentProduct.has3D || !currentProduct.glbUrl) {
@@ -393,7 +396,7 @@
     mv.addEventListener('load', onModelLoad);
     mv.addEventListener('error', onModelError);
 
-    mv.src = currentProduct.glbUrl;
+    var alreadyLoaded = mv.loaded && mv.getAttribute('src') === currentProduct.glbUrl;
     mv.setAttribute('src', currentProduct.glbUrl);
     if (currentProduct.usdzUrl) {
       mv.setAttribute('ios-src', currentProduct.usdzUrl);
@@ -402,6 +405,7 @@
     }
 
     mv.autoRotate = state.autoRotate;
+    if (alreadyLoaded) onModelLoad();
     loadInteractive3DStage(currentProduct.glbUrl);
   }
 
@@ -912,10 +916,16 @@
     console.warn('[DeSpace 3D] Failed to load model:', err);
     state.modelLoaded = false;
     $('#ax3DLoadingOverlay').hide();
+    if (currentProduct.image) {
+      $('#ax3DFallbackPoster').attr('src', currentProduct.image).attr('alt', currentProduct.name).show();
+    } else {
+      $('#ax3DFallbackPoster').hide().removeAttr('src');
+    }
     $('#ax3DErrorOverlay').fadeIn(150);
   }
 
   function switchTab(targetTab) {
+    if (targetTab === 'ar' && !currentProduct.arEnabled) targetTab = '3d';
     state.activeTab = targetTab;
 
     $('#axTabBtn3D').toggleClass('active', targetTab === '3d').attr('aria-selected', targetTab === '3d');
@@ -987,6 +997,7 @@
   }
 
   function switchArSubView(viewMode) {
+    if (!currentProduct.arEnabled) return;
     state.arSubView = viewMode;
     $('#axSubModeQrBtn').toggleClass('is-active', viewMode === 'handoff');
     $('#axSubModeLiveCamBtn').toggleClass('is-active', viewMode === 'live-camera');

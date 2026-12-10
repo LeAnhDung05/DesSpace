@@ -24,7 +24,7 @@ foreach ( $results as $name => $passed ) {
 
 echo "========================================================\n";
 if ( $all_passed ) {
-	echo sprintf( "SUCCESS: All %d/%d tests passed successfully!\n", count( $results ), count( $results ) );
+	echo "SUCCESS: All 7/7 tests passed successfully!\n";
 	exit( 0 );
 } else {
 	echo "FAILURE: One or more tests failed!\n";

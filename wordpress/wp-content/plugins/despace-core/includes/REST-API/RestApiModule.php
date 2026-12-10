@@ -779,7 +779,7 @@ class RestApiModule {
 		}
 
 		$poster_att = absint( $info['poster_attachment_id'] ?? get_post_meta( $product_id, '_despace_poster_attachment_id', true ) );
-		$poster_url = $poster_att ? wp_get_attachment_image_url( $poster_att, 'full' ) : ( $info['thumbnail'] ?? '' );
+		$poster_url = $info['thumbnail'] ?? '';
 
 		// Strict payload conforming to API_CONTRACT.md section 4.2
 		$response_payload = array(
@@ -794,7 +794,6 @@ class RestApiModule {
 			'poster'     => array(
 				'attachment_id' => $poster_att,
 				'url'           => $poster_url,
-				'source'        => $info['poster_source'] ?? ( $poster_att ? 'custom' : 'product_image' ),
 			),
 			'config'     => array(
 				'enable_ar'     => ! empty( $info['ar_enabled'] ),
@@ -842,11 +841,15 @@ class RestApiModule {
 
 		// Support glb_attachment_id (API Contract) and model_attachment_id (legacy)
 		$model_id = absint( $request->get_param( 'glb_attachment_id' ) ?? $request->get_param( 'model_attachment_id' ) ?? 0 );
+		$poster_id = absint( $request->get_param( 'poster_attachment_id' ) ?? 0 );
+		if ( $poster_id && ! wp_attachment_is_image( $poster_id ) ) {
+			return new WP_REST_Response( array(
+				'code'    => 'despace_invalid_poster_attachment',
+				'message' => 'Ảnh poster phải là tệp ảnh trong Media Library.',
+			), 400 );
+		}
 		if ( $model_id ) {
-			$mime = get_post_mime_type( $model_id );
-			$file = get_attached_file( $model_id );
-			$ext  = strtolower( pathinfo( $file ?: '', PATHINFO_EXTENSION ) );
-			if ( ! in_array( $mime, array( 'model/gltf-binary', 'model/gltf+json' ), true ) && 'glb' !== $ext && 'gltf' !== $ext ) {
+			if ( ! despace_valid_glb_attachment( $model_id ) ) {
 				return new WP_REST_Response( array(
 					'code'    => 'despace_invalid_glb_attachment',
 					'message' => 'Tệp đính kèm phải là mô hình 3D hợp lệ (.glb / model/gltf-binary).',
@@ -855,7 +858,6 @@ class RestApiModule {
 			update_post_meta( $product_id, '_despace_glb_attachment_id', $model_id );
 		}
 
-		$poster_id = absint( $request->get_param( 'poster_attachment_id' ) ?? 0 );
 		if ( $poster_id ) {
 			update_post_meta( $product_id, '_despace_poster_attachment_id', $poster_id );
 		}
