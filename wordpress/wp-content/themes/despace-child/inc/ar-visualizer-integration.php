@@ -46,6 +46,14 @@ function ax_get_product_3d_info( $product_id ) {
 	$usdz = $row ? $row->usdz_url : ( get_post_meta( $product_id, '_despace_model_usdz', true ) ?: get_post_meta( $product_id, '_axgnud_model_usdz', true ) );
 	$ar_meta = get_post_meta( $product_id, '_ar_enabled', true );
 	$ar_enabled_flag = $row ? (int) $row->ar_enabled : ( 'yes' === $ar_meta || '1' === $ar_meta );
+	$attachment_id = get_post_meta( $product_id, '_despace_glb_attachment_id', true );
+	if ( $attachment_id ) {
+		$glb = $attachment_id;
+	}
+	$ar_flag = get_post_meta( $product_id, '_despace_enable_ar', true );
+	if ( '' !== $ar_flag ) {
+		$ar_enabled_flag = (int) ( 'yes' === $ar_flag );
+	}
 	$model_status = $row ? $row->model_status : ( get_post_meta( $product_id, '_despace_3d_status', true ) ?: ( get_post_meta( $product_id, '_axgnud_3d_status', true ) ?: 'published' ) );
 
 	if ( ! $glb ) {
@@ -62,7 +70,11 @@ function ax_get_product_3d_info( $product_id ) {
 
 	$glb_url = '';
 	if ( $glb ) {
-		$glb_url = is_numeric( $glb ) ? wp_get_attachment_url( $glb ) : $glb;
+		if ( is_numeric( $glb ) ) {
+			$glb_url = despace_valid_glb_attachment( absint( $glb ) ) ? (string) wp_get_attachment_url( $glb ) : '';
+		} else {
+			$glb_url = $glb;
+		}
 		if ( $glb_url && strpos( $glb_url, 'http' ) !== 0 ) {
 			$glb_url = home_url( '/' . ltrim( $glb_url, '/' ) );
 		}
@@ -85,6 +97,20 @@ function ax_get_product_3d_info( $product_id ) {
 
 	// Append local filemtime cache-buster so browsers never load stale cached single-mesh GLB/USDZ
 	$uploads = wp_get_upload_dir();
+	if ( $glb_url && ! is_numeric( $glb ) ) {
+		$path = rawurldecode( (string) wp_parse_url( $glb_url, PHP_URL_PATH ) );
+		$base = trailingslashit( $uploads['baseurl'] );
+		if ( 'glb' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
+			$glb_url = '';
+		} elseif ( 0 === strpos( $glb_url, $base ) ) {
+			$relative = rawurldecode( (string) wp_parse_url( substr( $glb_url, strlen( $base ) ), PHP_URL_PATH ) );
+			$root = realpath( $uploads['basedir'] );
+			$file = $root ? realpath( $root . DIRECTORY_SEPARATOR . $relative ) : false;
+			if ( ! $file || 0 !== strpos( $file, $root . DIRECTORY_SEPARATOR ) || ! despace_valid_glb_file( $file ) ) {
+				$glb_url = '';
+			}
+		}
+	}
 	if ( ! empty( $uploads['baseurl'] ) && ! empty( $uploads['basedir'] ) ) {
 		foreach ( array( 'glb_url', 'usdz_url' ) as $url_var ) {
 			if ( ! empty( $$url_var ) && false === strpos( $$url_var, '?' ) && 0 === strpos( $$url_var, $uploads['baseurl'] ) ) {
@@ -214,7 +240,10 @@ function ar_add_button_to_product() {
 	if ( ! $product || $product->is_virtual() ) return;
 
 	$model_info = ax_get_product_3d_info( $product->get_id() );
-	$image_url  = wp_get_attachment_image_url( $product->get_image_id(), 'large' );
+	if ( empty( $model_info['ar_enabled'] ) ) {
+		return;
+	}
+	$image_url = despace_product_poster_url( $product->get_id() );
 	$dims       = $product->get_dimensions( false );
 	$dim_str    = '';
 	if ( ! empty( $dims['length'] ) && ! empty( $dims['width'] ) && ! empty( $dims['height'] ) ) {
@@ -232,6 +261,7 @@ function ar_add_button_to_product() {
 		data-product-raw-price="' . esc_attr( $product->get_price() ) . '"
 		data-product-image="' . esc_url( $image_url ) . '"
 		data-product-dimensions="' . esc_attr( $dim_str ) . '"
+		data-ar-enabled="' . ( $model_info['ar_enabled'] ? 'yes' : 'no' ) . '"
 		data-has-3d="' . ( $model_info['has_3d'] ? 'yes' : 'no' ) . '"
 		data-glb-url="' . esc_url( $model_info['glb_url'] ) . '"
 		data-usdz-url="' . esc_url( $model_info['usdz_url'] ) . '"
@@ -256,7 +286,7 @@ function ar_add_product_data() {
 	if ( ! $product ) return;
 
 	$dimensions = $product->get_dimensions( false );
-	$image_url  = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_single' );
+	$image_url  = despace_product_poster_url( $product->get_id() );
 	$model_info = ax_get_product_3d_info( $product->get_id() );
 	$prod_name  = function_exists( 'furniva_translate_product_title' ) ? furniva_translate_product_title( $product->get_name(), $product ) : $product->get_name();
 	$price_text = despace_format_plain_price( $product->get_price() );
@@ -271,7 +301,8 @@ function ar_add_product_data() {
 		 data-product-width="' . esc_attr( $dimensions['width'] ?? 100 ) . '"
 		 data-product-height="' . esc_attr( $dimensions['height'] ?? 80 ) . '"
 		 data-product-length="' . esc_attr( $dimensions['length'] ?? 80 ) . '"
-		 data-has-3d="' . ( $model_info['has_3d'] ? 'yes' : 'no' ) . '"
+		 data-ar-enabled="' . ( $model_info['ar_enabled'] ? 'yes' : 'no' ) . '"
+		data-has-3d="' . ( $model_info['has_3d'] ? 'yes' : 'no' ) . '"
 		 data-glb-url="' . esc_url( $model_info['glb_url'] ) . '"
 		 data-usdz-url="' . esc_url( $model_info['usdz_url'] ) . '"
 		 data-ar-page-url="' . esc_url( ax_get_ar_page_url() ) . '"

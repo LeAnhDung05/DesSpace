@@ -63,6 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<!-- Model Viewer Component -->
 					<model-viewer id="axMainModelViewer" class="ax-main-model-viewer"
 						alt="DeSpace 3D Product Model"
+						loading="lazy"
 						camera-controls
 						auto-rotate
 						rotation-per-second="18deg"
@@ -179,7 +180,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 					<!-- Status: Error Overlay -->
 					<div class="ax-status-overlay ax-overlay-error" id="ax3DErrorOverlay" style="display:none;">
-						<div class="ax-status-icon">⚠</div>
+						<img id="ax3DFallbackPoster" alt="" style="display:none; max-width:80%; max-height:45%; object-fit:contain;" />
 						<h3 class="ax-status-heading"><?php echo esc_html( furniva_t( 'Cannot Load 3D Model', 'Không Thể Tải Mô Hình 3D' ) ); ?></h3>
 						<p class="ax-status-desc"><?php echo esc_html( furniva_t( 'Unable to load 3D asset file. Please check your network connection.', 'Không thể tải file mô hình 3D. Vui lòng kiểm tra lại kết nối mạng.' ) ); ?></p>
 						<button type="button" class="ax-btn ax-btn-primary ax-retry-btn" id="axBtnRetryLoad3D">

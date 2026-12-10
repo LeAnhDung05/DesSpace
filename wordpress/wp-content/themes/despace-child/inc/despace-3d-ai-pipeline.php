@@ -37,7 +37,7 @@ add_action( 'add_meta_boxes', function() {
 } );
 
 function axgnud_render_3d_metabox_html( $post ) {
-	if ( ! current_user_can( 'edit_products' ) ) {
+	if ( ! current_user_can( 'edit_post', $post->ID ) ) {
 		echo '<p>Bạn không có quyền chỉnh sửa thông tin 3D của sản phẩm.</p>';
 		return;
 	}
@@ -60,7 +60,9 @@ function axgnud_render_3d_metabox_html( $post ) {
 		$usdz_url = '';
 	}
 
-	$ar_enabled = get_post_meta( $post->ID, '_ar_enabled', true );
+	$glb_id = get_post_meta( $post->ID, '_despace_glb_attachment_id', true );
+	$glb_url = ( $glb_id ? wp_get_attachment_url( $glb_id ) : '' ) ?: $glb_url;
+	$ar_enabled = get_post_meta( $post->ID, '_despace_enable_ar', true ) ?: get_post_meta( $post->ID, '_ar_enabled', true );
 	if ( '' === $ar_enabled ) {
 		$ar_enabled = ! empty( $glb_url ) ? 'yes' : 'no';
 	}
@@ -79,11 +81,14 @@ function axgnud_render_3d_metabox_html( $post ) {
 		</p>
 		
 		<table class="form-table" style="margin-top:0;">
+			<?php $core_media_box = class_exists( 'DeSpace\Product3D\Product3DModule' ); ?>
+			<?php if ( ! $core_media_box ) : ?>
 			<!-- GLB File -->
 			<tr>
 				<th style="width:220px;"><label for="axgnud_model_glb"><strong>File 3D Model (.GLB)</strong></label></th>
 				<td>
-					<input type="text" id="axgnud_model_glb" name="axgnud_model_glb" value="<?php echo esc_attr( $glb_url ); ?>" class="regular-text" style="width:70%;" placeholder="/wp-content/uploads/3d/AXG-METRO-001/model.glb" />
+					<input type="text" id="axgnud_model_glb" readonly value="<?php echo esc_attr( $glb_url ); ?>" class="regular-text" style="width:70%;" placeholder="/wp-content/uploads/3d/AXG-METRO-001/model.glb" />
+					<input type="hidden" name="axgnud_glb_id" id="axgnud_glb_id" />
 					<button type="button" class="button" id="axgnud_upload_glb_btn">📁 Chọn / Tải file .GLB</button>
 					<p class="description" style="margin-top:4px;">
 						Định dạng chuẩn WebGL &amp; Android Scene Viewer / WebXR. Đường dẫn tương đối hoặc URL tuyệt đối.
@@ -91,6 +96,7 @@ function axgnud_render_3d_metabox_html( $post ) {
 				</td>
 			</tr>
 
+			<?php endif; ?>
 			<!-- USDZ File -->
 			<tr>
 				<th><label for="axgnud_model_usdz"><strong>File Apple AR (.USDZ)</strong></label></th>
@@ -131,11 +137,14 @@ function axgnud_render_3d_metabox_html( $post ) {
 			<tr>
 				<th><strong>Cấu Hình Kích Hoạt</strong></th>
 				<td>
+					<?php if ( ! $core_media_box ) : ?>
+					<input type="hidden" name="axgnud_ar_present" value="1" />
 					<label style="margin-right:24px;">
 						<input type="checkbox" name="axgnud_ar_enabled" value="yes" <?php checked( $ar_enabled, 'yes' ); ?> />
 						<strong>Bật chức năng AR (Xem trong phòng)</strong>
 					</label>
 
+					<?php endif; ?>
 					<label style="margin-left:12px;">
 						<strong>Trạng thái Model:</strong>
 						<select name="axgnud_model_status" style="margin-left:6px;">
@@ -179,6 +188,7 @@ function axgnud_render_3d_metabox_html( $post ) {
 			frame.on('select', function(){
 				var attachment = frame.state().get('selection').first().toJSON();
 				$('#axgnud_model_glb').val(attachment.url);
+				$('#axgnud_glb_id').val(attachment.id);
 			});
 			frame.open();
 		});
@@ -199,20 +209,15 @@ function axgnud_render_3d_metabox_html( $post ) {
 }
 
 add_action( 'save_post_product', function( $post_id ) {
-	if ( ! current_user_can( 'edit_products' ) ) {
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
 	}
 	if ( ! isset( $_POST['axgnud_3d_nonce'] ) || ! wp_verify_nonce( $_POST['axgnud_3d_nonce'], 'axgnud_save_3d_meta' ) ) {
 		return;
 	}
 
-	if ( isset( $_POST['axgnud_model_glb'] ) ) {
-		$glb = sanitize_text_field( wp_unslash( $_POST['axgnud_model_glb'] ) );
-		// Discard fake models
-		if ( strpos( $glb, 'GlamVelvetSofa' ) !== false || strpos( $glb, 'SheenChair' ) !== false ) {
-			$glb = '';
-		}
-		update_post_meta( $post_id, '_axgnud_model_glb', $glb );
+	if ( ! empty( $_POST['axgnud_glb_id'] ) && despace_valid_glb_attachment( absint( $_POST['axgnud_glb_id'] ) ) ) {
+		update_post_meta( $post_id, '_despace_glb_attachment_id', absint( $_POST['axgnud_glb_id'] ) );
 	}
 
 	if ( isset( $_POST['axgnud_model_usdz'] ) ) {
@@ -223,8 +228,9 @@ add_action( 'save_post_product', function( $post_id ) {
 		update_post_meta( $post_id, '_axgnud_model_usdz', $usdz );
 	}
 
-	$ar_enabled = isset( $_POST['axgnud_ar_enabled'] ) ? 'yes' : 'no';
-	update_post_meta( $post_id, '_ar_enabled', $ar_enabled );
+	if ( isset( $_POST['axgnud_ar_present'] ) ) {
+		update_post_meta( $post_id, '_despace_enable_ar', isset( $_POST['axgnud_ar_enabled'] ) ? 'yes' : 'no' );
+	}
 
 	if ( isset( $_POST['axgnud_model_status'] ) ) {
 		update_post_meta( $post_id, '_axgnud_3d_status', sanitize_text_field( $_POST['axgnud_model_status'] ) );
@@ -471,8 +477,11 @@ add_action( 'wp_ajax_axgnud_generate_3d_model', function() {
 	}
 
 	$local_glb_url = wp_get_attachment_url( $attach_id );
-	update_post_meta( $product_id, '_axgnud_model_glb', esc_url_raw( $local_glb_url ) );
-	update_post_meta( $product_id, '_despace_model_glb', esc_url_raw( $local_glb_url ) );
+	if ( ! despace_valid_glb_attachment( $attach_id ) ) {
+		wp_delete_attachment( $attach_id, true );
+		wp_send_json_error( array( 'message' => 'T?p GLB kh?ng h?p l?.' ), 422 );
+	}
+	update_post_meta( $product_id, '_despace_glb_attachment_id', $attach_id );
 	update_post_meta( $product_id, '_axgnud_3d_status', 'ai_glb_ready' );
 
 	wp_send_json_success( array( 'glb_url' => $local_glb_url ) );
@@ -503,6 +512,10 @@ function despace_get_product_3d_data( $product_id ) {
 		}
 	}
 
+	$attachment_id = get_post_meta( $product_id, '_despace_glb_attachment_id', true );
+	if ( $attachment_id ) {
+		$glb_url = wp_get_attachment_url( $attachment_id ) ?: $glb_url;
+	}
 	// 2. Fallback: Check postmeta keys
 	if ( empty( $glb_url ) ) {
 		$glb_url = get_post_meta( $product_id, '_despace_model_glb', true )
