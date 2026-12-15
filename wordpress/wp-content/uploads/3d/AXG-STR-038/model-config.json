@@ -1,7 +1,7 @@
 {
   "product_id": 415,
   "sku": "AXG-STR-038",
-  "name": "DeSpace Iris 4-Drawer Chest Ice White",
+  "name": "Tủ 4 ngăn kéo phòng ngủ DeSpace Iris - Trắng Ice White",
   "dimensions_cm": {
     "width": 80.0,
     "depth": 40.0,
@@ -16,26 +16,30 @@
     "max": [
       0.4,
       1.0,
-      0.229
+      0.2
     ],
     "size": [
       0.8,
       1.0,
-      0.429
+      0.4
     ]
   },
-  "vertex_count": 336,
-  "triangle_count": 168,
+  "vertex_count": 6152,
+  "triangle_count": 2604,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 135440,
+    "glb_bytes": 414200,
     "usdz": "model.usdz",
-    "usdz_bytes": 149532,
+    "usdz_bytes": 605297,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 4,
+  "engine_version": "4.0"
 }

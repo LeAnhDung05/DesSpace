@@ -1,7 +1,7 @@
 {
   "product_id": 412,
   "sku": "AXG-STR-035",
-  "name": "DeSpace Thyme Standing Bakers Rack",
+  "name": "Tủ bếp đứng 6 tầng kệ DeSpace Thyme - Gỗ óc chó Columbia",
   "dimensions_cm": {
     "width": 65.0,
     "depth": 35.0,
@@ -16,26 +16,30 @@
     "max": [
       0.325,
       1.35,
-      0.202
+      0.175
     ],
     "size": [
       0.65,
       1.35,
-      0.377
+      0.35
     ]
   },
-  "vertex_count": 408,
-  "triangle_count": 204,
+  "vertex_count": 3096,
+  "triangle_count": 1376,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 146240,
+    "glb_bytes": 256744,
     "usdz": "model.usdz",
-    "usdz_bytes": 163447,
+    "usdz_bytes": 333168,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

@@ -1,7 +1,7 @@
 {
   "product_id": 403,
   "sku": "AXG-STR-026",
-  "name": "DeSpace A-Frame Ladder Bookshelf",
+  "name": "Kệ sách góc dáng thang chữ A DeSpace Grace - Gỗ anh đào Lome Cherry",
   "dimensions_cm": {
     "width": 90.0,
     "depth": 30.0,
@@ -11,31 +11,35 @@
     "min": [
       -0.45,
       0.0,
-      -0.075
+      -0.15
     ],
     "max": [
       0.45,
-      1.56,
-      0.225
+      1.5,
+      0.15
     ],
     "size": [
       0.9,
-      1.56,
+      1.5,
       0.3
     ]
   },
-  "vertex_count": 288,
-  "triangle_count": 144,
+  "vertex_count": 600,
+  "triangle_count": 276,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 142892,
+    "glb_bytes": 278844,
     "usdz": "model.usdz",
-    "usdz_bytes": 154921,
+    "usdz_bytes": 150621,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
-    "dimensions_match": false,
-    "status": "warning"
-  }
+    "dimensions_match": true,
+    "multi_material_pbr": true,
+    "status": "passed"
+  },
+  "engine_mode": "parametric_pbr_v4",
+  "interactive_parts": 0,
+  "engine_version": "4.0"
 }

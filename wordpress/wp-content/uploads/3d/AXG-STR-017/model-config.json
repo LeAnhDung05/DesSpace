@@ -1,7 +1,7 @@
 {
   "product_id": 394,
   "sku": "AXG-STR-017",
-  "name": "DeSpace Prime 2-Door 1-Drawer Wenge",
+  "name": "Tủ giày 2 cánh kèm ngăn kéo DeSpace Zest Chic - Nâu Wenge",
   "dimensions_cm": {
     "width": 75.0,
     "depth": 38.0,
@@ -16,26 +16,30 @@
     "max": [
       0.375,
       1.24,
-      0.217
+      0.19
     ],
     "size": [
       0.75,
       1.24,
-      0.407
+      0.38
     ]
   },
-  "vertex_count": 288,
-  "triangle_count": 144,
+  "vertex_count": 6760,
+  "triangle_count": 3092,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 133536,
+    "glb_bytes": 548920,
     "usdz": "model.usdz",
-    "usdz_bytes": 145633,
+    "usdz_bytes": 698059,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 3,
+  "engine_version": "4.0"
 }

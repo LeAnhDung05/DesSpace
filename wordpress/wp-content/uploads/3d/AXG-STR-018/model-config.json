@@ -1,7 +1,7 @@
 {
   "product_id": 395,
   "sku": "AXG-STR-018",
-  "name": "DeSpace Combo Tall 3-Door Wenge",
+  "name": "Tủ đa năng 3 cánh kết hợp tủ quần áo & tủ giày DeSpace Skyline - Nâu Wenge",
   "dimensions_cm": {
     "width": 112.0,
     "depth": 40.0,
@@ -16,26 +16,30 @@
     "max": [
       0.56,
       1.83,
-      0.233
+      0.2
     ],
     "size": [
       1.12,
       1.83,
-      0.433
+      0.4
     ]
   },
-  "vertex_count": 360,
-  "triangle_count": 180,
+  "vertex_count": 2712,
+  "triangle_count": 1224,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 136300,
+    "glb_bytes": 385288,
     "usdz": "model.usdz",
-    "usdz_bytes": 151405,
+    "usdz_bytes": 339517,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
-    "dimensions_match": false,
-    "status": "warning"
-  }
+    "dimensions_match": true,
+    "multi_material_pbr": true,
+    "status": "passed"
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 3,
+  "engine_version": "4.0"
 }

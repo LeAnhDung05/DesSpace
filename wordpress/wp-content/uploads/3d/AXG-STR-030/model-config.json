@@ -1,7 +1,7 @@
 {
   "product_id": 407,
   "sku": "AXG-STR-030",
-  "name": "DeSpace Glass Door Showcase Modern Oak",
+  "name": "Tủ sách cánh kính chống bụi DeSpace Shelvo - Gỗ sồi Modern Oak",
   "dimensions_cm": {
     "width": 80.0,
     "depth": 32.0,
@@ -16,26 +16,30 @@
     "max": [
       0.4,
       1.75,
-      0.188
+      0.16
     ],
     "size": [
       0.8,
       1.75,
-      0.348
+      0.32
     ]
   },
-  "vertex_count": 432,
-  "triangle_count": 216,
+  "vertex_count": 5400,
+  "triangle_count": 2320,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 146076,
+    "glb_bytes": 462192,
     "usdz": "model.usdz",
-    "usdz_bytes": 164326,
+    "usdz_bytes": 562894,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 4,
+  "engine_version": "4.0"
 }

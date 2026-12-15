@@ -1,7 +1,7 @@
 {
   "product_id": 404,
   "sku": "AXG-STR-027",
-  "name": "DeSpace Safe 4-Tier Bookshelf Sonoma",
+  "name": "Kệ sách 4 tầng khóa chốt an toàn DeSpace Nova - Gỗ sồi Sonoma",
   "dimensions_cm": {
     "width": 75.0,
     "depth": 30.0,
@@ -24,18 +24,22 @@
       0.3
     ]
   },
-  "vertex_count": 288,
-  "triangle_count": 144,
+  "vertex_count": 5784,
+  "triangle_count": 2536,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 140708,
+    "glb_bytes": 527208,
     "usdz": "model.usdz",
-    "usdz_bytes": 152868,
+    "usdz_bytes": 631322,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 8,
+  "engine_version": "4.0"
 }

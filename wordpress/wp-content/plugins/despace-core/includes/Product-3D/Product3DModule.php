@@ -39,6 +39,9 @@ class Product3DModule {
 		if ( class_exists( 'DeSpace\\Product3D\\Desktop3DSyncModule' ) ) {
 			Desktop3DSyncModule::init();
 		}
+		if ( class_exists( 'DeSpace\\Product3D\\Builder3DStudioPage' ) ) {
+			Builder3DStudioPage::init();
+		}
 		if ( function_exists( 'add_action' ) ) {
 			foreach ( array( 'ai-3d-pipeline.php', 'admin-3d-manager.php' ) as $sub_file ) {
 				$sub_path = __DIR__ . '/' . $sub_file;

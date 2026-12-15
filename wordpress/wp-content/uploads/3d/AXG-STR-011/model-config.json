@@ -1,7 +1,7 @@
 {
   "product_id": 388,
   "sku": "AXG-STR-011",
-  "name": "DeSpace Ever Fresh 2-Door Mustard",
+  "name": "Tủ giày 2 cánh DeSpace Ever Fresh - Vàng & Nâu Two-Tone",
   "dimensions_cm": {
     "width": 74.0,
     "depth": 33.0,
@@ -16,26 +16,30 @@
     "max": [
       0.37,
       0.71,
-      0.191
+      0.165
     ],
     "size": [
       0.74,
       0.71,
-      0.356
+      0.33
     ]
   },
-  "vertex_count": 312,
-  "triangle_count": 156,
+  "vertex_count": 3432,
+  "triangle_count": 1524,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 144504,
+    "glb_bytes": 550356,
     "usdz": "model.usdz",
-    "usdz_bytes": 157653,
+    "usdz_bytes": 468935,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

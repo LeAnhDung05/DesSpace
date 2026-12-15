@@ -1,7 +1,7 @@
 {
   "product_id": 409,
   "sku": "AXG-STR-032",
-  "name": "DeSpace Pantry 4-Door Wenge",
+  "name": "Tủ bếp & tủ đựng đồ khô 4 cánh DeSpace Axis - Nâu Wenge",
   "dimensions_cm": {
     "width": 120.0,
     "depth": 38.0,
@@ -16,26 +16,30 @@
     "max": [
       0.6,
       1.25,
-      0.219
+      0.19
     ],
     "size": [
       1.2,
       1.25,
-      0.409
+      0.38
     ]
   },
-  "vertex_count": 360,
-  "triangle_count": 180,
+  "vertex_count": 4328,
+  "triangle_count": 1948,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 136284,
+    "glb_bytes": 444284,
     "usdz": "model.usdz",
-    "usdz_bytes": 151414,
+    "usdz_bytes": 478845,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 4,
+  "engine_version": "4.0"
 }

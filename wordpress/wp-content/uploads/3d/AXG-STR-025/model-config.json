@@ -1,7 +1,7 @@
 {
   "product_id": 402,
   "sku": "AXG-STR-025",
-  "name": "DeSpace Display Open Shelf Cabinet Base",
+  "name": "Tủ trưng bày kết hợp kệ sách mở DeSpace Aura - Gỗ anh đào Lome Cherry",
   "dimensions_cm": {
     "width": 80.0,
     "depth": 30.0,
@@ -16,26 +16,30 @@
     "max": [
       0.4,
       1.64,
-      0.177
+      0.15
     ],
     "size": [
       0.8,
       1.64,
-      0.327
+      0.3
     ]
   },
-  "vertex_count": 360,
-  "triangle_count": 180,
+  "vertex_count": 3320,
+  "triangle_count": 1412,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 145628,
+    "glb_bytes": 380792,
     "usdz": "model.usdz",
-    "usdz_bytes": 160811,
+    "usdz_bytes": 385437,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

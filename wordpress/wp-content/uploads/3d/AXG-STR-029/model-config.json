@@ -1,7 +1,7 @@
 {
   "product_id": 406,
   "sku": "AXG-STR-029",
-  "name": "DeSpace Nova 5-Tier Tall Bookcase Sonoma",
+  "name": "Kệ sách cao 5 tầng DeSpace Nova - Gỗ sồi Sonoma",
   "dimensions_cm": {
     "width": 75.0,
     "depth": 30.0,
@@ -24,18 +24,22 @@
       0.3
     ]
   },
-  "vertex_count": 336,
-  "triangle_count": 168,
+  "vertex_count": 7000,
+  "triangle_count": 3072,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 142536,
+    "glb_bytes": 575696,
     "usdz": "model.usdz",
-    "usdz_bytes": 156732,
+    "usdz_bytes": 735258,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 10,
+  "engine_version": "4.0"
 }

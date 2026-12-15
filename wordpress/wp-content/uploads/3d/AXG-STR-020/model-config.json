@@ -1,7 +1,7 @@
 {
   "product_id": 397,
   "sku": "AXG-STR-020",
-  "name": "DeSpace Tower 4-Door Columbia Walnut",
+  "name": "Tủ quần áo 4 cánh DeSpace Tower - Gỗ óc chó Columbia",
   "dimensions_cm": {
     "width": 120.0,
     "depth": 47.0,
@@ -16,26 +16,30 @@
     "max": [
       0.6,
       1.85,
-      0.268
+      0.235
     ],
     "size": [
       1.2,
       1.85,
-      0.503
+      0.47
     ]
   },
-  "vertex_count": 432,
-  "triangle_count": 216,
+  "vertex_count": 4520,
+  "triangle_count": 2036,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 147152,
+    "glb_bytes": 469536,
     "usdz": "model.usdz",
-    "usdz_bytes": 165271,
+    "usdz_bytes": 520863,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
-    "dimensions_match": false,
-    "status": "warning"
-  }
+    "dimensions_match": true,
+    "multi_material_pbr": true,
+    "status": "passed"
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 4,
+  "engine_version": "4.0"
 }

@@ -298,11 +298,27 @@ function despace_3d_ai_settings_page( $embedded = false ) {
 				update_option( $opt_name, sanitize_text_field( wp_unslash( $_POST[ $opt_name ] ) ) );
 			}
 		}
+		if ( isset( $_POST['despace_gemini_vision_model'] ) ) {
+			$allowed_models = array( 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash' );
+			$chosen_model   = sanitize_key( (string) wp_unslash( $_POST['despace_gemini_vision_model'] ) );
+			if ( in_array( $chosen_model, $allowed_models, true ) ) {
+				update_option( 'despace_gemini_vision_model', $chosen_model );
+			}
+		}
+		if ( isset( $_POST['despace_gemini_thinking_level'] ) ) {
+			$allowed_lvls = array( 'low', 'medium', 'high', 'xhigh' );
+			$chosen_lvl   = sanitize_key( (string) wp_unslash( $_POST['despace_gemini_thinking_level'] ) );
+			if ( in_array( $chosen_lvl, $allowed_lvls, true ) ) {
+				update_option( 'despace_gemini_thinking_level', $chosen_lvl );
+			}
+		}
 		echo '<div class="notice notice-success is-dismissible" style="margin:0 0 18px;"><p>Đã lưu cấu hình AI Concierge &amp; Cloud 3D thành công.</p></div>';
 	}
-	$gemini_key = get_option( 'despace_gemini_api_key', '' );
-	$fal_key    = get_option( 'despace_fal_api_key', '' );
-	$tripo_key  = get_option( 'despace_tripo_api_key', '' );
+	$gemini_key      = get_option( 'despace_gemini_api_key', '' );
+	$vision_model    = get_option( 'despace_gemini_vision_model', 'gemini-4-neon' );
+	$thinking_level  = get_option( 'despace_gemini_thinking_level', 'high' );
+	$fal_key         = get_option( 'despace_fal_api_key', '' );
+	$tripo_key       = get_option( 'despace_tripo_api_key', '' );
 	?>
 	<?php if ( ! $embedded ) : ?>
 	<div class="wrap">
@@ -321,13 +337,33 @@ function despace_3d_ai_settings_page( $embedded = false ) {
 			<?php wp_nonce_field( 'despace_save_settings', 'despace_save_settings_nonce' ); ?>
 			<table class="form-table">
 				<tr>
-					<th><label for="despace_gemini_api_key">Google Gemini API Key (2.5 Flash)</label></th>
+					<th><label for="despace_gemini_api_key">Google Gemini API Key (Gemini 4 Neon &amp; RAG)</label></th>
 					<td>
 						<input type="password" name="despace_gemini_api_key" id="despace_gemini_api_key" value="" placeholder="<?php echo ! empty( $gemini_key ) ? '•••••••••••••••• (Đã lưu — nhập mới để thay đổi)' : 'AIzaSy...'; ?>" class="regular-text" autocomplete="off" />
 						<?php if ( ! empty( $gemini_key ) ) : ?>
 							<label style="margin-left:10px;"><input type="checkbox" name="clear_gemini_key" value="1" /> Xóa khóa đã lưu</label>
 						<?php endif; ?>
-						<p class="description">Kích hoạt trí tuệ nhân tạo tạo sinh <strong>Gemini 2.5 Flash RAG</strong> cho Trợ lý Nội thất DeSpace. Khi để trống, hệ thống tự động dùng bộ máy <em>Deterministic Spatial Fit Advisor</em> đo kích thước phòng trực tiếp từ CSDL.</p>
+						<p class="description">Kích hoạt <strong>AI Phân Tích Ảnh đa góc (Gemini 4 Neon)</strong> trong công cụ <em>Dựng 3D</em> và Trợ lý Nội thất DeSpace. Nếu khóa API ở gói Free Tier, hệ thống tự động dự phòng xuống Gemini Flash hoặc bộ hút màu PBR offline.</p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="despace_gemini_vision_model">Model AI Phân Tích Ảnh (Dựng 3D)</label></th>
+					<td>
+						<select name="despace_gemini_vision_model" id="despace_gemini_vision_model" style="min-width:300px;">
+							<option value="gemini-4-neon" <?php selected( $vision_model, 'gemini-4-neon' ); ?>>Gemini 4 Neon (gemini-4-neon — Mới nhất, khuyên dùng)</option>
+							<option value="gemini-4-carbon" <?php selected( $vision_model, 'gemini-4-carbon' ); ?>>Gemini 4 Carbon (gemini-4-carbon — Phân tích kiến trúc sâu)</option>
+							<option value="gemini-4-argon" <?php selected( $vision_model, 'gemini-4-argon' ); ?>>Gemini 4 Argon (gemini-4-argon — Cân bằng)</option>
+							<option value="gemini-4-hydrogen" <?php selected( $vision_model, 'gemini-4-hydrogen' ); ?>>Gemini 4 Hydrogen (gemini-4-hydrogen — Tốc độ cao)</option>
+							<option value="gemini-3.8-flash" <?php selected( $vision_model, 'gemini-3.8-flash' ); ?>>Gemini 3.8 Flash (gemini-3.8-flash)</option>
+							<option value="gemini-2.5-flash" <?php selected( $vision_model, 'gemini-2.5-flash' ); ?>>Gemini 2.5 Flash (gemini-2.5-flash — Free Tier)</option>
+						</select>
+						<select name="despace_gemini_thinking_level" id="despace_gemini_thinking_level" style="margin-left:8px;">
+							<option value="low" <?php selected( $thinking_level, 'low' ); ?>>Thinking: Low (Nhanh)</option>
+							<option value="medium" <?php selected( $thinking_level, 'medium' ); ?>>Thinking: Medium (Chuẩn)</option>
+							<option value="high" <?php selected( $thinking_level, 'high' ); ?>>Thinking: High (Chính xác)</option>
+							<option value="xhigh" <?php selected( $thinking_level, 'xhigh' ); ?>>Thinking: XHigh (Siêu chi tiết)</option>
+						</select>
+						<p class="description">Mặc định dùng <strong>Gemini 4 Neon</strong> với mức suy luận <code>high</code> (có thể đổi nhanh trực tiếp ngay trong trang <strong>Dựng 3D</strong>).</p>
 					</td>
 				</tr>
 				<tr>

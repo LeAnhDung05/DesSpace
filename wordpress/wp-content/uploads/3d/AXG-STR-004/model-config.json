@@ -1,7 +1,7 @@
 {
   "product_id": 381,
   "sku": "AXG-STR-004",
-  "name": "DeSpace Metro 2-Door 1-Drawer",
+  "name": "Tủ giày 2 cánh kèm ngăn kéo DeSpace Slate - Nâu Milky Wenge",
   "dimensions_cm": {
     "width": 78.0,
     "depth": 34.0,
@@ -16,26 +16,30 @@
     "max": [
       0.39,
       0.88,
-      0.197
+      0.17
     ],
     "size": [
       0.78,
       0.88,
-      0.367
+      0.34
     ]
   },
-  "vertex_count": 288,
-  "triangle_count": 144,
+  "vertex_count": 1816,
+  "triangle_count": 824,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 142328,
+    "glb_bytes": 478280,
     "usdz": "model.usdz",
-    "usdz_bytes": 154461,
+    "usdz_bytes": 326258,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

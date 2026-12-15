@@ -1,7 +1,7 @@
 {
   "product_id": 387,
   "sku": "AXG-STR-010",
-  "name": "DeSpace Skyline 6ft Louvered Walnut",
+  "name": "Tủ giày cao 1m83 DeSpace Skyline - Gỗ óc chó Columbia",
   "dimensions_cm": {
     "width": 75.0,
     "depth": 32.0,
@@ -16,26 +16,30 @@
     "max": [
       0.375,
       1.83,
-      0.186
+      0.16
     ],
     "size": [
       0.75,
       1.83,
-      0.346
+      0.32
     ]
   },
-  "vertex_count": 1320,
-  "triangle_count": 660,
+  "vertex_count": 4520,
+  "triangle_count": 2036,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 180876,
+    "glb_bytes": 469604,
     "usdz": "model.usdz",
-    "usdz_bytes": 236821,
+    "usdz_bytes": 520863,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 4,
+  "engine_version": "4.0"
 }

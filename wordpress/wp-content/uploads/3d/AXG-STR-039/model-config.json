@@ -1,7 +1,7 @@
 {
   "product_id": 416,
   "sku": "AXG-STR-039",
-  "name": "DeSpace Sera 5-Drawer Tall Mocha Walnut",
+  "name": "Tủ cao 5 ngăn kéo DeSpace Sera - Gỗ óc chó Mocha",
   "dimensions_cm": {
     "width": 68.0,
     "depth": 40.0,
@@ -16,26 +16,30 @@
     "max": [
       0.34,
       1.18,
-      0.229
+      0.2
     ],
     "size": [
       0.68,
       1.18,
-      0.429
+      0.4
     ]
   },
-  "vertex_count": 384,
-  "triangle_count": 192,
+  "vertex_count": 2016,
+  "triangle_count": 956,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 145328,
+    "glb_bytes": 235668,
     "usdz": "model.usdz",
-    "usdz_bytes": 161422,
+    "usdz_bytes": 241207,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 5,
+  "engine_version": "4.0"
 }

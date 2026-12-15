@@ -1,7 +1,7 @@
 {
   "product_id": 400,
   "sku": "AXG-STR-023",
-  "name": "DeSpace Giant Wood 2-Door Hidden Drawer",
+  "name": "Tủ quần áo 2 cánh có ngăn kéo ẩn bảo mật DeSpace Vault - Gỗ Giant Wood",
   "dimensions_cm": {
     "width": 80.0,
     "depth": 48.0,
@@ -16,26 +16,30 @@
     "max": [
       0.4,
       1.8,
-      0.273
+      0.24
     ],
     "size": [
       0.8,
       1.8,
-      0.513
+      0.48
     ]
   },
-  "vertex_count": 288,
-  "triangle_count": 144,
+  "vertex_count": 2556,
+  "triangle_count": 1128,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 144116,
+    "glb_bytes": 486528,
     "usdz": "model.usdz",
-    "usdz_bytes": 156223,
+    "usdz_bytes": 402100,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
-    "dimensions_match": false,
-    "status": "warning"
-  }
+    "dimensions_match": true,
+    "multi_material_pbr": true,
+    "status": "passed"
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 3,
+  "engine_version": "4.0"
 }

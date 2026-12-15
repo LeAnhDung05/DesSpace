@@ -1,7 +1,7 @@
 {
   "product_id": 393,
   "sku": "AXG-STR-016",
-  "name": "DeSpace Reflect Mirror Door Wenge",
+  "name": "Tủ giày 2 cánh tích hợp gương soi DeSpace Zest Style - Nâu Wenge",
   "dimensions_cm": {
     "width": 75.0,
     "depth": 38.0,
@@ -16,26 +16,30 @@
     "max": [
       0.375,
       1.05,
-      0.216
+      0.19
     ],
     "size": [
       0.75,
       1.05,
-      0.406
+      0.38
     ]
   },
-  "vertex_count": 264,
-  "triangle_count": 132,
+  "vertex_count": 3880,
+  "triangle_count": 1764,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 132624,
+    "glb_bytes": 442800,
     "usdz": "model.usdz",
-    "usdz_bytes": 143719,
+    "usdz_bytes": 452299,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

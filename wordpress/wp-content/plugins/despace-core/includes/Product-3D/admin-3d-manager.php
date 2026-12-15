@@ -372,10 +372,15 @@ function despace_render_3d_manager_page() {
 			$actions = array();
 			if ( 'catalog' === $tab ) {
 				$actions[] = array(
+					'label' => '+ Dựng 3D mới',
+					'url'   => admin_url( 'admin.php?page=despace-3d-builder' ),
+					'style' => 'primary',
+				);
+				$actions[] = array(
 					'label' => 'Đồng Bộ Danh Mục',
 					'type'  => 'button',
 					'id'    => 'axBtnSyncCatalog',
-					'style' => 'primary',
+					'style' => 'ghost',
 				);
 				$actions[] = array(
 					'label' => 'Xuất File CSV',

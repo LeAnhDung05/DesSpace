@@ -166,6 +166,7 @@ def main():
     parser.add_argument("--excel", type=str, help="Process Excel batch file")
     parser.add_argument("--test-connection", action="store_true", help="Test connection to WordPress")
     parser.add_argument("--gen-template", action="store_true", help="Generate sample Excel file")
+    parser.add_argument("--rebuild-catalog", action="store_true", help="Rebuild all 40 catalog + 7 collection 3D models (GLB + USDZ)")
     parser.add_argument("--gui", action="store_true", help="Launch interactive GUI (default)")
 
     # One-click CLI Product Publisher arguments
@@ -191,6 +192,11 @@ def main():
     if args.gen_template:
         out = ExcelProcessor.generate_template()
         print(f"Đã tạo tệp mẫu Excel tại: {out}")
+        sys.exit(0)
+
+    if args.rebuild_catalog:
+        from desktop_app.rebuild_catalog_3d import rebuild_all_catalog_models
+        rebuild_all_catalog_models(verbose=True)
         sys.exit(0)
 
     if args.publish_product:

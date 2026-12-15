@@ -32,11 +32,11 @@ from desktop_app.core.local_server import DesktopLocalServer
 from desktop_app.core.excel_processor import ExcelProcessor
 
 print("=" * 72)
-print("  DeSpace 3D Studio Desktop — Core Engine Test Suite (TC-PY01 - TC-PY19) ")
+print("  DeSpace 3D Studio Desktop — Core Engine Test Suite (TC-PY01 - TC-PY24) ")
 print("=" * 72)
 
 passed = 0
-total = 19
+total = 24
 
 def check(name: str, condition: bool):
     global passed
@@ -381,6 +381,104 @@ with tempfile.TemporaryDirectory(prefix="despace_tc19_") as tc19_dir:
 check(
     "TC-PY19: Cloud AI calibrated GLB extracts exact scaled bounds (Y=0) & texture for matching USDZ",
     tc19_ok
+)
+
+# TC-PY20: Multi-material PBR GLB (Normal Maps + BLEND Glass on Shelvo 030 + Reflective Mirror on Zest 016)
+with tempfile.TemporaryDirectory(prefix="despace_tc20_") as tc20_dir:
+    tc20_eng = ReconstructionEngine(output_dir=tc20_dir)
+    res_shelvo = tc20_eng.reconstruct(30, "AXG-STR-030", "Tủ sách cánh kính DeSpace Shelvo", "bookshelves", {"width": 80, "depth": 32, "height": 175}, {})
+    res_zest = tc20_eng.reconstruct(16, "AXG-STR-016", "Tủ giày gương soi DeSpace Zest Style", "shoe-racks-storage", {"width": 75, "depth": 38, "height": 105}, {})
+    g_shelvo_raw = Path(res_shelvo["glb_path"]).read_bytes()
+    g_shelvo = json.loads(g_shelvo_raw[20 : 20 + struct.unpack_from("<I", g_shelvo_raw, 12)[0]].decode("utf-8"))
+    g_zest_raw = Path(res_zest["glb_path"]).read_bytes()
+    g_zest = json.loads(g_zest_raw[20 : 20 + struct.unpack_from("<I", g_zest_raw, 12)[0]].decode("utf-8"))
+
+    has_glass_blend = any(m.get("alphaMode") == "BLEND" for m in g_shelvo.get("materials", []))
+    has_normal_map = any("normalTexture" in m for m in g_shelvo.get("materials", []))
+    has_mirror_mat = any(
+        (m.get("pbrMetallicRoughness") or {}).get("metallicFactor", 0) >= 0.95
+        and (m.get("pbrMetallicRoughness") or {}).get("roughnessFactor", 1) <= 0.05
+        for m in g_zest.get("materials", [])
+    )
+    has_quilted_mat = any("Quilted" in (m.get("name") or "") for m in g_zest.get("materials", []))
+check(
+    "TC-PY20: Multi-material PBR GLB embeds Normal Maps, BLEND Glass (030), Silver Mirror & Quilted Fabric (016)",
+    has_glass_blend and has_normal_map and has_mirror_mat and has_quilted_mat
+)
+
+# TC-PY21: Complete 40-SKU Blueprint Registry Integrity (AXG-STR-001 .. AXG-STR-040)
+from desktop_app.core.product_blueprints import SKU_BLUEPRINTS, get_sku_blueprint
+from desktop_app.core.pbr_materials import WOOD_PRESETS
+bp_ok = all(
+    f"AXG-STR-{i:03d}" in SKU_BLUEPRINTS
+    and all(v in WOOD_PRESETS for v in (SKU_BLUEPRINTS[f"AXG-STR-{i:03d}"].get("materials") or {}).values())
+    for i in range(1, 41)
+)
+check(
+    "TC-PY21: All 40 catalog SKUs (AXG-STR-001..040) have verified blueprints & valid PBR presets",
+    bp_ok and get_sku_blueprint("AXG-METRO-001") is not None
+)
+
+# TC-PY22: Specialty SKU Architectures (Grace Ladder 026, Nova 4-Tier 027, Shelvo 030, Avenbury Barn 036)
+with tempfile.TemporaryDirectory(prefix="despace_tc22_") as tc22_dir:
+    tc22_eng = ReconstructionEngine(output_dir=tc22_dir)
+    p_grace = tc22_eng._build_articulated_parts("bookshelves", "Grace", 0.90, 0.30, 1.50, sku="AXG-STR-026")
+    p_nova = tc22_eng._build_articulated_parts("bookshelves", "Nova", 0.75, 0.30, 1.45, sku="AXG-STR-027")
+    p_shelvo = tc22_eng._build_articulated_parts("bookshelves", "Shelvo", 0.80, 0.32, 1.75, sku="AXG-STR-030")
+    p_aven = tc22_eng._build_articulated_parts("chest-of-drawers", "Avenbury", 1.02, 0.40, 0.85, sku="AXG-STR-036")
+    tc22_ok = (
+        sum(1 for x in p_grace if x.get("interactive")) == 0
+        and sum(1 for x in p_nova if x["name"].startswith("DESPACE_DOOR_")) == 8
+        and sum(1 for x in p_shelvo if x["name"].startswith("DESPACE_DOOR_")) == 4
+        and sum(1 for x in p_aven if x["name"].startswith("DESPACE_DOOR_SLIDE_")) == 1
+        and sum(1 for x in p_aven if x["name"].startswith("DESPACE_DRAWER_")) == 4
+    )
+check(
+    "TC-PY22: Specialty blueprints match product photos (026 ladder, 027 8-door Nova, 030 glass Shelvo, 036 Barn)",
+    tc22_ok
+)
+
+# TC-PY23: Multi-material USDZ preserves strict 64-byte alignment on EVERY ZIP entry
+with tempfile.TemporaryDirectory(prefix="despace_tc23_") as tc23_dir:
+    tc23_eng = ReconstructionEngine(output_dir=tc23_dir)
+    r23 = tc23_eng.reconstruct(36, "AXG-STR-036", "Avenbury", "chest-of-drawers", {"width": 102, "depth": 40, "height": 85}, {})
+    raw_u = Path(r23["usdz_path"]).read_bytes()
+    off = 0
+    entry_count = 0
+    all_aligned = True
+    while off + 30 <= len(raw_u) and raw_u[off : off + 4] == b"PK\x03\x04":
+        comp_sz, uncomp_sz, fn_l, ex_l = struct.unpack_from("<IIHH", raw_u, off + 18)
+        data_off = off + 30 + fn_l + ex_l
+        if data_off % 64 != 0:
+            all_aligned = False
+            break
+        entry_count += 1
+        off = data_off + comp_sz
+check(
+    "TC-PY23: Multi-material USDZ aligns EVERY entry (model.usda + PNG textures) strictly to 64 bytes",
+    all_aligned and entry_count >= 3 and raw_u.count(b"UsdPreviewSurface") >= 5
+)
+
+# TC-PY24: Pure-PIL fallback texture synthesis works identically when NumPy is absent (CI parity)
+import desktop_app.core.pbr_materials as pbr_mod
+_saved_np = pbr_mod.np
+pbr_mod.np = None
+pbr_mod._TEXTURE_CACHE.clear()
+try:
+    fb_bc, fb_nm = pbr_mod.generate_wood_textures("columbia_walnut", horizontal=False, size=128)
+    fb_wov_bc, fb_wov_nm = pbr_mod.generate_woven_textures((54, 40, 32), size=128, is_fabric=True)
+    tc24_ok = (
+        fb_bc[:8] == b"\x89PNG\r\n\x1a\n"
+        and fb_nm[:8] == b"\x89PNG\r\n\x1a\n"
+        and fb_wov_bc[:8] == b"\x89PNG\r\n\x1a\n"
+        and fb_wov_nm[:8] == b"\x89PNG\r\n\x1a\n"
+    )
+finally:
+    pbr_mod.np = _saved_np
+    pbr_mod._TEXTURE_CACHE.clear()
+check(
+    "TC-PY24: Pure-PIL fallback generates valid 2D BaseColor + Normal PNGs without NumPy (CI parity)",
+    tc24_ok
 )
 
 pct = round((passed / total) * 100, 1) if total else 0.0

@@ -498,29 +498,63 @@
       if (typeof roomEnv.dispose === 'function') roomEnv.dispose();
       pmrem.dispose();
 
-      var hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cfc4, 0.55);
+      var hemi = new THREE.HemisphereLight(0xfffbf4, 0xd9cfc3, 0.62);
       scene.add(hemi);
 
-      var keyLight = new THREE.DirectionalLight(0xfff9ef, 1.35);
-      keyLight.position.set(2.4, 3.8, 3.2);
+      var keyLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
+      keyLight.position.set(2.6, 4.0, 3.4);
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.width = 1024;
-      keyLight.shadow.mapSize.height = 1024;
-      keyLight.shadow.bias = -0.0005;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      keyLight.shadow.bias = -0.0003;
+      keyLight.shadow.normalBias = 0.015;
+      keyLight.shadow.radius = 2.5;
       scene.add(keyLight);
+      scene.add(keyLight.target);
 
-      var fillLight = new THREE.DirectionalLight(0xf6eee4, 0.55);
-      fillLight.position.set(-2.5, 2.0, -1.8);
+      var fillLight = new THREE.DirectionalLight(0xf6efe6, 0.58);
+      fillLight.position.set(-2.8, 2.2, 1.4);
       scene.add(fillLight);
+
+      var rimLight = new THREE.DirectionalLight(0xf0f4fa, 0.68);
+      rimLight.position.set(-1.6, 3.2, -3.2);
+      scene.add(rimLight);
+
+      if ('environmentIntensity' in scene) {
+        scene.environmentIntensity = 1.05;
+      }
 
       var shadowPlane = new THREE.Mesh(
         new THREE.PlaneGeometry(8, 8),
-        new THREE.ShadowMaterial({ opacity: 0.16 })
+        new THREE.ShadowMaterial({ opacity: 0.20 })
       );
       shadowPlane.rotation.x = -Math.PI / 2;
       shadowPlane.position.y = -0.001;
       shadowPlane.receiveShadow = true;
       scene.add(shadowPlane);
+
+      // Soft studio floor contact shadow disc scaled dynamically to each product footprint
+      var contactTex = (function () {
+        var c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        var ctx = c.getContext('2d');
+        var g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+        g.addColorStop(0, 'rgba(28, 22, 17, 0.24)');
+        g.addColorStop(0.55, 'rgba(28, 22, 17, 0.11)');
+        g.addColorStop(1, 'rgba(28, 22, 17, 0.0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 128, 128);
+        var tex = new THREE.CanvasTexture(c);
+        return tex;
+      })();
+      var contactShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false })
+      );
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.y = -0.0005;
+      scene.add(contactShadow);
 
       var camera = new THREE.PerspectiveCamera(34, w / h, 0.05, 50);
       var controls = new deps.OrbitControls(camera, renderer.domElement);
@@ -535,6 +569,8 @@
       interactive3D.scene = scene;
       interactive3D.camera = camera;
       interactive3D.controls = controls;
+      interactive3D.keyLight = keyLight;
+      interactive3D.contactShadow = contactShadow;
 
       bindInteractiveStagePointerEvents(renderer.domElement, THREE);
 
@@ -596,27 +632,39 @@
     return null;
   }
 
+  function applyPartHoverGlow(part, active) {
+    if (!part || !part.meshes) return;
+    part.meshes.forEach(function (m) {
+      if (!m.material) return;
+      var mats = Array.isArray(m.material) ? m.material : [m.material];
+      mats.forEach(function (mat) {
+        if (!mat || !mat.emissive) return;
+        // Preserve pristine clarity on transparent glass & silver mirrors
+        if (mat.transparent || (typeof mat.opacity === 'number' && mat.opacity < 0.95) || (typeof mat.metalness === 'number' && mat.metalness > 0.92)) {
+          return;
+        }
+        if (active) {
+          mat.emissive.setHex(0x8c5b36);
+          mat.emissiveIntensity = 0.18;
+        } else {
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+        }
+      });
+    });
+  }
+
   function setHoveredPart(part) {
     if (interactive3D.hoveredPart === part) return;
 
     if (interactive3D.hoveredPart) {
-      interactive3D.hoveredPart.meshes.forEach(function (m) {
-        if (m.material && m.material.emissive) {
-          m.material.emissive.setHex(0x000000);
-          m.material.emissiveIntensity = 0;
-        }
-      });
+      applyPartHoverGlow(interactive3D.hoveredPart, false);
     }
 
     interactive3D.hoveredPart = part;
     var canvas = interactive3D.renderer && interactive3D.renderer.domElement;
     if (part) {
-      part.meshes.forEach(function (m) {
-        if (m.material && m.material.emissive) {
-          m.material.emissive.setHex(0x8c5b36);
-          m.material.emissiveIntensity = 0.24;
-        }
-      });
+      applyPartHoverGlow(part, true);
       if (canvas) canvas.style.cursor = 'pointer';
       $('#ax3DPartHint').text((part.isOpen ? arT('doorHintHoverClose', 'Nhấn để đóng ') : arT('doorHintHoverOpen', 'Nhấn để mở ')) + part.label);
     } else {
@@ -799,10 +847,27 @@
           var root = gltf.scene;
           var discovered = [];
 
+          var maxAniso = (interactive3D.renderer && interactive3D.renderer.capabilities && typeof interactive3D.renderer.capabilities.getMaxAnisotropy === 'function')
+            ? Math.min(8, interactive3D.renderer.capabilities.getMaxAnisotropy())
+            : 4;
+
           root.traverse(function (obj) {
             if (obj.isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
+              var mList = obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+              var isGlass = mList.some(function (mt) { return mt && (mt.transparent || (typeof mt.opacity === 'number' && mt.opacity < 0.95)); });
+              obj.castShadow = !isGlass;
+              obj.receiveShadow = !isGlass;
+              mList.forEach(function (mt) {
+                if (!mt) return;
+                if (mt.map) {
+                  mt.map.anisotropy = maxAniso;
+                  mt.map.needsUpdate = true;
+                }
+                if (mt.normalMap) {
+                  mt.normalMap.anisotropy = maxAniso;
+                  mt.normalMap.needsUpdate = true;
+                }
+              });
             }
             var desc = inferPartDescriptor(obj);
             if (desc) {
@@ -859,10 +924,30 @@
 
           interactive3D.defaultTarget = center.clone();
           interactive3D.defaultCamPos = new THREE.Vector3(
-            center.x + camDist * 0.28,
-            center.y + size.y * 0.24,
-            center.z + camDist * 0.96
+            center.x + camDist * 0.34,
+            center.y + size.y * 0.16,
+            center.z + camDist * 0.94
           );
+
+          // Fit directional key-light shadow frustum tightly to product bounds for razor-sharp shadows
+          if (interactive3D.keyLight) {
+            var span = Math.max(maxDim * 1.15, 0.9);
+            var sc = interactive3D.keyLight.shadow.camera;
+            sc.left = -span;
+            sc.right = span;
+            sc.top = span;
+            sc.bottom = -span;
+            sc.near = 0.5;
+            sc.far = span * 8.0 + 4.0;
+            sc.updateProjectionMatrix();
+            interactive3D.keyLight.position.set(center.x + span * 1.6, center.y + span * 2.4, center.z + span * 2.0);
+            interactive3D.keyLight.target.position.copy(center);
+            interactive3D.keyLight.target.updateMatrixWorld();
+          }
+          if (interactive3D.contactShadow) {
+            interactive3D.contactShadow.position.set(center.x, -0.0005, center.z);
+            interactive3D.contactShadow.scale.set(Math.max(0.45, size.x * 1.38), Math.max(0.35, size.z * 1.55), 1);
+          }
           interactive3D.camera.position.copy(interactive3D.defaultCamPos);
           interactive3D.controls.target.copy(interactive3D.defaultTarget);
           interactive3D.controls.minDistance = maxDim * 0.75;

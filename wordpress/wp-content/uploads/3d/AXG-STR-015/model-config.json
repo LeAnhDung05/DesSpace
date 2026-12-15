@@ -1,7 +1,7 @@
 {
   "product_id": 392,
   "sku": "AXG-STR-015",
-  "name": "DeSpace Minimal Compact 2-Door Wenge",
+  "name": "Tủ giày 2 cánh nhỏ gọn DeSpace Minimal - Nâu Wenge",
   "dimensions_cm": {
     "width": 84.0,
     "depth": 32.0,
@@ -16,26 +16,30 @@
     "max": [
       0.42,
       0.76,
-      0.186
+      0.16
     ],
     "size": [
       0.84,
       0.76,
-      0.346
+      0.32
     ]
   },
-  "vertex_count": 240,
-  "triangle_count": 120,
+  "vertex_count": 2416,
+  "triangle_count": 1092,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 131736,
+    "glb_bytes": 372940,
     "usdz": "model.usdz",
-    "usdz_bytes": 141811,
+    "usdz_bytes": 314813,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

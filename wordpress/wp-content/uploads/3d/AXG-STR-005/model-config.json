@@ -1,7 +1,7 @@
 {
   "product_id": 382,
   "sku": "AXG-STR-005",
-  "name": "DeSpace Rustica Farmhouse 3-Door",
+  "name": "Tủ giày phong cách Farmhouse DeSpace Willowbrook - Gỗ sồi Rustic & Trắng",
   "dimensions_cm": {
     "width": 115.0,
     "depth": 35.0,
@@ -16,26 +16,30 @@
     "max": [
       0.575,
       0.95,
-      0.201
+      0.175
     ],
     "size": [
       1.15,
       0.95,
-      0.376
+      0.35
     ]
   },
-  "vertex_count": 288,
-  "triangle_count": 144,
+  "vertex_count": 3088,
+  "triangle_count": 1408,
   "files": {
     "glb": "model.glb",
-    "glb_bytes": 141160,
+    "glb_bytes": 658772,
     "usdz": "model.usdz",
-    "usdz_bytes": 153239,
+    "usdz_bytes": 496663,
     "thumbnail": "thumbnail.webp"
   },
   "quality_control": {
     "floor_aligned": true,
     "dimensions_match": true,
+    "multi_material_pbr": true,
     "status": "passed"
-  }
+  },
+  "engine_mode": "parametric_pbr_v4_articulated",
+  "interactive_parts": 2,
+  "engine_version": "4.0"
 }

@@ -79,6 +79,7 @@ function despace_is_cockpit_admin_page( string $hook_suffix = '' ): bool {
 		'despace-reports',
 		'despace-inventory-logs',
 		'despace-3d-manager',
+		'despace-3d-builder',
 		'despace-contact-settings',
 		'despace-seasonal',
 		'despace-system',
@@ -321,6 +322,19 @@ function despace_register_admin_hub_menu() {
 		);
 	}
 
+	// 4b. Dựng 3D (Interactive Photo-to-3D Studio + One-Click Product Publisher)
+	if ( class_exists( '\DeSpace\Product3D\Builder3DStudioPage' ) ) {
+		$cap_builder = current_user_can( 'manage_despace_3d' ) ? 'manage_despace_3d' : 'manage_woocommerce';
+		add_submenu_page(
+			'despace-hub',
+			'DeSpace — Dựng 3D',
+			'Dựng 3D',
+			$cap_builder,
+			'despace-3d-builder',
+			array( '\DeSpace\Product3D\Builder3DStudioPage', 'render_page' )
+		);
+	}
+
 	// 5. Tư vấn & Showroom
 	if ( function_exists( 'despace_render_contact_admin_page' ) ) {
 		$lead_count   = despace_admin_get_inquiry_count();
@@ -385,6 +399,11 @@ function despace_consolidate_duplicate_admin_menus() {
 	if ( function_exists( 'despace_render_3d_manager_page' ) ) {
 		remove_menu_page( 'despace-3d-manager' );
 		unset( $admin_page_hooks['despace-3d-manager'], $_registered_pages['toplevel_page_despace-3d-manager'] );
+	}
+
+	if ( class_exists( '\DeSpace\Product3D\Builder3DStudioPage' ) ) {
+		remove_menu_page( 'despace-3d-builder' );
+		unset( $admin_page_hooks['despace-3d-builder'], $_registered_pages['toplevel_page_despace-3d-builder'] );
 	}
 
 	if ( function_exists( 'despace_render_contact_admin_page' ) ) {
@@ -457,6 +476,7 @@ function despace_admin_svg_icon( string $name ): string {
 		'reports'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>',
 		'inventory' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
 		'studio3d'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/><path d="M21 7l-9 5-9-5"/></svg>',
+		'builder3d' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 12l8.5-5"/><path d="M12 12v10"/><path d="M12 12L3.5 7"/><circle cx="19" cy="5" r="2.2" fill="currentColor" stroke="none"/></svg>',
 		'showroom'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
 		'seasonal'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>',
 		'system'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
@@ -515,6 +535,14 @@ function despace_render_admin_cockpit_header( string $active_slug, string $page_
 			'icon'    => 'studio3d',
 			'url'     => admin_url( 'admin.php?page=despace-3d-manager' ),
 			'visible' => function_exists( 'despace_render_3d_manager_page' ) && despace_store_admin_can_manage_3d(),
+			'badge'   => 0,
+		),
+		array(
+			'slug'    => 'despace-3d-builder',
+			'label'   => 'Dựng 3D',
+			'icon'    => 'builder3d',
+			'url'     => admin_url( 'admin.php?page=despace-3d-builder' ),
+			'visible' => class_exists( '\DeSpace\Product3D\Builder3DStudioPage' ) && despace_store_admin_can_manage_3d(),
 			'badge'   => 0,
 		),
 		array(
