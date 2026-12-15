@@ -319,7 +319,7 @@ body:has(#despace-sticky-bar.is-visible) .ax-chat-dock {
 	position: fixed;
 	right: 22px;
 	bottom: 22px;
-	z-index: 960;
+	z-index: 840;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
@@ -819,22 +819,34 @@ body.despace-theme-noel .ax-chat-toggle--astro .ax-chat-mascot-img {
 @media (max-width: 767.98px) {
 	.ax-chat-dock {
 		right: 12px;
-		bottom: 72px;
+		bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 	}
+
+	/* Keep Cart & Checkout distraction-free on mobile so chatbot never covers totals or checkout CTA */
+	body.woocommerce-checkout .ax-chat-dock,
+	body.woocommerce-cart .ax-chat-dock {
+		display: none !important;
+	}
+
+	/* Lift chatbot cleanly above Sticky Add-to-Cart bar when visible on PDP */
+	body:has(#despace-sticky-bar.is-visible) .ax-chat-dock {
+		bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+	}
+
 	.ax-chat-toggle,
 	body.despace-theme-noel .ax-chat-toggle--astro {
-		width: 54px !important;
-		height: 54px !important;
+		width: 48px !important;
+		height: 48px !important;
 	}
 	.ax-chat-mascot-wrapper {
-		width: 46px !important;
-		height: 46px !important;
+		width: 40px !important;
+		height: 40px !important;
 	}
 	.ax-chat-mascot-img,
 	body.despace-theme-noel .ax-chat-toggle--astro .ax-chat-mascot-img {
-		width: 44px !important;
-		height: 44px !important;
-		max-height: 44px !important;
+		width: 38px !important;
+		height: 38px !important;
+		max-height: 38px !important;
 	}
 }
 

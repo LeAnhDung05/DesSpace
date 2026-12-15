@@ -299,14 +299,15 @@
 	stroke: var(--ax-account-gold);
 }
 
-/* Form Panel Transitions */
+/* Form Panel Transitions — active tab renders immediately at full opacity with no washed-out initial fade */
 .ax-auth-panel {
 	display: none;
-	animation: axFadeIn 0.35s ease forwards;
 }
 
 .ax-auth-panel.is-active {
 	display: block;
+	opacity: 1;
+	transform: none;
 }
 
 @keyframes axFadeIn {

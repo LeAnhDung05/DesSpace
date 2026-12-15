@@ -1026,11 +1026,17 @@ jQuery(function ($) {
 		e.preventDefault();
 		clearTimeout(filterTimer);
 		runFilter(false);
+		if ($("#despace-filters").hasClass("open")) {
+			closeFilterDrawer(true);
+		}
 	});
 	$("#despace-filter-apply").on("click", function (e) {
 		e.preventDefault();
 		clearTimeout(filterTimer);
 		runFilter(false);
+		if ($("#despace-filters").hasClass("open")) {
+			closeFilterDrawer(true);
+		}
 	});
 	$(document).on("click", "#despace-filter-clear, #despace-filter-clear-top, #despace-clear-all-tags, #despace-no-results-reset", function () {
 		if ($(this).is("a")) return;

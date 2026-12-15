@@ -154,15 +154,12 @@
    3. Page Load Animations
    ============================================================ */
 
-/* Body ready animation */
+/* Render header, announcement & hero immediately without initial opacity flash */
 body.fv-loaded .fv-header,
 body.fv-loaded .fv-hero,
 body.fv-loaded .fv-announcement {
-    animation: fv-fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-body.fv-loaded .fv-hero {
-    animation-delay: 0.1s;
+    animation: none;
+    opacity: 1;
 }
 
 /* Main content fade in */

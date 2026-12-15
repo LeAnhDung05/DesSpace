@@ -218,14 +218,14 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 			<?php if ( in_array( 'cod', $enabled_gateways, true ) ) : ?>
 			<!-- Active Gateway: Cash on Delivery (cod) -->
 			<span class="f-payment f-payment--cod" role="img" aria-label="COD" title="<?php echo esc_attr( despace_t( 'Cash on delivery (COD)', 'Thanh toán khi nhận hàng (COD)' ) ); ?>">
-				<svg viewBox="0 0 50 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-					<rect width="50" height="32" rx="4" fill="#2d221a" stroke="#48382c"/>
-					<path d="M8 11.5h11v8.5H8z" stroke="#e3c39e" stroke-width="1.3" stroke-linecap="round"/>
-					<circle cx="13.5" cy="15.8" r="2" fill="#e3c39e"/>
-					<path d="M19 13.5h4l3 3.2v3.3h-7V13.5z" stroke="#e3c39e" stroke-width="1.3" stroke-linejoin="round"/>
-					<circle cx="12" cy="20.5" r="1.5" fill="#e3c39e"/>
-					<circle cx="23" cy="20.5" r="1.5" fill="#e3c39e"/>
-					<text x="36" y="19" fill="#ffffff" font-size="8.5" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-weight="800" letter-spacing="0.5">COD</text>
+				<svg viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+					<rect width="64" height="32" rx="4" fill="#2d221a" stroke="#48382c"/>
+					<path d="M7.5 11.5h11v8.5h-11z" stroke="#e3c39e" stroke-width="1.3" stroke-linecap="round"/>
+					<circle cx="13" cy="15.8" r="2" fill="#e3c39e"/>
+					<path d="M18.5 13.5h4l3 3.2v3.3h-7v-6.5z" stroke="#e3c39e" stroke-width="1.3" stroke-linejoin="round"/>
+					<circle cx="11.5" cy="20.5" r="1.5" fill="#e3c39e"/>
+					<circle cx="22.5" cy="20.5" r="1.5" fill="#e3c39e"/>
+					<text x="44.5" y="19.5" fill="#ffffff" font-size="8.5" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-weight="800" text-anchor="middle" letter-spacing="0.4">COD</text>
 				</svg>
 			</span>
 			<?php endif; ?>

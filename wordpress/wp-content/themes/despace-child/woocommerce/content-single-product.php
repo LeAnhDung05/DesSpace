@@ -447,7 +447,7 @@ if (!empty($pdp_color_terms) && !is_wp_error($pdp_color_terms)) {
                                             d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                                         <circle cx="12" cy="13" r="4" />
                                     </svg>
-                                    <span><?php echo esc_html($pdp_seasonal ? despace_t('Preview in Room (AR)', 'Đặt vào phòng (AR)') : despace_t('View in Your Room (AR)', 'Xem Trong Phòng (AR)')); ?></span>
+                                    <span><?php echo esc_html($pdp_seasonal ? despace_t('Preview in Room (AR)', 'Đặt phòng (AR)') : despace_t('View in Room (AR)', 'Xem phòng (AR)')); ?></span>
                                 </button>
                             <?php endif; ?>
                         </div>

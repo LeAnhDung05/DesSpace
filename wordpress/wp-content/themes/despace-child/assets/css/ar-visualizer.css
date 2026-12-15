@@ -597,6 +597,8 @@
     display: flex;
     gap: 10px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
     padding-bottom: 16px;
     margin-bottom: 20px;
     border-bottom: 1px solid #f0ebe4;
@@ -608,15 +610,24 @@
 }
 
 .ar-category-btn {
-    padding: 10px 16px;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 16px !important;
     border: none;
     background: #f7f4ef;
     border-radius: 20px;
     font-size: 13px;
     font-weight: 500;
+    line-height: 1;
     color: #6b6357;
     cursor: pointer;
     white-space: nowrap;
+    scroll-snap-align: start;
     transition: all 0.25s ease;
 }
 

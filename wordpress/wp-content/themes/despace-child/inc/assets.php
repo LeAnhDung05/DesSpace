@@ -594,6 +594,22 @@ function despace_dequeue_unneeded_styles() {
 			remove_action( 'wp_footer', array( YITH_WCQV_Frontend::get_instance(), 'yith_quick_view' ) );
 		}
 	}
+
+	// Prevent WooCommerce PayPal Payments SDK v6 from firing guaranteed-500 AJAX client-token
+	// requests (/?wc-ajax=ppc-sdk-v6-client-token) when PayPal is not active/configured.
+	$ppcp_available = false;
+	if ( function_exists( 'WC' ) && WC() && WC()->payment_gateways() ) {
+		$available_gws  = WC()->payment_gateways()->get_available_payment_gateways();
+		$ppcp_available = isset( $available_gws['ppcp-gateway'] ) || isset( $available_gws['ppcp-credit-card-gateway'] );
+	}
+	if ( ! $ppcp_available ) {
+		wp_dequeue_script( 'wc-ppcp-sdk-v6-boot' );
+		wp_dequeue_script( 'wc-ppcp-sdk-v6-add-payment-method' );
+		wp_dequeue_script( 'wc-ppcp-sdk-v6-blocks' );
+		wp_dequeue_style( 'wc-ppcp-sdk-v6-gateway' );
+		wp_dequeue_style( 'wc-ppcp-sdk-v6-blocks-style' );
+		wp_dequeue_script( 'ppcp-smart-button' );
+	}
 }
 add_action('wp_enqueue_scripts', 'despace_dequeue_unneeded_styles', 999);
 

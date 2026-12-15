@@ -1676,21 +1676,37 @@ window.addEventListener('DOMContentLoaded', function() {
     display: flex;
     gap: 8px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
     padding-bottom: 12px;
     margin-bottom: 16px;
     border-bottom: 1px solid #f0ebe4;
 }
 
+.ar-product-categories::-webkit-scrollbar {
+    display: none;
+}
+
 .ar-category-btn {
-    padding: 8px 14px;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 16px !important;
     border: none;
     background: #f7f4ef;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 500;
+    line-height: 1;
     color: #6b6357;
     cursor: pointer;
     white-space: nowrap;
+    scroll-snap-align: start;
     transition: all 0.2s;
 }
 

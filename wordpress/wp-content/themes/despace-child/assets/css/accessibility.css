@@ -188,10 +188,9 @@ input[type="radio"]:focus-visible {
 }
 
 /* --------------------------------------------------
-   8. Minimum Touch Target Size (WCAG 2.5.8 24x24)
+   8. Minimum Touch Target Size (WCAG 2.5.8 24x24 — zero-specificity fallback floor)
    -------------------------------------------------- */
-.ax-color-swatch,
-button:not(.f-filter-close-drawer):not(.f-filter-reset-link) {
+:where(.ax-color-swatch, button:not(.f-filter-close-drawer):not(.f-filter-reset-link)) {
     min-height: 24px;
     min-width: 24px;
 }

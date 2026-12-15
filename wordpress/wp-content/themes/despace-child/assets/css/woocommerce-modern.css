@@ -2040,6 +2040,79 @@ ul.f-products,
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
+	.ax-pdp-quick-specs .ax-pdp-quick-spec:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	.ax-3d-ar-actions-group {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+		gap: 8px !important;
+	}
+
+	.ax-3d-ar-actions-group .ar-product-btn {
+		padding: 10px 8px !important;
+		font-size: 12.5px !important;
+		min-height: 44px !important;
+		gap: 6px !important;
+		white-space: nowrap;
+	}
+
+	.ax-3d-ar-actions-group .ar-product-btn svg {
+		width: 15px !important;
+		height: 15px !important;
+		flex-shrink: 0;
+	}
+
+	.ax-qty-stepper {
+		width: 128px !important;
+		flex: 0 0 128px !important;
+		height: 48px !important;
+	}
+
+	.ax-qty-minus,
+	.ax-qty-plus {
+		width: 40px !important;
+		min-width: 40px !important;
+		flex: 0 0 40px !important;
+		padding: 0 !important;
+	}
+
+	.ax-qty-input {
+		width: 48px !important;
+		min-width: 0 !important;
+		flex: 1 1 auto !important;
+		padding: 0 !important;
+	}
+
+	.ax-btn-cart {
+		height: 48px !important;
+	}
+
+	.woocommerce-cart table.shop_table.cart td.product-remove a.remove {
+		width: 40px !important;
+		height: 40px !important;
+		min-width: 40px !important;
+		min-height: 40px !important;
+	}
+
+	.woocommerce-cart table.shop_table.cart td.product-quantity .qty {
+		min-height: 42px !important;
+	}
+
+	.ds-cart-voucher-chip {
+		min-height: 38px !important;
+		padding: 6px 12px !important;
+	}
+
+	.woocommerce-checkout #payment ul.wc_payment_methods li.wc_payment_method input[type="radio"],
+	.woocommerce-checkout input[type="checkbox"] {
+		width: 18px !important;
+		height: 18px !important;
+		min-width: 18px !important;
+		min-height: 18px !important;
+		accent-color: var(--ds-wc-accent);
+	}
+
 	.ax-stage-switcher {
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 	}

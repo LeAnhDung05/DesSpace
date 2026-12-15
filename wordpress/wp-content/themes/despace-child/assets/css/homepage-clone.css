@@ -605,6 +605,8 @@
 }
 
 .fv-room-tile {
+  display: block;
+  width: 100%;
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -2014,25 +2016,43 @@
   }
 
   .fv-look-tabs {
+    flex: 1 1 auto;
     min-width: 0;
     gap: 6px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-right: 18px;
+    mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+  }
+
+  .fv-look-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .fv-look-tabs button {
-    min-height: 36px;
-    padding: 0 13px;
-    font-size: 10px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 14px !important;
+    font-size: 11.5px;
+    line-height: 1;
   }
 
   .fv-lookbook__arrows {
     flex: 0 0 auto;
-    gap: 4px;
+    gap: 6px;
   }
 
   .fv-lookbook__arrows button {
-    width: 34px;
-    height: 34px;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px;
   }
 
   .fv-lookbook__panel {
@@ -3058,11 +3078,15 @@
   }
 
   .fv-home .fv-room-rail {
-    grid-auto-columns: 72%;
-    gap: 10px;
+    grid-auto-columns: minmax(250px, 74vw);
+    gap: 12px;
+    margin-right: calc(-1 * var(--fv-gutter));
+    padding-right: var(--fv-gutter);
   }
 
   .fv-home .fv-room-tile {
+    display: block;
+    width: 100%;
     aspect-ratio: 0.92 / 1;
     border-radius: 12px;
     overflow: hidden;
@@ -3084,8 +3108,15 @@
   }
 
   .fv-home .fv-review-rail {
-    grid-auto-columns: minmax(0, 86vw);
-    gap: 10px;
+    grid-auto-columns: minmax(290px, 84vw);
+    gap: 12px;
+    margin-right: calc(-1 * var(--fv-gutter));
+    padding-right: var(--fv-gutter);
+    scroll-snap-type: x mandatory;
+  }
+
+  .fv-home .fv-review-card {
+    scroll-snap-align: start;
   }
 
   .fv-home .fv-closing {
@@ -3144,6 +3175,8 @@
 }
 
 .fv-home .fv-room-card .fv-room-tile {
+  display: block;
+  width: 100%;
   height: 100%;
 }
 
@@ -3281,8 +3314,9 @@
   .fv-home .fv-room-card__trigger {
     top: 9px;
     right: 9px;
-    min-height: 28px;
-    padding-inline: 8px;
+    min-height: 34px;
+    padding-inline: 10px;
+    font-size: 10.5px;
   }
 
   .fv-home .fv-room-card__recommendations {

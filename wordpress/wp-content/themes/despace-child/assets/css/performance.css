@@ -128,15 +128,12 @@ img[data-src].fv-loaded {
     }
 }
 
-/* Body loaded state */
-body.fv-loaded {
-    animation: f-fadeIn 0.3s ease-out;
-}
-
-/* Header animation on load */
+/* Render body and header immediately at full opacity with no post-load fade flash */
+body.fv-loaded,
 body.fv-loaded .fv-header,
 body.fv-loaded .ax-chat-toggle {
-    animation: f-fadeInDown 0.5s ease-out;
+    animation: none;
+    opacity: 1;
 }
 
 /* Staggered children animation */
