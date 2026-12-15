@@ -187,7 +187,19 @@ function despace_render_cart_drawer_html()
 
 				$product_name      = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
 				$product_permalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cart_item) : '', $cart_item, $cart_item_key);
-				$thumbnail         = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image(array(72, 72)), $cart_item, $cart_item_key);
+				$thumbnail         = apply_filters(
+					'woocommerce_cart_item_thumbnail',
+					$_product->get_image(
+						'woocommerce_thumbnail',
+						array(
+							'loading'  => 'eager',
+							'decoding' => 'async',
+							'sizes'    => '74px',
+						)
+					),
+					$cart_item,
+					$cart_item_key
+				);
 				$product_price     = apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cart_item, $cart_item_key);
 				$quantity          = $cart_item['quantity'];
 			?>

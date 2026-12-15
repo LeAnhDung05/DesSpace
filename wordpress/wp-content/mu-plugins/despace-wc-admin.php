@@ -283,31 +283,246 @@ add_action( 'manage_product_posts_custom_column', function ( string $column, int
 }, 10, 2 );
 
 /**
- * Resilient thumbnail fallback: if an attachment subsize (e.g. -150x150.jpg) is missing on disk
- * while the full original image exists, automatically fall back to the original file URL so
- * WP-Admin Category & Product tables never render broken image icons.
+ * Resolve a local uploads URL to its absolute filesystem path inside wp-content/uploads.
+ *
+ * Handles scheme/host mismatches (e.g. HTTP/HTTPS reverse proxies or local tunnels),
+ * percent-encoded filenames, and query strings while rejecting external URLs or path traversal.
+ *
+ * @param string $url     Candidate image URL.
+ * @param array  $uploads Result of wp_get_upload_dir().
+ * @return string|null Absolute file path on disk, or null if URL is outside local uploads.
  */
-add_filter( 'wp_get_attachment_image_src', function ( $image, $attachment_id, $size ) {
-	if ( ! is_array( $image ) || empty( $image[0] ) || 'full' === $size ) {
-		return $image;
+function despace_resolve_upload_url_to_path( string $url, array $uploads ): ?string {
+	$url = trim( $url );
+	if ( '' === $url || empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) ) {
+		return null;
 	}
-	$uploads = wp_get_upload_dir();
-	if ( empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) ) {
-		return $image;
+
+	$baseurl = rtrim( (string) $uploads['baseurl'], '/' );
+	$basedir = rtrim( (string) $uploads['basedir'], '/\\' );
+
+	// Strip query string / fragment before checking path.
+	$clean_url = (string) preg_replace( '/[?#].*$/', '', $url );
+	$rel       = null;
+
+	if ( 0 === strpos( $clean_url, $baseurl . '/' ) ) {
+		$rel = substr( $clean_url, strlen( $baseurl ) );
+	} else {
+		$url_parts  = function_exists( 'wp_parse_url' ) ? wp_parse_url( $clean_url ) : parse_url( $clean_url );
+		$base_parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $baseurl ) : parse_url( $baseurl );
+
+		$url_path  = is_array( $url_parts ) ? (string) ( $url_parts['path'] ?? '' ) : '';
+		$base_path = is_array( $base_parts ) ? rtrim( (string) ( $base_parts['path'] ?? '' ), '/' ) : '';
+		$url_host  = is_array( $url_parts ) ? strtolower( (string) ( $url_parts['host'] ?? '' ) ) : '';
+		$base_host = is_array( $base_parts ) ? strtolower( (string) ( $base_parts['host'] ?? '' ) ) : '';
+
+		// Allow root-relative URLs, same-host URLs (different scheme/port), or local tunnel hosts.
+		$same_origin = ( '' === $url_host || $url_host === $base_host );
+		if ( ! $same_origin && ! empty( $_SERVER['HTTP_HOST'] ) ) {
+			$req_host    = strtolower( (string) preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) );
+			$same_origin = ( '' !== $req_host && $url_host === $req_host );
+		}
+
+		if ( $same_origin && '' !== $base_path && 0 === strpos( $url_path, $base_path . '/' ) ) {
+			$rel = substr( $url_path, strlen( $base_path ) );
+		}
 	}
-	if ( 0 !== strpos( (string) $image[0], $uploads['baseurl'] ) ) {
-		return $image;
+
+	if ( null === $rel || '' === $rel ) {
+		return null;
 	}
-	$rel  = substr( (string) $image[0], strlen( $uploads['baseurl'] ) );
-	$path = $uploads['basedir'] . $rel;
-	if ( ! file_exists( $path ) ) {
-		$orig_file = get_attached_file( (int) $attachment_id );
-		if ( $orig_file && file_exists( $orig_file ) ) {
-			$orig_url = wp_get_attachment_url( (int) $attachment_id );
-			if ( $orig_url ) {
-				$image[0] = $orig_url;
+
+	$decoded_rel = rawurldecode( $rel );
+	if ( false !== strpos( $decoded_rel, "\0" ) || false !== strpos( $decoded_rel, '..' ) || false !== strpos( $decoded_rel, '\\' ) ) {
+		return null;
+	}
+
+	return $basedir . '/' . ltrim( $decoded_rel, '/' );
+}
+
+/**
+ * Find the best existing image file on disk for an attachment when a requested subsize is missing.
+ *
+ * Prefers an existing intermediate subsize closest to $target_width (at least $target_width when
+ * available) before falling back to the full original image file.
+ *
+ * @param int $attachment_id Attachment post ID.
+ * @param int $target_width  Desired pixel width (0 if unknown).
+ * @return array{0:string,1:int,2:int,3:bool}|null WordPress image src tuple or null if none exist.
+ */
+function despace_find_existing_attachment_image_fallback( int $attachment_id, int $target_width = 0 ): ?array {
+	if ( $attachment_id <= 0 ) {
+		return null;
+	}
+
+	$orig_file = function_exists( 'get_attached_file' ) ? get_attached_file( $attachment_id ) : '';
+	$orig_url  = function_exists( 'wp_get_attachment_url' ) ? wp_get_attachment_url( $attachment_id ) : '';
+	if ( ! $orig_file || ! $orig_url ) {
+		return null;
+	}
+
+	$dir     = dirname( (string) $orig_file );
+	$url_dir = dirname( (string) $orig_url );
+	$meta    = function_exists( 'wp_get_attachment_metadata' ) ? wp_get_attachment_metadata( $attachment_id ) : array();
+
+	$candidates = array();
+	if ( is_array( $meta ) && ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
+		foreach ( $meta['sizes'] as $info ) {
+			if ( empty( $info['file'] ) ) {
+				continue;
+			}
+			$fname = (string) $info['file'];
+			$fpath = $dir . '/' . $fname;
+			if ( file_exists( $fpath ) ) {
+				$w            = (int) ( $info['width'] ?? 0 );
+				$h            = (int) ( $info['height'] ?? 0 );
+				$candidates[] = array(
+					$url_dir . '/' . rawurlencode( $fname ),
+					$w,
+					$h,
+					true,
+				);
 			}
 		}
 	}
+
+	if ( ! empty( $candidates ) ) {
+		usort(
+			$candidates,
+			static function ( array $a, array $b ): int {
+				return $a[1] <=> $b[1];
+			}
+		);
+
+		// Pick the smallest existing intermediate >= target width (avoids blurry upscaling and huge downloads).
+		if ( $target_width > 0 ) {
+			foreach ( $candidates as $cand ) {
+				if ( $cand[1] >= $target_width ) {
+					return $cand;
+				}
+			}
+		}
+
+		// If original exists and is larger than any intermediate when target exceeds intermediates, use original.
+		if ( file_exists( (string) $orig_file ) ) {
+			$full_w = is_array( $meta ) ? (int) ( $meta['width'] ?? 0 ) : 0;
+			$full_h = is_array( $meta ) ? (int) ( $meta['height'] ?? 0 ) : 0;
+			$largest = end( $candidates );
+			if ( $target_width > 0 && $largest[1] < $target_width && ( $full_w <= 0 || $full_w > $largest[1] ) ) {
+				return array( (string) $orig_url, $full_w, $full_h, false );
+			}
+		}
+
+		return end( $candidates );
+	}
+
+	if ( file_exists( (string) $orig_file ) ) {
+		$full_w = is_array( $meta ) ? (int) ( $meta['width'] ?? 0 ) : 0;
+		$full_h = is_array( $meta ) ? (int) ( $meta['height'] ?? 0 ) : 0;
+		return array( (string) $orig_url, $full_w, $full_h, false );
+	}
+
+	return null;
+}
+
+/**
+ * Resilient thumbnail src fallback: if an attachment subsize (e.g. -150x150.jpg or -450x450.jpg)
+ * is missing on disk, automatically fall back to an existing subsize or the original image URL so
+ * Cart Drawer, Cart Page, Shop, Wishlist, and WP-Admin never emit broken 404 image URLs.
+ *
+ * @param array|false  $image         Array of image data, or false.
+ * @param int          $attachment_id Attachment ID.
+ * @param string|int[] $size          Requested image size.
+ * @return array|false
+ */
+function despace_filter_verified_attachment_image_src( $image, $attachment_id, $size ) {
+	if ( ! is_array( $image ) || empty( $image[0] ) ) {
+		return $image;
+	}
+
+	$uploads = function_exists( 'wp_get_upload_dir' ) ? wp_get_upload_dir() : array();
+	$path    = despace_resolve_upload_url_to_path( (string) $image[0], $uploads );
+	if ( null === $path || file_exists( $path ) ) {
+		return $image;
+	}
+
+	$target_width = isset( $image[1] ) ? (int) $image[1] : 0;
+	if ( $target_width <= 0 && is_array( $size ) && ! empty( $size[0] ) ) {
+		$target_width = (int) $size[0];
+	}
+
+	$fallback = despace_find_existing_attachment_image_fallback( (int) $attachment_id, $target_width );
+	if ( null !== $fallback ) {
+		$image[0] = $fallback[0];
+		if ( $fallback[1] > 0 ) {
+			$image[1] = $fallback[1];
+		}
+		if ( $fallback[2] > 0 ) {
+			$image[2] = $fallback[2];
+		}
+		$image[3] = $fallback[3];
+	}
+
 	return $image;
-}, 20, 3 );
+}
+
+/**
+ * Resilient responsive srcset filter: strips any srcset candidate whose file does not exist on disk.
+ *
+ * Without this filter, WordPress emits pruned subsizes (e.g. -150x150, -450x450, -768x*) into
+ * <img srcset="...">, causing HiDPI/Retina browsers to fetch 404 URLs and render broken image icons
+ * in the Mini-Cart Drawer, Cart Page, Wishlist, and WooCommerce blocks.
+ *
+ * @param array  $sources       Srcset sources keyed by width.
+ * @param array  $size_array    Width/height of the image.
+ * @param string $image_src     Verified primary src URL.
+ * @param array  $image_meta    Attachment metadata.
+ * @param int    $attachment_id Attachment ID.
+ * @return array|false Filtered sources, or false to omit srcset when fewer than 2 valid sources exist.
+ */
+function despace_filter_verified_image_srcset( $sources, $size_array, $image_src, $image_meta, $attachment_id ) {
+	if ( ! is_array( $sources ) || empty( $sources ) ) {
+		return $sources;
+	}
+
+	$uploads          = function_exists( 'wp_get_upload_dir' ) ? wp_get_upload_dir() : array();
+	$verified_sources = array();
+	$has_primary_src  = false;
+	$primary_clean    = (string) preg_replace( '/[?#].*$/', '', (string) $image_src );
+
+	foreach ( $sources as $width => $source ) {
+		if ( ! is_array( $source ) || empty( $source['url'] ) ) {
+			continue;
+		}
+		$candidate_url = (string) $source['url'];
+		$path          = despace_resolve_upload_url_to_path( $candidate_url, $uploads );
+		if ( null !== $path && ! file_exists( $path ) ) {
+			continue;
+		}
+		$verified_sources[ $width ] = $source;
+		if ( '' !== $primary_clean && (string) preg_replace( '/[?#].*$/', '', $candidate_url ) === $primary_clean ) {
+			$has_primary_src = true;
+		}
+	}
+
+	// If fewer than 2 verified candidates remain, or if filtering removed the primary src leaving only
+	// smaller candidates (e.g. 100w when src is 300px/full), omit srcset so browsers use the crisp src.
+	if ( count( $verified_sources ) < 2 ) {
+		return false;
+	}
+
+	if ( ! $has_primary_src ) {
+		$req_width = is_array( $size_array ) ? (int) ( $size_array[0] ?? 0 ) : 0;
+		$max_w     = max( array_map( 'intval', array_keys( $verified_sources ) ) );
+		if ( $req_width > 0 && $max_w < $req_width ) {
+			return false;
+		}
+	}
+
+	return $verified_sources;
+}
+
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'wp_get_attachment_image_src', 'despace_filter_verified_attachment_image_src', 20, 3 );
+	add_filter( 'wp_calculate_image_srcset', 'despace_filter_verified_image_srcset', 20, 5 );
+}

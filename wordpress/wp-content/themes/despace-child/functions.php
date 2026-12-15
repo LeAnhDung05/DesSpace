@@ -49,8 +49,11 @@ function despace_setup() {
 	) );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support( 'woocommerce', array(
-		'thumbnail_image_width' => 450,
-		'single_image_width'    => 900,
+		'product_grid' => array(
+			'default_columns' => 4,
+			'min_columns'     => 2,
+			'max_columns'     => 4,
+		),
 	) );
 	add_theme_support( 'wc-product-gallery-zoom' );
 	add_theme_support( 'wc-product-gallery-lightbox' );
