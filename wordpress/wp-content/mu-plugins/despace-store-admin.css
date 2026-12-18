@@ -198,9 +198,8 @@
 }
 
 .ds-cockpit-logo {
-	height: 26px;
+	height: 32px;
 	width: auto;
-	filter: brightness(0) invert(1);
 	display: block;
 }
 

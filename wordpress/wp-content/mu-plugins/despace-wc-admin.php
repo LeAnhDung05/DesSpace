@@ -163,7 +163,11 @@ add_action( 'in_admin_header', function (): void {
 	}
 	$count_3d = function_exists( 'despace_get_3d_product_ids' ) ? count( despace_get_3d_product_ids() ) : 0;
 	$orders_url = function_exists( 'despace_store_admin_orders_url' ) ? despace_store_admin_orders_url() : admin_url( 'admin.php?page=wc-orders' );
-	$logo_url   = content_url( '/themes/despace-child/assets/images/despace-logo-header.png' );
+	$logo_path  = WP_CONTENT_DIR . '/themes/despace-child/assets/images/despace-logo-light.png';
+	$logo_url   = content_url( '/themes/despace-child/assets/images/despace-logo-light.png' );
+	if ( file_exists( $logo_path ) ) {
+		$logo_url = add_query_arg( 'v', (string) filemtime( $logo_path ), $logo_url );
+	}
 
 	$tabs = array(
 		array(

@@ -38,8 +38,14 @@ $logo_id = get_theme_mod( 'custom_logo' );
 <?php if ( is_front_page() ) : ?>
 <link rel="preload" as="image" type="image/webp" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/' . ( $head_seasonal_cfg ? 'hero-winter-atelier.webp' : 'hero-scandinavian.webp' ) ); ?>" fetchpriority="high" />
 <?php endif; ?>
-<link rel="icon" type="image/png" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/despace-favicon.png' ); ?>" />
-<link rel="apple-touch-icon" href="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/despace-app-icon.png' ); ?>" />
+<?php
+$favicon_rel  = '/assets/images/despace-favicon.png';
+$app_icon_rel = '/assets/images/despace-app-icon.png';
+$favicon_ver  = file_exists( get_stylesheet_directory() . $favicon_rel ) ? (string) filemtime( get_stylesheet_directory() . $favicon_rel ) : DESPACE_VER;
+$app_icon_ver = file_exists( get_stylesheet_directory() . $app_icon_rel ) ? (string) filemtime( get_stylesheet_directory() . $app_icon_rel ) : DESPACE_VER;
+?>
+<link rel="icon" type="image/png" href="<?php echo esc_url( add_query_arg( 'v', $favicon_ver, get_stylesheet_directory_uri() . $favicon_rel ) ); ?>" />
+<link rel="apple-touch-icon" href="<?php echo esc_url( add_query_arg( 'v', $app_icon_ver, get_stylesheet_directory_uri() . $app_icon_rel ) ); ?>" />
 <?php wp_head(); ?>
 </head>
 <body <?php body_class( 'despace-site' ); ?>>
@@ -174,7 +180,12 @@ if ( $seasonal_cfg ) {
 				<?php if ( $logo_id ) : ?>
 					<?php echo wp_get_attachment_image( $logo_id, 'full', false, array( 'alt' => 'DeSpace' ) ); ?>
 				<?php else : ?>
-					<img class="fv-brand-logo-img" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/despace-logo-header.png' ); ?>" alt="DeSpace - Luxury Living, Lasting Value" width="168" height="56" />
+					<?php
+					$is_dark_header  = $seasonal_cfg && 'midnight' === (string) ( $seasonal_cfg['preset'] ?? '' );
+					$header_logo_rel = $is_dark_header ? '/assets/images/despace-logo-light.png' : '/assets/images/despace-logo-header.png';
+					$header_logo_ver = file_exists( get_stylesheet_directory() . $header_logo_rel ) ? (string) filemtime( get_stylesheet_directory() . $header_logo_rel ) : DESPACE_VER;
+					?>
+					<img class="fv-brand-logo-img" src="<?php echo esc_url( add_query_arg( 'v', $header_logo_ver, get_stylesheet_directory_uri() . $header_logo_rel ) ); ?>" alt="DeSpace - Home &amp; Living" width="168" height="56" />
 				<?php endif; ?>
 				<?php if ( $seasonal_cfg && ! empty( $seasonal_cfg['header_accent'] ) ) : ?>
 					<span class="ds-noel-brand-accent" aria-hidden="true">

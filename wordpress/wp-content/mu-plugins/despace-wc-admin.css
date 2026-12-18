@@ -98,9 +98,8 @@ body.woocommerce_page_wc-reports .ds-wc-topbar {
 }
 
 .ds-wc-topbar__logo {
-	height: 22px;
+	height: 28px;
 	width: auto;
-	filter: brightness(0) invert(1);
 	display: block;
 }
 

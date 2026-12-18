@@ -82,7 +82,11 @@ $facebook_url = ! empty( $contact_info['facebook_url'] ) ? trim( $contact_info['
 				<?php if ( $logo_id ) : ?>
 					<?php echo wp_get_attachment_image( $logo_id, 'full', false, array( 'alt' => 'DeSpace' ) ); ?>
 				<?php else : ?>
-					<img class="fv-brand-logo-img fv-brand-logo-img--footer" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/despace-logo-header.png' ); ?>" alt="DeSpace - Luxury Living, Lasting Value" width="168" height="56" />
+					<?php
+					$footer_logo_rel = '/assets/images/despace-logo-light.png';
+					$footer_logo_ver = file_exists( get_stylesheet_directory() . $footer_logo_rel ) ? (string) filemtime( get_stylesheet_directory() . $footer_logo_rel ) : DESPACE_VER;
+					?>
+					<img class="fv-brand-logo-img fv-brand-logo-img--footer" src="<?php echo esc_url( add_query_arg( 'v', $footer_logo_ver, get_stylesheet_directory_uri() . $footer_logo_rel ) ); ?>" alt="DeSpace - Home &amp; Living" width="168" height="56" />
 				<?php endif; ?>
 			</a>
 			<p><?php echo esc_html( despace_t( 'Thoughtful furniture for the moments that make a home.', 'Nội thất được chọn lọc cho những khoảnh khắc làm nên tổ ấm.' ) ); ?></p>

@@ -489,7 +489,11 @@ function despace_admin_svg_icon( string $name ): string {
 }
 
 function despace_render_admin_cockpit_header( string $active_slug, string $page_title, string $page_subtitle = '', array $actions = array() ): void {
-	$logo_url     = content_url( '/themes/despace-child/assets/images/despace-logo-header.png' );
+	$logo_path    = WP_CONTENT_DIR . '/themes/despace-child/assets/images/despace-logo-light.png';
+	$logo_url     = content_url( '/themes/despace-child/assets/images/despace-logo-light.png' );
+	if ( file_exists( $logo_path ) ) {
+		$logo_url = add_query_arg( 'v', (string) filemtime( $logo_path ), $logo_url );
+	}
 	$lead_count   = despace_admin_get_inquiry_count();
 	$env_type     = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production';
 	$current_user = wp_get_current_user();
